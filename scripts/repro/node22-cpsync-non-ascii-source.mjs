@@ -19,8 +19,15 @@
 //   every step from the ASCII directory `apsrun` on 22.23.2: prints "copied"
 //
 // These historical recordings used working-directory-based source paths, including inline
-// probes. They do not validate this script's current form. The current self-contained form
-// has not yet been run on Windows.
+// probes. They do not validate this script's current form.
+//
+// The current self-contained form, recorded on windows-latest, 2026-11-28, run 46192470793,
+// Node 22.23.5, source `cpsync-repro-ü-é-源-...` under an ASCII temp directory:
+//
+//   async  prints "copied"
+//   sync   process exits -1073740791, nothing printed after the source line
+//
+// Other Node versions were not run with this form.
 //
 // Exit codes: 0 the copy completed and the two copied files hold the expected contents, 2 bad
 // usage, 3 setup failed before the copy, 4 the copy returned and the contents do not match.
