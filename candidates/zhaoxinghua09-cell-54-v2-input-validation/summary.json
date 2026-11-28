@@ -1,0 +1,42 @@
+{
+ "clause": "REQ-4.1-3",
+ "family": "aps-action-ref-v2-input-validation",
+ "cases": 22,
+ "ids": [
+  "v2-object-well-formed",
+  "unknown-member",
+  "unknown-member-typo",
+  "duplicate-member-raw",
+  "non-ijson-int",
+  "timestamp-lowercase-z",
+  "timestamp-lowercase-t",
+  "timestamp-offset",
+  "timestamp-second-precision",
+  "timestamp-six-fraction",
+  "hex-payload-uppercase",
+  "hex-payload-short",
+  "hex-nonce-uppercase",
+  "hex-nonce-nonhex",
+  "scope-not-array",
+  "scope-non-string",
+  "scope-unsorted",
+  "scope-duplicate",
+  "scope-not-nfc",
+  "scope-astral-sorted",
+  "scope-two-sorted",
+  "not-json"
+ ],
+ "expected": [
+  "ACCEPT",
+  "REJECT"
+ ],
+ "order": [
+  "DUPLICATE_MEMBER",
+  "UNKNOWN_MEMBER",
+  "NON_JSON_VALUE",
+  "BAD_TIMESTAMP",
+  "BAD_HEX",
+  "SCOPE_NOT_CANONICAL"
+ ],
+ "commit": "7a02f29ca14988a79879bc0ef337c82c614cb925"
+}
