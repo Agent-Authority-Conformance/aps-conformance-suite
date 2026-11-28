@@ -65,7 +65,8 @@
 
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
+import { cp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -137,11 +138,14 @@ function removeSelfFromTestChain(repo: string, label: string): void {
 const tempRoots: string[] = []
 
 /** Copy the repository (minus node_modules and .git) and link node_modules. */
-function copyRepo(): string {
+async function copyRepo(): Promise<string> {
   const dir = mkdtempSync(join(tmpdir(), 'aps-layergate-'))
   tempRoots.push(dir)
   const dest = join(dir, 'repo')
-  cpSync(REPO_ROOT, dest, {
+  // fs.promises.cp, not fs.cpSync: on Windows, Node 22.23.2 and 22.23.5 abort (exit 0xC0000409)
+  // in recursive cpSync when the source path has non-ASCII characters. See #256 and
+  // scripts/repro/node22-cpsync-non-ascii-source.mjs.
+  await cp(REPO_ROOT, dest, {
     recursive: true,
     filter: (src) => {
       const rel = src.slice(REPO_ROOT.length + 1)
@@ -328,7 +332,7 @@ console.log('layered-gate mutation test: `npm test` must fail for each mutation\
 // Control: the unmutated copy must pass, otherwise a failure below proves
 // nothing about the mutation.
 {
-  const repo = copyRepo()
+  const repo = await copyRepo()
   removeSelfFromTestChain(repo, 'control')
   const r = runNpmTest(repo)
   check('control: unmutated copy passes npm test', r.code === 0, `exit ${r.code}\n${r.out.slice(-2000)}`)
@@ -336,7 +340,7 @@ console.log('layered-gate mutation test: `npm test` must fail for each mutation\
 }
 
 for (const c of CASES) {
-  const repo = copyRepo()
+  const repo = await copyRepo()
   removeSelfFromTestChain(repo, c.name)
   c.mutate(repo)
   if (c.repair !== false) repairSchemaDigest(repo)
