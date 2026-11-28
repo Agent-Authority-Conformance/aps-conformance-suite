@@ -44,7 +44,8 @@
 // copied-and-mutated fixture tree.
 
 import crypto from 'node:crypto'
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -578,7 +579,10 @@ async function mainFlipCheck() {
   try {
     // Copy the whole corpus so membership stays complete: a flip run that
     // silently lost 12 vectors would "detect" everything for the wrong reason.
-    cpSync(fixtureDir(), tmp, { recursive: true })
+    // fs.promises.cp, not fs.cpSync: on Windows, Node 22.23.2 and 22.23.5 abort (exit 0xC0000409)
+    // in recursive cpSync when the source path has non-ASCII characters. See #256 and
+    // scripts/repro/node22-cpsync-non-ascii-source.mjs.
+    await cp(fixtureDir(), tmp, { recursive: true })
     const baseline = loadCorpus(tmp)
     if (baseline.problems.length > 0) {
       throw new Error(`copied corpus is invalid: ${baseline.problems.map((p) => p.detail).join('; ')}`)

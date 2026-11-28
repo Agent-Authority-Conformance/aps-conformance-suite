@@ -23,7 +23,8 @@
 // Run: npx tsx runners/ts/fail-loud-and-wire.test.ts
 
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, cpSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { cp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -132,10 +133,13 @@ function sha256OfFile(path: string): string {
 // Copy the whole fixtures tree into a temp dir and return its path. Callers
 // mutate the copy and repair the copied manifest's file-level sha so the runner
 // reaches the per-vector layer instead of failing at the manifest-sha gate.
-function copyFixtures(): string {
+async function copyFixtures(): Promise<string> {
   const dir = mkdtempSync(join(tmpdir(), 'aps-faillod-'))
   const dest = join(dir, 'fixtures')
-  cpSync(join(REPO_ROOT, 'fixtures'), dest, { recursive: true })
+  // fs.promises.cp, not fs.cpSync: on Windows, Node 22.23.2 and 22.23.5 abort (exit 0xC0000409)
+  // in recursive cpSync when the source path has non-ASCII characters. See #256 and
+  // scripts/repro/node22-cpsync-non-ascii-source.mjs.
+  await cp(join(REPO_ROOT, 'fixtures'), dest, { recursive: true })
   return dest
 }
 
@@ -213,7 +217,7 @@ if (!existsSync(TSX_CLI)) {
 
 // 2. Fail loud on a corrupted expected value (wired assertion must reject it).
 {
-  const fixturesDir = copyFixtures()
+  const fixturesDir = await copyFixtures()
   const rel = 'actionref-canonical/actionref-canonical-fixture-v1.json'
   const p = join(fixturesDir, rel)
   const fx = JSON.parse(readFileSync(p, 'utf8'))
@@ -230,7 +234,7 @@ if (!existsSync(TSX_CLI)) {
 
 // 3. Fail loud on an unrecognized vector shape (no verifiable data, no skip_reason).
 {
-  const fixturesDir = copyFixtures()
+  const fixturesDir = await copyFixtures()
   const rel = 'bilateral-delegation/canonicalize-fixture-v1.json'
   const p = join(fixturesDir, rel)
   const fx = JSON.parse(readFileSync(p, 'utf8'))

@@ -147,3 +147,35 @@ jobs:
           cache: npm
       - run: npm ci --include=dev
       - run: npm test
+
+  # The same checkout under a directory with non-ASCII characters. Node 22's
+  # recursive fs.cpSync aborts on Windows when the source path has them (#256),
+  # so the tests that copy a tree are run from such a path. The last step
+  # records whether this Node version still aborts and never fails the job.
+  suite-windows-non-ascii-path:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: 'apsrün-café'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        with:
+          node-version: '22.23.5'
+      - run: npm ci --include=dev
+        working-directory: 'apsrün-café'
+      - run: npm run test:fail-loud
+        working-directory: 'apsrün-café'
+      - run: npm run verify:oracle-safety-check-flips
+        working-directory: 'apsrün-café'
+      - run: npm run test:layered-gate-mutation
+        working-directory: 'apsrün-café'
+      - run: node scripts/repro/node22-cpsync-non-ascii-source.mjs async
+        working-directory: 'apsrün-café'
+      - name: record whether recursive fs.cpSync still aborts on this Node version
+        working-directory: 'apsrün-café'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          node scripts/repro/node22-cpsync-non-ascii-source.mjs sync
+          Write-Output "sync exit=$LASTEXITCODE"
+          exit 0
