@@ -1,6 +1,6 @@
 // Copyright 2026 Tymofii Pidlisnyi. Apache-2.0 license.
 //
-// APS run of the three shared scenarios in ../scenarios.json. Offline. SYNTHETIC: fixed
+// APS run of the shared scenarios in ../scenarios.json (revision 2, five scenarios). Offline. SYNTHETIC: fixed
 // public test keys and example DIDs. Everything is imported from the package root of the
 // published npm package agent-passport-system.
 //
@@ -18,8 +18,21 @@
 // the leaf scope covers the action class.
 // In draft-pidlisnyi-aps a valid chain is admissibility, not authorization to dispatch.
 //
-// --disable-ancestor-check makes the verifier ask only about the leaf's status. It exists for
-// control.mjs, which expects the suite to FAIL on AR-1 and AR-2 in that mode.
+// APS has no field in a delegation that asks for a status check. The chain rules ask for
+// the revocation status of every member. So AR-2a and AR-2b are the same APS records and none
+// is invented to tell them apart.
+// AR-4: the verifier is given the child record only.
+// `diagnostics.status_answers` lists, for each chain position the SDK asked about, the answer
+// it was given, whether the control bypassed the check, and whether the backing resolver was
+// called. Recorded by the harness.
+// `inputs_digest` is the sha256 of the records, the revocation, the tracked ids and the chain
+// presented in a scenario, taken before the bypass is applied, so control.mjs can require the
+// same inputs in both modes.
+//
+// --disable-ancestor-check: the SDK still asks the harness about every member, and the harness
+// answers `active` for every ancestor without calling the backing resolver. It exists for
+// control.mjs, which expects the suite to FAIL on the scenarios declared below in that mode.
+import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
@@ -69,17 +82,26 @@ function runScenario(id: string) {
   const store = new InMemoryAuthorityRevocationStore()
   const opts = { resolveVerificationKey }
   store.track(child.delegation_id)
-  if (id !== 'AR-2') store.track(parent.delegation_id)      // AR-2: no status source covers the parent
+  if (id !== 'AR-2a' && id !== 'AR-2b') store.track(parent.delegation_id)   // AR-2a, AR-2b: no status source covers the parent
+  let revocation: unknown = null
   if (id === 'AR-1') {
     const rev = issueAuthorityRevocation(parent, { now: T.revoked, revoker: did('principal'), verification_method: vm('principal'), reason_code: 'principal_revoked', nonce: '202122232425262728292a2b2c2d2e2f' }, priv['principal'])
     const rec = recordAuthorityRevocation(store, parent, rev, opts)
     if (!rec.recorded) throw new Error('fixture error: the revocation was not accepted by the store')
+    revocation = rev
   }
   const resolver = createAuthorityRevocationResolver(store, opts)
-  const resolveRevocation: AuthorityChainVerificationOptions['resolveRevocation'] = DISABLE_ANCESTOR_CHECK
-    ? (d) => (d.delegation_id === child.delegation_id ? resolver(d) : 'active')
-    : resolver
-  const v = verifyAuthorityDelegationChain([parent, child], { now: T.request, resolveVerificationKey, trustRoot: (r: AuthorityDelegationV1) => r.issuer === did('principal'), resolveRevocation })
+  const chain = id === 'AR-4' ? [child] : [parent, child]      // AR-4: the parent record cannot be obtained
+  const tracked = [child.delegation_id, parent.delegation_id].filter((d) => store.tracks(d))
+  const inputsDigest = 'sha256:' + createHash('sha256').update(JSON.stringify({ parent, child, revocation, tracked, chain_presented: chain.map((c) => c.delegation_id), request_time: T.request, action_class: GRANT })).digest('hex')
+  const statusAnswers: { position: number; answer: string; bypassed: boolean; backing_resolver_called: boolean }[] = []
+  const resolveRevocation: AuthorityChainVerificationOptions['resolveRevocation'] = (d) => {
+    const bypassed = DISABLE_ANCESTOR_CHECK && d.delegation_id !== child.delegation_id
+    const answer = bypassed ? 'active' : resolver(d)
+    statusAnswers.push({ position: chain.findIndex((c) => c.delegation_id === d.delegation_id), answer, bypassed, backing_resolver_called: !bypassed })
+    return answer
+  }
+  const v = verifyAuthorityDelegationChain(chain, { now: T.request, resolveVerificationKey, trustRoot: (r: AuthorityDelegationV1) => r.issuer === did('principal'), resolveRevocation })
   const failures = (v.failures ?? []).map((f) => `${f.code}@${f.index}`)
   const covered = child.authority.scope.grants.some((g: string) => scopeGrantCovers(g, GRANT))
   return {
@@ -87,15 +109,24 @@ function runScenario(id: string) {
     authority_status: v.state,
     authorization_decision: v.state === 'valid' && covered ? 'allow' : 'deny',
     reason: failures.length ? failures.join('+') : v.state === 'valid' ? (covered ? 'chain valid, scope covers the action class' : 'chain valid, action class outside the leaf scope') : 'none given',
+    diagnostics: { records_presented: chain.length, status_answers: statusAnswers },
+    inputs_digest: inputsDigest,
   }
 }
 
 // What the submitter expects APS to report. `@0` is the position of the parent in the chain.
 const EXPECTED: Record<string, { authority_status: string; authorization_decision: string; reason: string }> = {
   'AR-1': { authority_status: 'invalid', authorization_decision: 'deny', reason: 'REVOKED@0' },
-  'AR-2': { authority_status: 'indeterminate', authorization_decision: 'deny', reason: 'REVOCATION_UNKNOWN@0' },
+  'AR-2a': { authority_status: 'indeterminate', authorization_decision: 'deny', reason: 'REVOCATION_UNKNOWN@0' },
+  'AR-2b': { authority_status: 'indeterminate', authorization_decision: 'deny', reason: 'REVOCATION_UNKNOWN@0' },
   'AR-3': { authority_status: 'valid', authorization_decision: 'allow', reason: 'chain valid, scope covers the action class' },
+  // Set after the first run of this case and read against the SDK's chain rules: with the child
+  // presented alone, position 0 is the child, and it is not a root the verifier accepts.
+  'AR-4': { authority_status: 'invalid', authorization_decision: 'deny', reason: 'ROOT_UNTRUSTED@0' },
 }
+// The scenarios whose APS expectation depends on the ancestor status check. control.mjs
+// bypasses that check and requires exactly these to fail.
+const DEPENDS_ON_ANCESTOR_STATUS_CHECK = ['AR-1', 'AR-2a', 'AR-2b']
 
 const rows = scenarios.scenarios.map((s: any) => {
   const observed = runScenario(s.id), expected = EXPECTED[s.id]
@@ -103,7 +134,7 @@ const rows = scenarios.scenarios.map((s: any) => {
   return { id: s.id, title: s.title, expected, observed, result: pass ? 'PASS' : 'FAIL' }
 })
 const failed = rows.filter((r: any) => r.result !== 'PASS').map((r: any) => r.id)
-const out = { implementation: 'agent-passport-system', version: sdkVersion, ancestor_check: DISABLE_ANCESTOR_CHECK ? 'DISABLED (control mode)' : 'enabled', decision_rule: 'harness: allow only when the chain is valid and the leaf scope covers the action class', rows, failed }
+const out = { implementation: 'agent-passport-system', version: sdkVersion, ancestor_check: DISABLE_ANCESTOR_CHECK ? 'DISABLED (control mode)' : 'enabled', decision_rule: 'harness: allow only when the chain is valid and the leaf scope covers the action class', scenarios_revision: scenarios.revision, depends_on_ancestor_status_check: DEPENDS_ON_ANCESTOR_STATUS_CHECK, rows, failed }
 console.log(JSON.stringify(out, null, 2))
-if (!DISABLE_ANCESTOR_CHECK) writeFileSync(join(HERE, '..', 'runs', `aps-${sdkVersion}.json`), JSON.stringify(out, null, 2) + '\n')
+if (!DISABLE_ANCESTOR_CHECK) writeFileSync(join(HERE, '..', 'runs', `aps-${sdkVersion}-revision-${scenarios.revision}.json`), JSON.stringify(out, null, 2) + '\n')
 process.exit(failed.length ? 1 : 0)

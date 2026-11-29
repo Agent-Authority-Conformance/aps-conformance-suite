@@ -1,7 +1,31 @@
 {
   "schema": "shared-ancestor-revocation-cases/0",
+  "revision": 2,
   "status": "candidate, author-produced",
-  "note": "Three scenarios stated without any one protocol's record format. Each project writes the scenario in its own records, runs its own verifier, and reports the three fields under `report`. Expected outcomes are kept per project and are not part of this file.",
+  "revisions": [
+    {
+      "revision": 1,
+      "commit": "f48237a",
+      "scenarios": [
+        "AR-1",
+        "AR-2",
+        "AR-3"
+      ],
+      "note": "First wording of the three cases from the list thread."
+    },
+    {
+      "revision": 2,
+      "scenarios": [
+        "AR-1",
+        "AR-2a",
+        "AR-2b",
+        "AR-3",
+        "AR-4"
+      ],
+      "note": "After list feedback of 2026-11-28. AR-2 now says the verifier holds the authenticated parent and lacks only its current status (clarified by Larry Lewis in answer to Alan Karp). AR-2 is split by whether the parent authorization itself requires a status check (distinction raised by Lars Kroehl). AR-4 is added for a parent record that cannot be obtained (proposed by Larry Lewis). The report gains an optional diagnostics field so a project can show whether a status check was attempted (distinction raised by Xinghua Zhao)."
+    }
+  ],
+  "note": "Scenarios stated without any one protocol's record format. Each project writes them in its own records, runs its own verifier, and reports the fields under `report`. Expected outcomes are kept per project, with that project's normative basis, and are not part of this file. Two projects may legitimately report different outcomes for the same scenario.",
   "parties": {
     "principal": "the party every chain starts from, trusted by the verifier as a root",
     "delegator": "an agent the principal authorized, which passed part of that authority on",
@@ -12,34 +36,51 @@
     "The principal authorizes the delegator for the action class `payments:send`. This is the parent authorization.",
     "The delegator authorizes the sub_agent for the same action class, no broader than its own. This is the child authorization.",
     "Both authorizations are in effect at the time of the request, the delegation itself was permitted, and every other condition for the request is met.",
-    "The child authorization itself is never revoked in any scenario."
+    "The child authorization itself is never revoked in any scenario.",
+    "Unless a scenario says otherwise, the verifier holds the authenticated parent authorization and can check that the child stays within it."
   ],
-  "request": { "by": "sub_agent", "action_class": "payments:send" },
+  "request": {
+    "by": "sub_agent",
+    "action_class": "payments:send"
+  },
   "scenarios": [
     {
       "id": "AR-1",
       "title": "parent revoked, and the verifier knows it",
-      "condition": "Before the request, the principal revokes the parent authorization. The verifier holds that revocation and can check that it is authentic."
+      "condition": "Before the request, the principal revokes the parent authorization. The verifier holds that revocation and can check that it is authentic. The parent authorization does not itself ask for a status check, so this case also shows whether a known revocation disqualifies the chain without such an instruction."
     },
     {
-      "id": "AR-2",
-      "title": "parent status cannot be established",
-      "condition": "No revocation of the parent is known to the verifier, and the verifier has no status source that covers the parent authorization. It can establish the status of the child."
+      "id": "AR-2a",
+      "title": "parent status cannot be established, and the parent authorization requires a status check",
+      "condition": "The verifier holds the authenticated parent authorization and can check the child against it. No revocation of the parent is known to the verifier, and it has no source that establishes the parent's current status. The parent authorization itself states that its status must be checked."
+    },
+    {
+      "id": "AR-2b",
+      "title": "parent status cannot be established, and the parent authorization states no status check requirement",
+      "condition": "As AR-2a, except that the parent authorization itself states no requirement to check its status. Whether a status check is required anyway is a matter for each project's own verification rules."
     },
     {
       "id": "AR-3",
       "title": "valid chain, action in scope (positive control)",
       "condition": "The verifier can establish the status of both authorizations and neither is revoked."
+    },
+    {
+      "id": "AR-4",
+      "title": "the parent record cannot be obtained",
+      "condition": "The child authorization names an identifiable parent, and the verifier cannot obtain that parent record. It holds the child only. A parent record that is present but malformed or not authentic is a different case and is not covered here."
     }
   ],
   "report": {
     "authority_status": "what the project's verifier says about the chain, in its own vocabulary",
     "authorization_decision": "allow or deny for the request, where the project defines a decision. Say so when the decision is a rule of the harness and not of the specification.",
-    "reason": "the reason or code the verifier gives. Where the harness and not the verifier supplies the wording, say so."
+    "reason": "the reason or code the verifier gives, in the project's own vocabulary. Where the harness and not the verifier supplies the wording, say so. No shared reason vocabulary is defined.",
+    "diagnostics": "optional. Evidence about the verification activity itself, for example whether a status check was attempted for each authorization and what it returned. A decision alone does not show that a check took place, and a check that was never attempted can produce the same decision as one that could not establish status."
   },
-  "harness_control": "Each adapter declares which ancestor revocation checks its own normative basis requires. A control bypasses those checks while keeping the scenario inputs and the expected outcomes unchanged. Cases whose expectations depend on those checks must then be reported as failures of the suite. For the included APS adapter these are AR-1 and AR-2. The control was proposed by Lars Kroehl on public-agentprotocol@w3.org, 2026-11-28, in this form: with the ancestor-status check disabled in the implementation under test, cases 1 and 2 MUST report a failure of the suite rather than a pass of the implementation.",
+  "harness_control": "Each adapter declares which ancestor revocation checks its own normative basis requires, and which scenarios depend on them. A control bypasses those checks while keeping the scenario inputs and the expected outcomes unchanged. The scenarios the adapter declared must then be reported as failures of the suite. The control was proposed by Lars Kroehl on public-agentprotocol@w3.org, 2026-11-28, in this form: with the ancestor-status check disabled in the implementation under test, cases 1 and 2 MUST report a failure of the suite rather than a pass of the implementation.",
   "not_covered": [
-    "A revocation that is known at the issuer and has not reached every descendant (issuer-side incomplete cascade). Kept as a follow-up case.",
+    "A revocation that is known at the issuer and has not reached every descendant (issuer-side incomplete cascade). This is a record the issuer publishes and not a verdict of the relying party. Kept as a separate follow-up case.",
+    "A status source that answers with no revocation record but lacks the coverage or freshness to establish that the authorization is active.",
+    "A parent record that is present but malformed or not authentic.",
     "Revocation of the child authorization itself.",
     "Timing between a revocation and a request already in flight."
   ]
