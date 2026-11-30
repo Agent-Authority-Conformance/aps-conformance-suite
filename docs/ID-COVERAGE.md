@@ -19,6 +19,29 @@ A **named vector** is an identified fixture case, or an input constructed by a r
 
 The status describes suite coverage, not a conformance verdict on an implementation.
 
+## Section numbers in draft-pidlisnyi-aps-04
+
+Every `REQ-x.y-n` identifier in this file is numbered by the section of draft-pidlisnyi-aps-03 that holds the sentence. Revision -04 added sections, among them a new Section 2 and a new Section 6, so the same section titles carry different numbers there. A reference such as "Section 4.2" means a different section in each revision. Work that cites these identifiers next to -04 text should name both revisions.
+
+The table matches sections by title only, from the tables of contents of the two published text files (-03 sha256 above, -04 sha256 `6912754a92ae82790568ca2169b9b74ab0a24e6aef485b3f0366eb7d1f2a1eb3`). It does not say that the requirement sentences are unchanged between the revisions. That has not been checked sentence by sentence, and this inventory has not been redone against -04.
+
+| -03 section | title | -04 section |
+|---|---|---|
+| 2, 2.1 to 2.6 | Identity Scheme | 3, 3.1 to 3.6 |
+| 3.1 | Faceted Authority Attenuation | 4.1 |
+| 3.2 | Component Orders | 4.2 |
+| 3.3 | Chain Verification | 4.3 |
+| 3.4 | Cumulative Spend Across a Delegation Subtree | 4.4 |
+| 3.5 | Cascade Revocation | 4.5, retitled Revocation and Cascade |
+| 3.6 | Core Invariants | 4.6 |
+| 4.1 | Action Reference Computation | 5.1 |
+| 4.2 | Legacy External Correlation Form | 5.2 |
+| 4.3 | Two-Phase Execution | 5.3 |
+| 5, 5.1 to 5.6 | Governed Action Records | 7, 7.1 to 7.6 |
+| 7.1 to 7.3 | Protocol Bindings | 11.1 to 11.3 |
+
+So `REQ-4.1-*` and `REQ-4.2-*` are about the action reference forms, which -04 has in Sections 5.1 and 5.2. Narrowing and revocation are `REQ-3.*` here and Sections 4.1 to 4.5 in -04.
+
 ## Revision 2, corrections
 
 Revision 1 recorded 9 EXERCISED, 24 PARTIAL, 49 NOT EXERCISED. Four rows were rechecked against the exact object the draft specifies and demoted; the counts below are the corrected ones. Nothing was promoted.
