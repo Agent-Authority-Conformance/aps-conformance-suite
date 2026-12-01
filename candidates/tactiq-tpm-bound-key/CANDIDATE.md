@@ -242,8 +242,11 @@ Second family (TQB-07 to TQB-16):
 
 Both families:
 
-- The registered AK name is given to the verifier as trusted input. The registration record and
-  its EK chain are in the source repository's rc14 release and are not re-verified here.
+- Verification in this runner begins at the registered AK name, which is given to the verifier as
+  trusted input; the runner does not validate the EK certificate chain behind it. The registration
+  record and its EK chain are in the source repository's rc14 release, where `scripts/verify-l3.sh`
+  (step 4) checks the EK certificate against the Infineon root, the root fingerprint and, where the
+  record format carries them, the CRLs. They are not re-verified here.
 - One device, one registration made by the submitter on its own bench, development images only.
   Nothing here covers a release image or another board.
 - The first measuring stage (SPL) is not itself authenticated, so the boot measurements start
