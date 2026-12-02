@@ -26,6 +26,16 @@ The tree is the hardened, domain-separated construction:
 All hashing operates on UTF-8 bytes of the hex strings, matching the
 TypeScript reference, not on decoded raw bytes.
 
+## Not an RFC 6962 tree
+
+The construction shares the 0x00 and 0x01 prefixes with RFC 6962 but is not
+compatible with it. It hashes the hex text of each digest rather than its raw
+bytes, sorts the leaves before folding, and uses `sha256("empty")` for the
+empty set where RFC 6962 uses the hash of an empty string. A root computed by
+an RFC 6962 implementation cannot be checked against these vectors. Because
+the leaves are sorted, the root commits to the multiset of leaf hashes, not
+to the order they were produced in. See issue #259.
+
 ## Leaf derivation
 
 `leaf[i] = lowercase_hex(sha256(utf8("aps-merkle-parity-" + i)))` with `i`
