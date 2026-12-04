@@ -1,0 +1,13 @@
+{
+  "name": "aeoess-ancestor-revocation-shared-cases",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "aps": "node --import tsx aps/run.mts",
+    "control": "node control.mjs"
+  },
+  "dependencies": {
+    "agent-passport-system": "9.0.4",
+    "tsx": "4.23.15"
+  }
+}

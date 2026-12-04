@@ -1,0 +1,57 @@
+{
+  "implementation": "agent-passport-system",
+  "version": "9.0.4",
+  "ancestor_check": "enabled",
+  "decision_rule": "harness: allow only when the chain is valid and the leaf scope covers the action class",
+  "rows": [
+    {
+      "id": "AR-1",
+      "title": "parent revoked, and the verifier knows it",
+      "expected": {
+        "authority_status": "invalid",
+        "authorization_decision": "deny",
+        "reason": "REVOKED@0"
+      },
+      "observed": {
+        "id": "AR-1",
+        "authority_status": "invalid",
+        "authorization_decision": "deny",
+        "reason": "REVOKED@0"
+      },
+      "result": "PASS"
+    },
+    {
+      "id": "AR-2",
+      "title": "parent status cannot be established",
+      "expected": {
+        "authority_status": "indeterminate",
+        "authorization_decision": "deny",
+        "reason": "REVOCATION_UNKNOWN@0"
+      },
+      "observed": {
+        "id": "AR-2",
+        "authority_status": "indeterminate",
+        "authorization_decision": "deny",
+        "reason": "REVOCATION_UNKNOWN@0"
+      },
+      "result": "PASS"
+    },
+    {
+      "id": "AR-3",
+      "title": "valid chain, action in scope (positive control)",
+      "expected": {
+        "authority_status": "valid",
+        "authorization_decision": "allow",
+        "reason": "chain valid, scope covers the action class"
+      },
+      "observed": {
+        "id": "AR-3",
+        "authority_status": "valid",
+        "authorization_decision": "allow",
+        "reason": "chain valid, scope covers the action class"
+      },
+      "result": "PASS"
+    }
+  ],
+  "failed": []
+}
