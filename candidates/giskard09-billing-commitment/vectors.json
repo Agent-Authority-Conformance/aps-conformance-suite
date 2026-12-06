@@ -1,0 +1,98 @@
+{
+  "candidate": "giskard09-billing-commitment",
+  "source": {
+    "repository": "https://github.com/giskard09/argentum-core",
+    "commit": "e62f9997a0da992c006571bc98d38c82714ad937",
+    "path": "examples/billing-commitment-worked-example/cases.py"
+  },
+  "action_ref": "lowercase hex SHA-256 of the RFC 8785 JCS serialization of the object with exactly the members agent_id, action_type, scope and timestamp, all strings (argentum-core docs/spec/action-ref.md at the source commit)",
+  "outcome_rule": "Recompute action_ref from the four fields on the billed line. COMMITMENT_PRECEDES_BILL if the log has an entry with that action_ref whose committed_at is earlier than the bill's issued_at; otherwise NO_PRIOR_COMMITMENT. Timestamps are fixed-width RFC 3339 UTC strings, so string order is time order.",
+  "commitment_log_note": "Assumed kept by a party other than the provider, append-only, with committed_at assigned by the log keeper. Not implemented or tested here.",
+  "commitment_log": [
+    {
+      "action_ref": "8c2858a6317dcf8ad66b29a8ef7c1d38b5e2351ae75ae8e173357ae1c81583ac",
+      "committed_at": "2026-11-03T14:00:04.211Z",
+      "note": "the BC-00 service, committed at the time"
+    },
+    {
+      "action_ref": "098eaf8ce0c8c5fd6129115be0215c503ef369563377b5ca8804c89cc2f30454",
+      "committed_at": "2026-11-17T14:00:03.870Z",
+      "note": "the BC-03 service (did not take place), committed at the time anyway"
+    },
+    {
+      "action_ref": "071c499e81708b13d99444fcf339378b9559bd2b6593c5184693f55e8a4b8cf2",
+      "committed_at": "2026-12-01T10:12:55.402Z",
+      "note": "the BC-02 service (did not take place), committed after the bill was issued"
+    }
+  ],
+  "bill_issued_at": "2026-11-30T09:00:00.000Z",
+  "cases": [
+    {
+      "id": "BC-00",
+      "source_label": "control",
+      "role": "positive control",
+      "fields": {
+        "agent_id": "clinic-north/billing-agent",
+        "action_type": "service.rendered",
+        "scope": "claim:WC-0412/physio-45min",
+        "timestamp": "2026-11-03T14:00:00.000Z"
+      },
+      "amount": "80.00",
+      "truth": "service took place",
+      "expected_action_ref": "8c2858a6317dcf8ad66b29a8ef7c1d38b5e2351ae75ae8e173357ae1c81583ac",
+      "expected_outcome": "COMMITMENT_PRECEDES_BILL"
+    },
+    {
+      "id": "BC-01",
+      "source_label": "case 1",
+      "role": "negative",
+      "fields": {
+        "agent_id": "clinic-north/billing-agent",
+        "action_type": "service.rendered",
+        "scope": "claim:WC-0412/physio-45min",
+        "timestamp": "2026-11-10T14:00:00.000Z"
+      },
+      "amount": "80.00",
+      "truth": "service did not take place; never committed",
+      "expected_action_ref": "21b6bfaece9c5115560c58ec4b463043600baabba356cb797d04ace67e61e5ae",
+      "expected_outcome": "NO_PRIOR_COMMITMENT"
+    },
+    {
+      "id": "BC-02",
+      "source_label": "case 1b",
+      "role": "negative",
+      "fields": {
+        "agent_id": "clinic-north/billing-agent",
+        "action_type": "service.rendered",
+        "scope": "claim:WC-0412/physio-45min",
+        "timestamp": "2026-11-24T14:00:00.000Z"
+      },
+      "amount": "80.00",
+      "truth": "service did not take place; committed only after the bill",
+      "expected_action_ref": "071c499e81708b13d99444fcf339378b9559bd2b6593c5184693f55e8a4b8cf2",
+      "expected_outcome": "NO_PRIOR_COMMITMENT"
+    },
+    {
+      "id": "BC-03",
+      "source_label": "case 2",
+      "role": "known blind spot",
+      "fields": {
+        "agent_id": "clinic-north/billing-agent",
+        "action_type": "service.rendered",
+        "scope": "claim:WC-0412/physio-45min",
+        "timestamp": "2026-11-17T14:00:00.000Z"
+      },
+      "amount": "80.00",
+      "truth": "service did not take place; committed at the time anyway",
+      "expected_action_ref": "098eaf8ce0c8c5fd6129115be0215c503ef369563377b5ca8804c89cc2f30454",
+      "expected_outcome": "COMMITMENT_PRECEDES_BILL"
+    }
+  ],
+  "indistinguishable": {
+    "cases": [
+      "BC-00",
+      "BC-03"
+    ],
+    "rule": "the verifier's answers for these two lines have the same outcome and the same members once action_ref and committed_at are removed"
+  }
+}
