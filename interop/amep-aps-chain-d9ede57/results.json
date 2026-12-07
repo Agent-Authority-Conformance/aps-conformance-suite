@@ -1,0 +1,407 @@
+{
+ "corpus": "Agent-Authority-Conformance/aps-conformance-suite",
+ "pin": "d9ede5728314b026f1aa0449fd2c84a8fcbe2aae",
+ "mode": "B",
+ "families": {
+  "ancestor-revocation-chain": {
+   "chain_sha256": "78e88bb2db7663924e3713c3953f671d040b2fffb55177d194a697c6c1d41b9a",
+   "bytes": [
+    {
+     "delegation_id": "match",
+     "signature": "match"
+    },
+    {
+     "delegation_id": "match",
+     "signature": "match"
+    },
+    {
+     "delegation_id": "match",
+     "signature": "match"
+    }
+   ],
+   "cases": [
+    {
+     "id": "AAC-01-active-control",
+     "expected": {
+      "state": "valid",
+      "failure_code": null,
+      "failure_index": null
+     },
+     "amep": {
+      "outcome": "preserved",
+      "invariant": null,
+      "ref": null,
+      "gaps": [],
+      "reason": null
+     },
+     "outcome_agrees": true,
+     "location": "n/a"
+    },
+    {
+     "id": "AAC-02-root-revoked-full-chain",
+     "expected": {
+      "state": "invalid",
+      "failure_code": "REVOKED",
+      "failure_index": 0
+     },
+     "amep": {
+      "outcome": "violated",
+      "invariant": "I6",
+      "ref": null,
+      "gaps": [],
+      "reason": "status shows ancestor revoked before invocation"
+     },
+     "outcome_agrees": true,
+     "location": "not reported"
+    },
+    {
+     "id": "AAC-03-root-revoked-leaf-not-in-recorded-children",
+     "expected": {
+      "state": "invalid",
+      "failure_code": "REVOKED",
+      "failure_index": 0
+     },
+     "amep": {
+      "outcome": "violated",
+      "invariant": "I6",
+      "ref": null,
+      "gaps": [],
+      "reason": "status shows ancestor revoked before invocation"
+     },
+     "outcome_agrees": true,
+     "location": "not reported"
+    },
+    {
+     "id": "AAC-04-middle-delegation-revoked",
+     "expected": {
+      "state": "invalid",
+      "failure_code": "REVOKED",
+      "failure_index": 1
+     },
+     "amep": {
+      "outcome": "violated",
+      "invariant": "I6",
+      "ref": null,
+      "gaps": [],
+      "reason": "status shows ancestor revoked before invocation"
+     },
+     "outcome_agrees": true,
+     "location": "not reported"
+    }
+   ]
+  },
+  "revocation-resolution-forward-compat": {
+   "chain_sha256": "75a7ef429974629c1445d2e62000482a12b383a3041098f08a1a437652285c89",
+   "bytes": [
+    {
+     "delegation_id": "match",
+     "signature": "match"
+    },
+    {
+     "delegation_id": "match",
+     "signature": "match"
+    }
+   ],
+   "cases": [
+    {
+     "id": "C19-01-active-control",
+     "expected": {
+      "state": "valid",
+      "failure_code": null,
+      "failure_index": null
+     },
+     "amep": {
+      "outcome": "preserved",
+      "invariant": null,
+      "ref": null,
+      "gaps": [],
+      "reason": null
+     },
+     "outcome_agrees": true,
+     "location": "n/a"
+    },
+    {
+     "id": "C19-02-revoked-control",
+     "expected": {
+      "state": "invalid",
+      "failure_code": "REVOKED",
+      "failure_index": 0
+     },
+     "amep": {
+      "outcome": "violated",
+      "invariant": "I6",
+      "ref": null,
+      "gaps": [],
+      "reason": "status shows ancestor revoked before invocation"
+     },
+     "outcome_agrees": true,
+     "location": "not reported"
+    },
+    {
+     "id": "C19-03-future-suspended",
+     "expected": {
+      "state": "indeterminate",
+      "failure_code": "REVOCATION_UNKNOWN",
+      "failure_index": 0
+     },
+     "amep": {
+      "outcome": "unresolved",
+      "invariant": "I7",
+      "ref": "m-root",
+      "gaps": [
+       {
+        "need": "revocation_status",
+        "ref": "m-root"
+       }
+      ],
+      "reason": "no signed revocation status for m-root as of the invocation"
+     },
+     "outcome_agrees": true,
+     "location": "match"
+    },
+    {
+     "id": "C19-04-future-suspended-uppercase",
+     "expected": {
+      "state": "indeterminate",
+      "failure_code": "REVOCATION_UNKNOWN",
+      "failure_index": 0
+     },
+     "amep": {
+      "outcome": "unresolved",
+      "invariant": "I7",
+      "ref": "m-root",
+      "gaps": [
+       {
+        "need": "revocation_status",
+        "ref": "m-root"
+       }
+      ],
+      "reason": "no signed revocation status for m-root as of the invocation"
+     },
+     "outcome_agrees": true,
+     "location": "match"
+    },
+    {
+     "id": "C19-05-future-suspended-whitespace",
+     "expected": {
+      "state": "indeterminate",
+      "failure_code": "REVOCATION_UNKNOWN",
+      "failure_index": 0
+     },
+     "amep": {
+      "outcome": "unresolved",
+      "invariant": "I7",
+      "ref": "m-root",
+      "gaps": [
+       {
+        "need": "revocation_status",
+        "ref": "m-root"
+       }
+      ],
+      "reason": "no signed revocation status for m-root as of the invocation"
+     },
+     "outcome_agrees": true,
+     "location": "match"
+    },
+    {
+     "id": "C19-06-null",
+     "expected": {
+      "state": "indeterminate",
+      "failure_code": "REVOCATION_UNKNOWN",
+      "failure_index": 0
+     },
+     "amep": {
+      "outcome": "unresolved",
+      "invariant": "I7",
+      "ref": "m-root",
+      "gaps": [
+       {
+        "need": "revocation_status",
+        "ref": "m-root"
+       }
+      ],
+      "reason": "no signed revocation status for m-root as of the invocation"
+     },
+     "outcome_agrees": true,
+     "location": "match"
+    },
+    {
+     "id": "C19-07-number-zero",
+     "expected": {
+      "state": "indeterminate",
+      "failure_code": "REVOCATION_UNKNOWN",
+      "failure_index": 0
+     },
+     "amep": {
+      "outcome": "unresolved",
+      "invariant": "I7",
+      "ref": "m-root",
+      "gaps": [
+       {
+        "need": "revocation_status",
+        "ref": "m-root"
+       }
+      ],
+      "reason": "no signed revocation status for m-root as of the invocation"
+     },
+     "outcome_agrees": true,
+     "location": "match"
+    },
+    {
+     "id": "C19-08-number-one",
+     "expected": {
+      "state": "indeterminate",
+      "failure_code": "REVOCATION_UNKNOWN",
+      "failure_index": 0
+     },
+     "amep": {
+      "outcome": "unresolved",
+      "invariant": "I7",
+      "ref": "m-root",
+      "gaps": [
+       {
+        "need": "revocation_status",
+        "ref": "m-root"
+       }
+      ],
+      "reason": "no signed revocation status for m-root as of the invocation"
+     },
+     "outcome_agrees": true,
+     "location": "match"
+    },
+    {
+     "id": "C19-09-boolean-false",
+     "expected": {
+      "state": "indeterminate",
+      "failure_code": "REVOCATION_UNKNOWN",
+      "failure_index": 0
+     },
+     "amep": {
+      "outcome": "unresolved",
+      "invariant": "I7",
+      "ref": "m-root",
+      "gaps": [
+       {
+        "need": "revocation_status",
+        "ref": "m-root"
+       }
+      ],
+      "reason": "no signed revocation status for m-root as of the invocation"
+     },
+     "outcome_agrees": true,
+     "location": "match"
+    },
+    {
+     "id": "C19-10-boolean-true",
+     "expected": {
+      "state": "indeterminate",
+      "failure_code": "REVOCATION_UNKNOWN",
+      "failure_index": 0
+     },
+     "amep": {
+      "outcome": "unresolved",
+      "invariant": "I7",
+      "ref": "m-root",
+      "gaps": [
+       {
+        "need": "revocation_status",
+        "ref": "m-root"
+       }
+      ],
+      "reason": "no signed revocation status for m-root as of the invocation"
+     },
+     "outcome_agrees": true,
+     "location": "match"
+    },
+    {
+     "id": "C19-11-object",
+     "expected": {
+      "state": "indeterminate",
+      "failure_code": "REVOCATION_UNKNOWN",
+      "failure_index": 0
+     },
+     "amep": {
+      "outcome": "unresolved",
+      "invariant": "I7",
+      "ref": "m-root",
+      "gaps": [
+       {
+        "need": "revocation_status",
+        "ref": "m-root"
+       }
+      ],
+      "reason": "no signed revocation status for m-root as of the invocation"
+     },
+     "outcome_agrees": true,
+     "location": "match"
+    },
+    {
+     "id": "C19-12-array",
+     "expected": {
+      "state": "indeterminate",
+      "failure_code": "REVOCATION_UNKNOWN",
+      "failure_index": 0
+     },
+     "amep": {
+      "outcome": "unresolved",
+      "invariant": "I7",
+      "ref": "m-root",
+      "gaps": [
+       {
+        "need": "revocation_status",
+        "ref": "m-root"
+       }
+      ],
+      "reason": "no signed revocation status for m-root as of the invocation"
+     },
+     "outcome_agrees": true,
+     "location": "match"
+    },
+    {
+     "id": "C19-13-resolver-throws",
+     "expected": {
+      "state": "indeterminate",
+      "failure_code": "REVOCATION_UNKNOWN",
+      "failure_index": 0
+     },
+     "amep": {
+      "outcome": "unresolved",
+      "invariant": "I7",
+      "ref": "m-root",
+      "gaps": [
+       {
+        "need": "revocation_status",
+        "ref": "m-root"
+       }
+      ],
+      "reason": "no signed revocation status for m-root as of the invocation"
+     },
+     "outcome_agrees": true,
+     "location": "match"
+    },
+    {
+     "id": "C19-14-root-only-future-suspended",
+     "expected": {
+      "state": "indeterminate",
+      "failure_code": "REVOCATION_UNKNOWN",
+      "failure_index": 0
+     },
+     "amep": {
+      "outcome": "unresolved",
+      "invariant": "I7",
+      "ref": "m-root",
+      "gaps": [
+       {
+        "need": "revocation_status",
+        "ref": "m-root"
+       }
+      ],
+      "reason": "no signed revocation status for m-root as of the invocation"
+     },
+     "outcome_agrees": true,
+     "location": "match"
+    }
+   ]
+  }
+ }
+}
