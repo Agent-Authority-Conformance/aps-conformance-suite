@@ -58,9 +58,9 @@ No independent run yet.
 - The log is an assumption, not something these cases test: kept by a party other than the provider, append-only, with `committed_at` assigned by the log keeper. If the provider keeps the log or can rewrite it, none of the outcomes mean anything.
 - A commitment made before the bill does not show that the service took place (BC-03). Closing that gap needs evidence from someone other than the provider, such as the patient's confirmation or a record from the equipment, committed independently.
 - The amount is not one of the four fields, so an inflated price is outside this check.
-- An exact duplicate line gives the same `action_ref`; these cases do not check for repeats. A duplicate with a shifted timestamp gives a new `action_ref` and falls under BC-01.
+- An exact duplicate line gives the same `action_ref`; these cases do not check for repeats. A duplicate with a shifted timestamp gives a new `action_ref`. It falls under BC-01 only if no commitment for the shifted record was made before the bill; a provider that also committed the shifted record in time gets `COMMITMENT_PRECEDES_BILL` for it.
 - A missing commitment (BC-01, BC-02) is a reason to ask the provider, not proof of fraud.
-- `check.py` canonicalizes only printable ASCII string values without quotes or backslashes, where JCS needs no escaping, and only timestamps of the form `YYYY-MM-DDTHH:MM:SS.sssZ`. It refuses anything else instead of hashing it. Timestamps of that fixed width compare correctly as strings.
+- `check.py` canonicalizes only printable ASCII string values without quotes or backslashes, where JCS needs no escaping, and only line timestamps of the form `YYYY-MM-DDTHH:MM:SS.sssZ`. It refuses anything else instead of hashing it. That check is on the form only: it does not reject an impossible calendar date. `bill_issued_at` and `committed_at` are not validated and are compared as strings, which is correct only when both have that same fixed-width form, as they do in the supplied vectors.
 
 ## License
 
