@@ -193,6 +193,23 @@ if (!existsSync(TSX_CLI)) {
     `skipped=[${skipped.join(', ')}] allowlist=[${allowlisted.join(', ')}]`,
   )
 
+  // Every skip is printed with its declared reason (#256): the SKIPPED section
+  // has exactly one line per skipped vector, each line ends in a non-empty
+  // reason, and the line count equals the skip total in the TOTAL line.
+  const totalSkip = Number((r.stdout.match(/^TOTAL:.*skip=(\d+)/m) ?? [])[1] ?? NaN)
+  const section = r.stdout.split('SKIPPED (not counted as passing):\n')[1] ?? ''
+  const skipLines = section.split('\n\n')[0].split('\n').filter((l) => l.startsWith('  '))
+  check(
+    'one printed skip line per skipped vector',
+    Number.isInteger(totalSkip) && totalSkip > 0 && skipLines.length === totalSkip,
+    `skip total ${totalSkip}, printed lines ${skipLines.length}`,
+  )
+  check(
+    'every printed skip line carries a reason',
+    skipLines.length > 0 && skipLines.every((l) => /: \S/.test(l.slice(l.lastIndexOf(' / ')))),
+    skipLines.filter((l) => !/: \S/.test(l.slice(l.lastIndexOf(' / ')))).join(' | '),
+  )
+
   // Every allowlisted name declares a dedicated verifier that runs in the same
   // `npm test` invocation; where a mutation script is declared, it must run in
   // the gate too (otherwise the falsifiability proof exists but never executes).
