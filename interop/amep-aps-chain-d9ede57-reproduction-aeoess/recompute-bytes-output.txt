@@ -1,0 +1,5 @@
+ancestor-revocation-chain 0 delegation_id match signature match
+ancestor-revocation-chain 1 delegation_id match signature match
+ancestor-revocation-chain 2 delegation_id match signature match
+revocation-resolution-forward-compat 0 delegation_id match signature match
+revocation-resolution-forward-compat 1 delegation_id match signature match
