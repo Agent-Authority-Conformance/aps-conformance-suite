@@ -1,0 +1,62 @@
+{
+ "corpus": "Agent-Authority-Conformance/aps-conformance-suite",
+ "family": "key-rotation-historical",
+ "pin": "a282797975a39a8479f0313b4538310eba030c28",
+ "cases": [
+  {
+   "id": "KRH-01-accept-before-rotation-signed-k1",
+   "aps_expected": {
+    "state": "valid",
+    "failure_code": null,
+    "failure_index": null
+   },
+   "amep": "preserved",
+   "amep_expected_from_mapping": "preserved",
+   "agrees": true
+  },
+  {
+   "id": "KRH-02-accept-after-rotation-signed-k2",
+   "aps_expected": {
+    "state": "valid",
+    "failure_code": null,
+    "failure_index": null
+   },
+   "amep": "preserved",
+   "amep_expected_from_mapping": "preserved",
+   "agrees": true
+  },
+  {
+   "id": "KRH-03-reject-after-rotation-signed-k1",
+   "aps_expected": {
+    "state": "invalid",
+    "failure_code": "SIGNATURE_INVALID",
+    "failure_index": 0
+   },
+   "amep": "unresolved (signature, key_status)",
+   "amep_expected_from_mapping": "unresolved (signature, key_status)",
+   "agrees": true
+  },
+  {
+   "id": "KRH-04-reject-before-rotation-signed-k2",
+   "aps_expected": {
+    "state": "invalid",
+    "failure_code": "SIGNATURE_INVALID",
+    "failure_index": 0
+   },
+   "amep": "unresolved (signature, key_status)",
+   "amep_expected_from_mapping": "unresolved (signature, key_status)",
+   "agrees": true
+  },
+  {
+   "id": "KRH-05-indeterminate-boundary-no-evidence",
+   "aps_expected": {
+    "state": "indeterminate",
+    "failure_code": "KEY_AMBIGUOUS",
+    "failure_index": 0
+   },
+   "amep": "unresolved (proof_of_existence)",
+   "amep_expected_from_mapping": "unresolved (proof_of_existence)",
+   "agrees": true
+  }
+ ]
+}
