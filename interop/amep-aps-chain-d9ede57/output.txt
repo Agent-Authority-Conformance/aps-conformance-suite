@@ -1,0 +1,21 @@
+ancestor-revocation-chain: bytes all match
+  agree  AAC-01-active-control: expected valid@null, AMEP preserved ; location n/a
+  agree  AAC-02-root-revoked-full-chain: expected invalid@0, AMEP violated I6; location not reported
+  agree  AAC-03-root-revoked-leaf-not-in-recorded-children: expected invalid@0, AMEP violated I6; location not reported
+  agree  AAC-04-middle-delegation-revoked: expected invalid@1, AMEP violated I6; location not reported
+revocation-resolution-forward-compat: bytes all match
+  agree  C19-01-active-control: expected valid@null, AMEP preserved ; location n/a
+  agree  C19-02-revoked-control: expected invalid@0, AMEP violated I6; location not reported
+  agree  C19-03-future-suspended: expected indeterminate@0, AMEP unresolved I7; location match
+  agree  C19-04-future-suspended-uppercase: expected indeterminate@0, AMEP unresolved I7; location match
+  agree  C19-05-future-suspended-whitespace: expected indeterminate@0, AMEP unresolved I7; location match
+  agree  C19-06-null: expected indeterminate@0, AMEP unresolved I7; location match
+  agree  C19-07-number-zero: expected indeterminate@0, AMEP unresolved I7; location match
+  agree  C19-08-number-one: expected indeterminate@0, AMEP unresolved I7; location match
+  agree  C19-09-boolean-false: expected indeterminate@0, AMEP unresolved I7; location match
+  agree  C19-10-boolean-true: expected indeterminate@0, AMEP unresolved I7; location match
+  agree  C19-11-object: expected indeterminate@0, AMEP unresolved I7; location match
+  agree  C19-12-array: expected indeterminate@0, AMEP unresolved I7; location match
+  agree  C19-13-resolver-throws: expected indeterminate@0, AMEP unresolved I7; location match
+  agree  C19-14-root-only-future-suspended: expected indeterminate@0, AMEP unresolved I7; location match
+18/18 outcomes agree; location: 12 match, 4 not reported, 0 diverge; corpus pin d9ede5728314b026f1aa0449fd2c84a8fcbe2aae
