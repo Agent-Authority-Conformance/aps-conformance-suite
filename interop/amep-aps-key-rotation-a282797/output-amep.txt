@@ -1,0 +1,6 @@
+ok   KRH-01-accept-before-rotation-signed-k1: APS valid; AMEP preserved
+ok   KRH-02-accept-after-rotation-signed-k2: APS valid; AMEP preserved
+ok   KRH-03-reject-after-rotation-signed-k1: APS invalid/SIGNATURE_INVALID; AMEP unresolved (signature, key_status)
+ok   KRH-04-reject-before-rotation-signed-k2: APS invalid/SIGNATURE_INVALID; AMEP unresolved (signature, key_status)
+ok   KRH-05-indeterminate-boundary-no-evidence: APS indeterminate/KEY_AMBIGUOUS; AMEP unresolved (proof_of_existence)
+5/5 as mapped; corpus pin a282797975a39a8479f0313b4538310eba030c28
