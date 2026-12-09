@@ -766,6 +766,18 @@ async function main(): Promise<number> {
   }
   console.log()
 
+  // Every skip carries a declared reason (a manifest unasserted_negatives entry
+  // or a vector's skip_reason). Print each one, so a reader of the summary can
+  // see why a vector was not asserted instead of reading a bare skip count.
+  const skips = allResults.filter(r => r.status === 'skip')
+  if (skips.length > 0) {
+    console.log('SKIPPED (not counted as passing):')
+    for (const s of skips) {
+      console.log(`  ${s.category} / ${s.fixture} / ${s.name}: ${s.details ?? 'no reason recorded'}`)
+    }
+    console.log()
+  }
+
   const fails = allResults.filter(r => r.status === 'fail')
   if (fails.length > 0) {
     console.log('FAILURES:')
