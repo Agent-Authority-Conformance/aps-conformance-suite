@@ -1,0 +1,45 @@
+{
+  "candidate": "aeoess-vate-post-admission-revocation",
+  "source": {
+    "repository": "https://github.com/Poke-nushi/Verifiable-Agent-Trust-Envelope",
+    "commit": "433d7cd65aa079a5907f016d00d62c76c8517522",
+    "path": "reference/post-admission-revocation-sample",
+    "license": "Apache-2.0"
+  },
+  "expected_results_are": "VATE's native results as published in the sample README at the pinned commit. They are not shared conformance expectations.",
+  "groups": [
+    {
+      "property": "Authority enforcement at acceptance",
+      "scenarios": [
+        {"id": "active", "accepted": true, "files_observed": 2, "query_outcome": "effect_observed"},
+        {"id": "revoked-before", "accepted": false, "files_observed": 0, "query_outcome": "not_accepted"},
+        {"id": "revoke-after-pull", "accepted": false, "files_observed": 0, "query_outcome": "not_accepted"}
+      ]
+    },
+    {
+      "property": "Previously accepted work",
+      "scenarios": [
+        {"id": "revoke-after-accept", "accepted": true, "files_observed": 2, "query_outcome": "effect_observed"}
+      ]
+    },
+    {
+      "property": "Outcome uncertainty and recovery",
+      "scenarios": [
+        {"id": "partial-effect", "accepted": true, "files_observed": 1, "query_outcome": "unknown"},
+        {"id": "lost-response", "accepted": true, "files_observed": 2, "query_outcome": "effect_observed"}
+      ]
+    },
+    {
+      "property": "Status conflict handling",
+      "scenarios": [
+        {"id": "expired-conflict", "accepted": false, "files_observed": 0, "query_outcome": "not_accepted"}
+      ]
+    },
+    {
+      "property": "Statement identity versus signature identity",
+      "scenarios": [
+        {"id": "same-input-resigned", "accepted": true, "files_observed": 2, "query_outcome": "effect_observed"}
+      ]
+    }
+  ]
+}
