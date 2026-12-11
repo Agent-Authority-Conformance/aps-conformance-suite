@@ -49,3 +49,29 @@ checker, harness or `results.json` changed, and `README.md`, `PROVENANCE.md` and
 `shasum -a 256 -c SHA256SUMS.txt` reports every listed file OK, `python3 adapter/py/run.py`
 exits 0 with "verify: committed fixtures, expectations and results.json all agree",
 `python3 adapter/py/test_checker.py` and `python3 adapter/py/test_harness.py` exit 0.
+
+**Related provenance records.** darklordVirtual maintains provenance records for the
+same work in REMORA-research. They are listed here, pinned at commit
+`8b4fd712e66341eae5c0aa1a4fc23c36159266ac`, so the two repositories' records can be read
+together. This record cites them as his records and does not restate their contents.
+
+- PROV-17, authority-to-effect chain:
+  https://github.com/darklordVirtual/REMORA-research/blob/8b4fd712e66341eae5c0aa1a4fc23c36159266ac/provenance/concepts/PROV-17.yaml
+- PROV-11, evidence sufficiency:
+  https://github.com/darklordVirtual/REMORA-research/blob/8b4fd712e66341eae5c0aa1a4fc23c36159266ac/provenance/concepts/PROV-11.yaml
+- External adoption register, entries EXT-0006 to EXT-0009:
+  https://github.com/darklordVirtual/REMORA-research/blob/8b4fd712e66341eae5c0aa1a4fc23c36159266ac/provenance/EXTERNAL_ADOPTION.yaml
+- Archived release provenance and artifact digests, with version DOI
+  10.5281/zenodo.24954854 (https://doi.org/10.5281/zenodo.24954854):
+  https://github.com/darklordVirtual/REMORA-research/blob/8b4fd712e66341eae5c0aa1a4fc23c36159266ac/provenance/archive-releases.md
+
+REMORA-research commits those records point to, each resolved on 2026-12-11:
+
+- `26888d623422b94f45cb0e0a4b300cc510444d99`, 2026-07-20, first recorded authority-to-effect implementation marker
+- `52ef4af83b97c18d13706ead39cf96f40ad7fb1e`, 2026-09-01, initial decision-to-effect suite
+- `b0e0cbee7a2d4b557b64fbe785ebfbfcfc73d4cf`, the revision this record's REMORA cases are pinned to (`PROVENANCE.md`)
+- `f10ca2a493755f64df9225a8ccb5636aa344a43a`, 2026-09-10, evidence sufficiency
+
+**Integrity of the original record.** The pinned manifest is unchanged. On 2026-12-11
+`SHA256SUMS.txt` in this directory has SHA-256 `c8133bc9b6fbd777a1ac4b62248168f604be312c45ddb55977c8987539e0a2e4`, and every file it lists
+verifies against it. This entry is versioned by the commit that adds it.
