@@ -378,3 +378,15 @@ Case 4 is the nearest point of contact and is still a different construction.
 different receipt. Case 4 here keeps one intent and mints a second decision for that
 same intent with a different verdict, then puts that decision's reference on an
 action-result record whose `prev` still names the first decision.
+
+## Clarification, 2026-12-11
+
+draft-pidlisnyi-aps-05 section 7.6 step 9, unchanged in -06, requires an action-result's
+`subject_agent`, `action_ref` and `delegation_ref` to equal those of its policy-decision
+predecessor, and makes an action-result whose predecessor is a deny invalid. Against that
+text ARB-06 (`subject_agent` changed) is invalid on the stage continuity axis, and ARB-03
+(`prev` names the intent) is invalid when the verifier holds the record `prev` names. The
+draft03 expectations and the results recorded above stay the record of the evaluation
+against draft-03 and are not changed. A separate evaluation against -06, run with the
+predecessor supplied against agent-passport-system 9.0.4 and 9.0.5 on npm and 5.0.0 and
+5.0.1 on PyPI, is recorded in `evaluations/2026-12-11-draft06/RECORD.md`.
