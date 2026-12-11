@@ -4,12 +4,13 @@ Candidate test material. Not a reviewed fixture, not counted in any corpus total
 described as admitted to, accepted by, validated by or certified by the lab.
 
 - **Submitter:** `zhaoxinghua09-cell` (Xinghua Zhao). GitHub issue where this was first raised: #255.
-- **Target:** `draft-pidlisnyi-aps-04`, §4.2 — delegated authority: narrowing, revocation and
-  propagation, authorization before dispatch, session-level admission — with the §4.1 action-ref
-  projection used where a case has to name the action. The clause ids this set is aimed at are
-  `REQ-4.2-2` and `REQ-4.2-3` (both listed as NOT EXERCISED in `docs/ID-COVERAGE.md` at
-  `b0bf645c`), plus `REQ-4.2-1` and the §4.1 ref checks a dispatch has to pass first. The mapping
-  from draft clauses to these families is **my reading of the text**, not something the draft
+- **Target:** `draft-pidlisnyi-aps-04` — delegated authority: narrowing, revocation and
+  propagation, authorization before dispatch, session-level admission — with the **§5.1**
+  action reference used where a case has to name the action. In revision **-04** these families
+  sit under **§4.1 (attenuation)**, **§4.2 (component orders and authorization before dispatch)**
+  and **§4.5 (revocation)**. The clause ids used in revision **-03**'s `docs/ID-COVERAGE.md` do
+  not correspond to -04, so this set names **sections**, not clause ids. The mapping
+  from sections to these families is **my reading of the text**, not something the draft
   states in a table; no one else has confirmed the mapping.
 
 ## What it is
