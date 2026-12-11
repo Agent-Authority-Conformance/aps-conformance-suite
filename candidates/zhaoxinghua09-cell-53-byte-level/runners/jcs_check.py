@@ -13,7 +13,8 @@
 - 安全整数上限按 IEEE 754 双精度：|n| > 2**53-1 判 INT_UNSAFE。
 
 用法：
-  python jcs_check.py --vectors <path>     # 导出向量并逐例判定
+  python jcs_check.py --vectors <path>              # 只读判定
+  python jcs_check.py --vectors <path> --export     # 显式改写输入
   python jcs_check.py --json               # 机读结果（给 parity_check 用）
 """
 from __future__ import annotations
@@ -144,15 +145,19 @@ def decide(case):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--vectors")
+    ap.add_argument("--vectors", help="向量文件路径，只读输入")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--export", action="store_true",
+                    help="显式导出：把 --vectors 指向的文件重写为规范格式。默认只读，不改写输入")
     a = ap.parse_args()
-    if a.vectors and not a.json:
+    if a.export:
+        if not a.vectors:
+            ap.error("--export requires --vectors <path>")
         v = json.load(open(a.vectors, encoding="utf-8"))
         json.dump({"profile": "rfc8785-jcs-bytes", "note": v.get("note"),
                    "cases": v["cases"]}, open(a.vectors, "w", encoding="utf-8"),
                   ensure_ascii=False, indent=1)
-        print("vectors written: " + a.vectors + " (%d cases)" % len(v["cases"]))
+        print("exported (rewritten in place): " + a.vectors + " (%d cases)" % len(v["cases"]))
         return 0
     here = os.path.dirname(os.path.abspath(__file__))
     # 两处布局都认：开发布局 out/<name>，候选目录布局 vectors/<alias>

@@ -15,7 +15,8 @@
             V1_DIGEST_IN_V2_SLOT，否则报 SLOT_NOT_V2_REF —— 只在可证时才归属
 
 用法：
-  python action_ref_dual.py --vectors <path>
+  python action_ref_dual.py --vectors <path>          # 只读判定
+  python action_ref_dual.py --vectors <path> --export # 显式改写输入
   python action_ref_dual.py --json
 """
 from __future__ import annotations
@@ -133,14 +134,18 @@ def run(c):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--vectors")
+    ap.add_argument("--vectors", help="向量文件路径，只读输入")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--export", action="store_true",
+                    help="显式导出：把 --vectors 指向的文件重写为规范格式。默认只读，不改写输入")
     a = ap.parse_args()
     here = os.path.dirname(os.path.abspath(__file__))
-    if a.vectors and not a.json:
+    if a.export:
+        if not a.vectors:
+            ap.error("--export requires --vectors <path>")
         v = json.load(open(a.vectors, encoding="utf-8"))
         json.dump(v, open(a.vectors, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-        print("vectors touched: %s (%d cases)" % (a.vectors, len(v["cases"])))
+        print("exported (rewritten in place): %s (%d cases)" % (a.vectors, len(v["cases"])))
         return 0
     cand = [a.vectors] if a.vectors else []
     cand += [os.path.join(os.path.dirname(here), "out", "actionref_vectors.json"),
