@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """nonce_replay.py —— 同 agent 在重放窗口内复用 nonce 必须拒（Python 侧）
 
-对应草案 REQ-4.1-9。草案原文要求"reject reuse of nonce by the same agent within
+对应草案 §5.1。草案原文要求"reject reuse of nonce by the same agent within
 the deployment's replay window"。这里把它落成一个可判的门：
   - 部署给一个窗口 W（秒，整数）；取不到窗口即 WINDOW_UNSPECIFIED，不许默认放行
   - 判的是 (agent_id, nonce) 这一对，不是 nonce 单值：不同 agent 撞 nonce 不算复用

@@ -4,8 +4,8 @@
 
 对应的两条要求（对方 `docs/ID-COVERAGE.md` 在 `b0bf645c` 都记 **NOT EXERCISED**）：
 
-  REQ-4.1-1  profile MUST equal "aps-action-ref-v2"
-  REQ-4.1-2  All string fields MUST be non-empty except that a profile MAY permit
+  §5.1  profile MUST equal "aps-action-ref-v2"
+  §5.1  All string fields MUST be non-empty except that a profile MAY permit
              an empty scope_required array.
 
 本件只判这两条，不算 action_ref，不涉及 JCS 或域前缀（那在别的族里）。

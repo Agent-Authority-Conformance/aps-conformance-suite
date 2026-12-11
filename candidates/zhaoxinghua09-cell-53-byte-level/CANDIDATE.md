@@ -30,9 +30,9 @@ Steven Zhao (Zhao Xinghua), zhaoxinghua09-cell.
 - `spec-b`: draft-pidlisnyi-aps-04, retrieved 2026-11-28 from
   https://www.ietf.org/archive/id/draft-pidlisnyi-aps-04.txt, sha256 of the retrieved TXT
   re-encoded UTF-8 (720,711 B): `6912754a92ae82790568ca2169b9b74ab0a24e6aef485b3f0366eb7d1f2a1eb3`.
-  Sections 4.1 (the `aps-action-ref-v2` input, eight members), 4.2 (the external four-field form and
-  the `action-ref-v1-jcs-sha256` label) and the clause identifiers `REQ-4.1-1`, `REQ-4.1-2`,
-  `REQ-4.1-4`, `REQ-4.1-7`, `REQ-4.1-8`, `REQ-4.1-9`, `REQ-4.2-2`, `REQ-4.2-3` are used. An
+  Sections 5.1 (the `aps-action-ref-v2` input, eight members) and 5.2 (the external four-field form
+  and the `action-ref-v1-jcs-sha256` label) are used. Clause identifiers quoted in earlier drafts of
+  this file belong to revision -03 and are not used here. An
   Internet-Draft can change in a later revision.
 - `spec-c`: RFC 6962 style domain separation for the Merkle tree (leaf `0x00`, node `0x01`), odd
   final position carried up rather than paired with itself.
@@ -73,23 +73,24 @@ code, and the reason the rule decides that way.
 
 | family | ids | rule | what is tested |
 |---|---|---|---|
-| jcs | 21 | RFC 8785, and draft `REQ-4.1-5`, `REQ-4.1-6` | key order by UTF-16 code units including the astral / `U+FFFD` split, integer vs `1.0`, `1e21` / `1e-6` / `1e-7`, `-0`, three-digit exponent form, short escapes, lowercase `\u001f`, raw non-ASCII, compact empty containers, two refusals (duplicate member name at top level, integer beyond 2^53-1), and five surrogate cases: a lone high, a lone low, a lone surrogate in a member name, a reversed pair, all four refused as `LONE_SURROGATE` rather than substituted, with a real pair accepted and emitted as the astral character |
+| jcs | 21 | RFC 8785, and draft §5.1 | key order by UTF-16 code units including the astral / `U+FFFD` split, integer vs `1.0`, `1e21` / `1e-6` / `1e-7`, `-0`, three-digit exponent form, short escapes, lowercase `\u001f`, raw non-ASCII, compact empty containers, two refusals (duplicate member name at top level, integer beyond 2^53-1), and five surrogate cases: a lone high, a lone low, a lone surrogate in a member name, a reversed pair, all four refused as `LONE_SURROGATE` rather than substituted, with a real pair accepted and emitted as the astral character |
 | merkle | 12 | RFC 6962 style | empty root is 32 zero bytes, single leaf, two, three and five leaves with odd-carry, leaf order matters, `[a,a]` root differs from single leaf `a`, inclusion proofs for a middle and an edge leaf, empty proof for one leaf, tampered leaf against the original proof refused |
 | action-ref | 25 | draft 4.1, 4.2 | v1 recomputation from the four-field preimage (5 positives byte-equal to the corpus) and 9 negatives: field-order drift, epoch-integer timestamp refused at the grammar gate before hashing, second and microsecond precision, `agent_id` case drift, `scope` and `action_type` drift. v2: 3 positives byte-equal to the SDK, sorted/NFC `scope_required`, lowercase hex, exact millisecond `issued_at`, a domain-stripped digest must not pass as a v2 ref, a v1 digest in a 4.1 slot refused, and same-agent-same-nonce-differing-only-in-`target` must produce different refs |
-| dup-member | 12 | draft `REQ-4.1-4` | a hand-written scanner over the serialized text, not a JSON library: duplicate at top level, duplicate nested, `"a"` vs `"\u0061"`, `"\ud83d\ude00"` vs the literal astral character, key repeated three times, same key in *different* objects accepted, same key in sibling array elements accepted, key text inside a string value accepted, plus three structural refusals (trailing comma, missing colon, lone surrogate escape) that must fail as `NOT_JSON` rather than be read as "no duplicate" |
-| nonce-replay | 12 | draft `REQ-4.1-9` | the pair key is `(agent_id, nonce)`, not the nonce alone: exact replay inside the window refused, `|Δ| == window` refused (closed on both ends), `|Δ| == window+1` accepted with `OUTSIDE_WINDOW`, same nonce under a different agent accepted, empty nonce, absent window and negative window refused, malformed ledger and ledger entry without `issued_at` refused, same nonce differing only in `target` refused, and one-of-two prior entries inside the window refused |
-| recompute-41 | 12 | draft `REQ-4.1-7`, `REQ-4.1-8` | recompute `payload_ref` from the payload that would be dispatched and `action_ref` from the received Section 4.1 object, both **before** policy evaluation: match with an allowing policy dispatches, match with a denying policy is `POLICY_DENIED`, wrong `payload_ref` (including a domain-stripped one) stops at `ref-check` even though the policy would allow, wrong `action_ref` likewise, both wrong, absent payload, a v1 external-form digest presented as the 4.1 `action_ref`, and `nonce` / `scope_required` / `target` swapped after the ref was computed |
+| dup-member | 12 | draft §5.1 | a hand-written scanner over the serialized text, not a JSON library: duplicate at top level, duplicate nested, `"a"` vs `"\u0061"`, `"\ud83d\ude00"` vs the literal astral character, key repeated three times, same key in *different* objects accepted, same key in sibling array elements accepted, key text inside a string value accepted, plus three structural refusals (trailing comma, missing colon, lone surrogate escape) that must fail as `NOT_JSON` rather than be read as "no duplicate" |
+| nonce-replay | 12 | draft §5.1 | the pair key is `(agent_id, nonce)`, not the nonce alone: exact replay inside the window refused, `|Δ| == window` refused (closed on both ends), `|Δ| == window+1` accepted with `OUTSIDE_WINDOW`, same nonce under a different agent accepted, empty nonce, absent window and negative window refused, malformed ledger and ledger entry without `issued_at` refused, same nonce differing only in `target` refused, and one-of-two prior entries inside the window refused |
+| recompute-41 | 12 | draft §5.1 | recompute `payload_ref` from the payload that would be dispatched and `action_ref` from the received Section 4.1 object, both **before** policy evaluation: match with an allowing policy dispatches, match with a denying policy is `POLICY_DENIED`, wrong `payload_ref` (including a domain-stripped one) stops at `ref-check` even though the policy would allow, wrong `action_ref` likewise, both wrong, absent payload, a v1 external-form digest presented as the 4.1 `action_ref`, and `nonce` / `scope_required` / `target` swapped after the ref was computed |
 | actionref-historical | 6 | draft-01 section 4.1 historical form | camelCase members (`agentId` / `actionType` / `scopeRequired` / `timestamp`), each scope string NFC-normalized, scope list sorted by **Unicode code point** rather than UTF-16 code unit, JCS, sha256, no domain prefix. Four positives byte-equal to the corpus fixture `fixtures/actionref-canonical/actionref-canonical-fixture-v1.json` (single scope, unsorted multi-scope, NFD scope normalizing to NFC, astral scope ordering after a BMP-high string), and two negatives from the same file: a duplicated `scopeRequired` entry, and two scopes that collide only after NFC (`U+00E9` vs `e` + `U+0301`), both refused |
-| actionref-v2-members | 13 | draft `REQ-4.1-1`, `REQ-4.1-2` | the v2 object's own fields, before any ref is computed: `profile` must equal the literal `aps-action-ref-v2` (refused for the v1 name, a case variant, an empty string, and an absent member), and every string member must be non-empty (`agent_id`, `action_type`, `target`, `payload_ref`, `issued_at`, `nonce`, and scope elements), plus an empty `scope_required` array. Expectations come from the draft sentence, not from an implementation: the SDK entry point computes a ref and performs none of these checks |
+| actionref-v2-members | 13 | draft §5.1 | the v2 object's own fields, before any ref is computed: `profile` must equal the literal `aps-action-ref-v2` (refused for the v1 name, a case variant, an empty string, and an absent member), and every string member must be non-empty (`agent_id`, `action_type`, `target`, `payload_ref`, `issued_at`, `nonce`, and scope elements), plus an empty `scope_required` array. Expectations come from the draft sentence, not from an implementation: the SDK entry point computes a ref and performs none of these checks |
 
 ## Where this sits against the lab's own coverage table
 
-`docs/ID-COVERAGE.md` in this repo (inspected at `b0bf645c`) records `REQ-4.2-2` and `REQ-4.2-3` as
-NOT EXERCISED, and `REQ-4.1-9` as NOT EXERCISED while naming the two same-agent pairs that share a
-nonce and differ only in `target`. `REQ-4.1-4` is NOT EXERCISED there as well, with the note that
-nothing in the tree parses serialized JSON for duplicate member names. Those four clauses plus the
-Section 4.1 half of `REQ-4.1-7` are where this candidate puts its cases. Whether the cases satisfy
-the clauses is the maintainer's call; this candidate does not assert that they close them.
+`docs/ID-COVERAGE.md` in this repo (inspected at `b0bf645c`) records the external-action-reference
+clauses — §5.2 of revision -04 — as NOT EXERCISED, and the same-agent nonce pairs as NOT EXERCISED
+while naming the two pairs that share a nonce and differ only in `target`. Duplicate-member
+detection is NOT EXERCISED there as well, with the note that nothing in the tree parses serialized
+JSON for duplicate member names. Those items, plus the recompute half of §5.1, are where this
+candidate puts its cases. Whether the cases satisfy them is the maintainer's call; this candidate
+does not assert that they close them.
 
 ## How to run
 
@@ -139,7 +140,7 @@ recompute expectations are byte-equal to SDK output. That agreement is with a fo
 on the submitter's machine; it is not a run by the lab, and the lab has not reproduced it.
 
 `actionref-v2-members` is the one family whose expectations are **not** taken from anything the
-corpus or the SDK states: they come from two sentences of the draft (`REQ-4.1-1`, `REQ-4.1-2`), and
+corpus or the SDK states: they come from two sentences of the draft (§5.1), and
 `docs/ID-COVERAGE.md` at `b0bf645c` records both as NOT EXERCISED. Two choices in it are the
 submitter's reading, not the draft's words, and are flagged in the vector file itself:
 refusing an empty `scope_required` array rests on the draft's MAY (a profile *may* permit an empty

@@ -1,5 +1,5 @@
 // dupmember_check.mjs —— 序列化 JSON 重复成员名检测（字节级，转换前），Node 侧
-// 对应草案 REQ-4.1-4。与 Python 侧不共享任何代码：这一侧用「逐字符游标 + 成员名集合」
+// 对应草案 §5.1。与 Python 侧不共享任何代码：这一侧用「逐字符游标 + 成员名集合」
 // 自己走一遍，不调用 JSON.parse（JSON.parse 本身就会静默取后者，用它等于把要测的东西抹掉）。
 // 判三个结果：ACCEPT / DUPLICATE_MEMBER / NOT_JSON
 // 用法：node dupmember_check.mjs <vectors.json> [--json]

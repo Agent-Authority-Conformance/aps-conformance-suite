@@ -1,5 +1,5 @@
 // nonce_replay.mjs —— 同 agent 窗口内 nonce 复用必须拒（Node 侧）
-// 对应草案 REQ-4.1-9。与 Python 侧不共享代码。
+// 对应草案 §5.1。与 Python 侧不共享代码。
 // 判：ACCEPT / NONCE_REUSE / NONCE_MISSING / WINDOW_UNSPECIFIED / LEDGER_MALFORMED
 // 用法：node nonce_replay.mjs <vectors.json> [--json]
 

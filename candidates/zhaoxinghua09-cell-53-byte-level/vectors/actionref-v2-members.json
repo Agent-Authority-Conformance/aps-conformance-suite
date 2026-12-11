@@ -1,8 +1,8 @@
 {
  "family": "actionref-v2-members",
  "requirement": [
-  "REQ-4.1-1",
-  "REQ-4.1-2"
+  "S5.1",
+  "S5.1"
  ],
  "basis": "draft-pidlisnyi-aps-04 §4.1 sentence text; not from any implementation",
  "case_count": 13,

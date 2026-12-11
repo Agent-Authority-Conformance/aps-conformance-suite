@@ -485,7 +485,7 @@
      "c147ee161de6b626acf7a515a2e4a4f32cfbab7f7758a0f28c4812395444e554"
     ]
    },
-   "why": "同 agent 同 nonce、只差 target —— 两个 ref 必须不同（对方记 REQ-4.1-9 未行使）"
+   "why": "同 agent 同 nonce、只差 target —— 两个 ref 必须不同（对方记 S5.1 未行使）"
   }
  ]
 }

@@ -1,5 +1,5 @@
 // recompute41.mjs —— 4.1 对象侧的重算与失败闭合（Node 侧）
-// 对应草案 REQ-4.1-7 / REQ-4.1-8。与 Python 侧不共享代码：JCS 规范化、域前缀、
+// 对应草案 §5.1。与 Python 侧不共享代码：JCS 规范化、域前缀、
 // 判定次序都在这一侧重写一遍，只用 node:crypto 的 sha256。
 // 判定次序 = 被测语义：载荷缺失 → payload_ref → action_ref → 之后才进策略。
 // 用法：node recompute41.mjs <vectors.json> [--json]
