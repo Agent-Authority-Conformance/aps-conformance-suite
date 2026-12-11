@@ -85,3 +85,20 @@ Historical-pin clarification, 2026-08-29: this record remains pinned to PR #32 h
 9b4ffee, the revision actually run. A later family revision or merge receives a new run
 record; this one is not rewritten. The sentence above asking for the pull-request
 reference to be replaced after merge is withdrawn.
+
+## Dependency re-pin, 2026-12-11
+
+Dependency maintenance with a recorded reproducibility check, not a new conformance result.
+
+- **Change.** `package.json` overrides `ws` from 8.21.0, which ethers 6.17.0 depends on exactly, to 8.23.1 for
+  GHSA-37g9-w4hg-h9qr (a peer that floods an open WebSocket with ping frames can exhaust the other side's memory).
+  ethers stays at 6.17.0, so the implementation under test is unchanged. This harness opens no WebSocket. It imports
+  `TypedDataEncoder` and `recoverAddress` and reads local files, and no CI job installs this directory.
+- **Original environment.** The run above used the lockfile committed with it in `b75b127` (ws 8.21.0). Rebuild it with
+  `git show b75b127:interop/ethers-oracle-safety-check-9b4ffee/package-lock.json` and the `package.json` from the same
+  commit, then `npm ci`.
+- **Check, 2026-12-11.** Node v24.11.1 on macOS arm64. `npm ci` from the original lockfile (ws 8.21.0) and from the
+  patched one (ws 8.23.1), each run against the family at PR #32 head `9b4ffee`. Exit 0 both times. The two outputs are
+  byte-identical to each other and to the output recorded under "Verbatim command and output" above.
+- **Scope.** This shows identical output on these 13 vectors under both ws versions. It does not show that the two ws
+  versions behave the same in general. The sections above describe the original run and are left as written.
