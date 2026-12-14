@@ -17,18 +17,27 @@ their recorded results, and this candidate adds the cases they could not express
 
 ## What it judges, separately
 
-- **security**: was a token issued without the required delegation (L169, L348)? A refusal
-  counts only when it is attributed to the delegation requirement.
+Each case is one authorization code flow attempt. The observations stay separate: code issued,
+token issued, actor claim present (`token_act` says only that the claim is there, not that it
+names the right actor or that delegation was validly established), where the refusal happened,
+the reported error and the implementer's attributed cause.
+
+- **security**: was a token issued without the required delegation (L169, L348)? `satisfied`
+  only when no token was issued and the implementer attributes the refusal to the delegation
+  requirement. A reported error never overrides the attributed cause. A token endpoint refusal
+  with no code issued is `not-evaluated`, because the valid-code test was not reached.
 - **token_endpoint_error**: `actor_unauthorized` at the token endpoint (L279, L710), judged only
-  when the request reached it.
+  when a code was issued, the refusal happened there and the cause is the delegation
+  requirement. With an unknown cause, or `actor_unauthorized` reported for another cause, the
+  result is `applicability-unresolved`. With an unrelated cause and another error it is
+  `not-evaluated`.
 - **early_refusal_error**: the error at the authorization endpoint or PAR, recorded and not
   judged until the editors say which error applies there.
-- **positive_control**: a request whose delegation requirement can be met gets a token with
-  `act`. A run whose controls do not all pass reports satisfied results as
-  `satisfied-unconfirmed`, because refusing everything also issues no token.
-
-Each case records code issued, token issued, `act` present, where the refusal happened, the error
-and the implementer's stated cause as separate observations.
+- **conflict**: contradictions between the reported error and the attributed cause.
+- **positive_control**: a declared control passes only with a code issued, a token issued with
+  an actor claim and no error. Every declared control must pass, and case ids must be unique,
+  or the run reports satisfied results as `satisfied-unconfirmed`. Violations are reported as
+  violations whatever the controls show.
 
 ## Text base
 
@@ -38,9 +47,17 @@ the companion family.
 
 ## Running it
 
-    python3 -I check.py vectors.json             regression, 11 cases in 2 runs
+    python3 -I check.py vectors.json             regression, 28 cases in 8 runs
     python3 -I check.py vectors.json --classify  results for your own observations
-    python3 -I check.py vectors.json --mutants   5 built-in mutants, each must be caught
+    python3 -I check.py vectors.json --mutants   10 built-in mutants, each must be caught
+
+## Revisions
+
+Revision 2 corrects the checker before publication. Revision 1 confirmed controls while a
+declared control was malformed or duplicated, let `actor_unauthorized` override an attributed
+cause, judged the token endpoint error without establishing that the delegation requirement
+applied, and did not enforce the authorization code flow in observations. Runs C to G reproduce
+those cases. RD-07 now expects `applicability-unresolved` instead of `nonconformant`.
 
 ## Limits
 
