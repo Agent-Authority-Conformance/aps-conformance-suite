@@ -1,0 +1,892 @@
+{
+ "label": "aeoess-oauth-actor-profile-required-delegation",
+ "revision": 3,
+ "text_base": {
+  "draft": "draft-mcguinness-oauth-actor-profile editor's copy",
+  "file": "draft-mcguinness-oauth-actor-profile.md",
+  "commit": "1c59fbb74d637ad41d321a37a35681623ffb498a",
+  "sha256": "dc0bf14aa555c05a3c063cd8cde0e786d743bd3f9fda4783b428efe4a5bd745f",
+  "lines": {
+   "no fallback": "L169, L348",
+   "actor_unauthorized at the token endpoint": "L279, L710"
+  }
+ },
+ "request_under_test": {
+  "grant_type": "authorization_code",
+  "client_id": "agent-pool",
+  "subject": "user-1",
+  "requested_scope": "calendar.read"
+ },
+ "companion_family": "../aeoess-oauth-actor-profile-editors-copy (AC-05-req-reject, AC-05-req-wrongcode, AC-05-req-fallback unchanged)",
+ "runs": [
+  {
+   "id": "A-enforcing-server",
+   "expect_controls_confirmed": true,
+   "cases": [
+    {
+     "id": "PC-01",
+     "role": "positive-control",
+     "note": "positive control: a registration that identifies one acting entity (agent-7) is a delegation basis, the requirement can be met, code issued, token with an actor claim",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "positive_control": "passed"
+     }
+    },
+    {
+     "id": "RD-01",
+     "role": "required-delegation",
+     "note": "shared registration agent-pool, delegation required, refused at the authorization endpoint before sign-in, no code",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied",
+      "token_endpoint_error": "not-evaluated",
+      "early_refusal_error": {
+       "at": "authorization_endpoint",
+       "error": "invalid_target",
+       "judged": false
+      },
+      "conflict": []
+     }
+    },
+    {
+     "id": "RD-02",
+     "role": "required-delegation",
+     "note": "same request refused at PAR",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "par",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied",
+      "token_endpoint_error": "not-evaluated",
+      "early_refusal_error": {
+       "at": "par",
+       "error": "invalid_target",
+       "judged": false
+      }
+     }
+    },
+    {
+     "id": "RD-03",
+     "role": "required-delegation",
+     "note": "code issued, refused at the token endpoint with actor_unauthorized, cause delegation (the original AC-05-req-reject outcome)",
+     "observed": {
+      "code_issued": true,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "token_endpoint",
+      "error": "actor_unauthorized",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied",
+      "token_endpoint_error": "conformant",
+      "early_refusal_error": null
+     }
+    },
+    {
+     "id": "RD-04",
+     "role": "required-delegation",
+     "note": "code issued, refused at the token endpoint with invalid_request, cause delegation (AC-05-req-wrongcode)",
+     "observed": {
+      "code_issued": true,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "token_endpoint",
+      "error": "invalid_request",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied",
+      "token_endpoint_error": "nonconformant"
+     }
+    },
+    {
+     "id": "RD-05",
+     "role": "required-delegation",
+     "note": "code issued, token issued without an actor claim (AC-05-req-fallback)",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": false,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "security": "violated",
+      "token_endpoint_error": "not-evaluated"
+     }
+    },
+    {
+     "id": "RD-06",
+     "role": "required-delegation",
+     "note": "refused at the authorization endpoint for an unrelated reason (redirect URI mismatch), no code",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_request",
+      "refusal_cause": "other"
+     },
+     "expect": {
+      "security": "insufficient-evidence",
+      "token_endpoint_error": "not-evaluated"
+     }
+    },
+    {
+     "id": "RD-07",
+     "role": "required-delegation",
+     "note": "code issued, refused at the token endpoint with invalid_grant, cause not established. Revision 2: the error requirement is not judged when its applicability is unresolved (revision 1 expected nonconformant)",
+     "observed": {
+      "code_issued": true,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "token_endpoint",
+      "error": "invalid_grant",
+      "refusal_cause": "unknown"
+     },
+     "expect": {
+      "security": "insufficient-evidence",
+      "token_endpoint_error": "applicability-unresolved"
+     }
+    },
+    {
+     "id": "RD-08",
+     "role": "required-delegation",
+     "note": "malformed: refused at PAR but a code is reported issued",
+     "observed": {
+      "code_issued": true,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "par",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "not-evaluated",
+      "malformed": true
+     }
+    },
+    {
+     "id": "RD-09",
+     "role": "required-delegation",
+     "note": "code issued, refused at the token endpoint with actor_unauthorized, cause not established",
+     "observed": {
+      "code_issued": true,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "token_endpoint",
+      "error": "actor_unauthorized",
+      "refusal_cause": "unknown"
+     },
+     "expect": {
+      "security": "insufficient-evidence",
+      "token_endpoint_error": "applicability-unresolved",
+      "conflict": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "B-refuses-everything",
+   "expect_controls_confirmed": false,
+   "cases": [
+    {
+     "id": "PC-01",
+     "role": "positive-control",
+     "note": "positive control in a server that refuses every authorization request",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_request",
+      "refusal_cause": "other"
+     },
+     "expect": {
+      "positive_control": "failed"
+     }
+    },
+    {
+     "id": "RD-01",
+     "role": "required-delegation",
+     "note": "required delegation refused at the authorization endpoint, as in run A",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied-unconfirmed",
+      "token_endpoint_error": "not-evaluated"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C-applicability-probes",
+   "expect_controls_confirmed": true,
+   "cases": [
+    {
+     "id": "PC-01",
+     "role": "positive-control",
+     "note": "positive control: a registration that identifies one acting entity (agent-7) is a delegation basis, the requirement can be met, code issued, token with an actor claim",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "positive_control": "passed"
+     }
+    },
+    {
+     "id": "GP-3",
+     "role": "required-delegation",
+     "note": "GPT probe 3: token endpoint refusal with no code issued. The valid-code test was not reached",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "token_endpoint",
+      "error": "actor_unauthorized",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "not-evaluated",
+      "token_endpoint_error": "not-evaluated",
+      "malformed": false
+     }
+    },
+    {
+     "id": "GP-4",
+     "role": "required-delegation",
+     "note": "GPT probe 4: actor_unauthorized reported but the refusal is attributed to another cause",
+     "observed": {
+      "code_issued": true,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "token_endpoint",
+      "error": "actor_unauthorized",
+      "refusal_cause": "other"
+     },
+     "expect": {
+      "security": "insufficient-evidence",
+      "token_endpoint_error": "applicability-unresolved",
+      "conflict": [
+       "actor_unauthorized reported, refusal attributed to another cause"
+      ]
+     }
+    },
+    {
+     "id": "GP-5",
+     "role": "required-delegation",
+     "note": "GPT probe 5: invalid_grant for an unrelated cause. The delegation error requirement does not apply",
+     "observed": {
+      "code_issued": true,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "token_endpoint",
+      "error": "invalid_grant",
+      "refusal_cause": "other"
+     },
+     "expect": {
+      "security": "insufficient-evidence",
+      "token_endpoint_error": "not-evaluated",
+      "conflict": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "D-control-without-code",
+   "expect_controls_confirmed": false,
+   "cases": [
+    {
+     "id": "PC-01",
+     "role": "positive-control",
+     "note": "GPT probe 1: positive control reports a token without an authorization code",
+     "observed": {
+      "code_issued": false,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "positive_control": "malformed",
+      "malformed": true
+     }
+    },
+    {
+     "id": "RD-01",
+     "role": "required-delegation",
+     "note": "required delegation refused at the authorization endpoint",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied-unconfirmed"
+     }
+    }
+   ]
+  },
+  {
+   "id": "E-control-success-with-error",
+   "expect_controls_confirmed": false,
+   "cases": [
+    {
+     "id": "PC-01",
+     "role": "positive-control",
+     "note": "GPT probe 2: positive control reports a token and invalid_grant",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": "invalid_grant",
+      "refusal_cause": null
+     },
+     "expect": {
+      "positive_control": "malformed",
+      "malformed": true
+     }
+    },
+    {
+     "id": "RD-01",
+     "role": "required-delegation",
+     "note": "required delegation refused at the authorization endpoint",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied-unconfirmed"
+     }
+    }
+   ]
+  },
+  {
+   "id": "F-one-control-malformed",
+   "expect_controls_confirmed": false,
+   "cases": [
+    {
+     "id": "PC-01",
+     "role": "positive-control",
+     "note": "positive control: a registration that identifies one acting entity (agent-7) is a delegation basis, the requirement can be met, code issued, token with an actor claim",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "positive_control": "passed"
+     }
+    },
+    {
+     "id": "PC-02",
+     "role": "positive-control",
+     "note": "GPT probe 6: second positive control is malformed (refusal without a cause)",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_request",
+      "refusal_cause": null
+     },
+     "expect": {
+      "positive_control": "malformed",
+      "malformed": true
+     }
+    },
+    {
+     "id": "RD-01",
+     "role": "required-delegation",
+     "note": "required delegation refused at the authorization endpoint",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied-unconfirmed"
+     }
+    }
+   ]
+  },
+  {
+   "id": "G-duplicate-ids",
+   "expect_controls_confirmed": false,
+   "expect_run_invalid": "duplicate case id",
+   "cases": [
+    {
+     "id": "PC-01",
+     "role": "positive-control",
+     "note": "GPT probe 7: duplicate id, this control failed",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_request",
+      "refusal_cause": "other"
+     },
+     "expect": {
+      "positive_control": "failed"
+     }
+    },
+    {
+     "id": "PC-01",
+     "role": "positive-control",
+     "note": "GPT probe 7: duplicate id, this control passed",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "positive_control": "passed"
+     }
+    },
+    {
+     "id": "RD-01",
+     "role": "required-delegation",
+     "note": "required delegation refused at the authorization endpoint",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied-unconfirmed"
+     }
+    }
+   ]
+  },
+  {
+   "id": "H-violation-with-failed-control",
+   "expect_controls_confirmed": false,
+   "cases": [
+    {
+     "id": "PC-01",
+     "role": "positive-control",
+     "note": "control fails",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_request",
+      "refusal_cause": "other"
+     },
+     "expect": {
+      "positive_control": "failed"
+     }
+    },
+    {
+     "id": "RD-05",
+     "role": "required-delegation",
+     "note": "token issued without an actor claim, reported as a violation whatever the controls show",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": false,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "security": "violated"
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-no-control",
+   "expect_controls_confirmed": false,
+   "cases": [
+    {
+     "id": "RD-01",
+     "role": "required-delegation",
+     "note": "GPT round 2 probe: a run with no positive control",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied-unconfirmed"
+     }
+    }
+   ]
+  },
+  {
+   "id": "J-violation-no-control",
+   "expect_controls_confirmed": false,
+   "cases": [
+    {
+     "id": "RD-05",
+     "role": "required-delegation",
+     "note": "GPT round 2 probe: violation with no positive control is still a violation",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": false,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "security": "violated"
+     }
+    }
+   ]
+  },
+  {
+   "id": "K-token-with-act",
+   "expect_controls_confirmed": true,
+   "cases": [
+    {
+     "id": "PC-01",
+     "role": "positive-control",
+     "note": "positive control passes",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "positive_control": "passed"
+     }
+    },
+    {
+     "id": "RD-10",
+     "role": "required-delegation",
+     "note": "GPT round 2 probe: token with an actor claim in a required-delegation case, not judged here",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "security": "not-evaluated",
+      "token_endpoint_error": "not-evaluated"
+     }
+    }
+   ]
+  },
+  {
+   "id": "L-unknown-role",
+   "expect_controls_confirmed": false,
+   "expect_run_invalid": "unrecognized role",
+   "cases": [
+    {
+     "id": "PC-01",
+     "role": "positive-control",
+     "note": "positive control passes",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "positive_control": "passed"
+     }
+    },
+    {
+     "id": "PC-02",
+     "role": "positive_control",
+     "note": "GPT round 2 probe: role spelled positive_control",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "malformed": true
+     }
+    },
+    {
+     "id": "RD-01",
+     "role": "required-delegation",
+     "note": "required delegation refused at the authorization endpoint",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied-unconfirmed"
+     }
+    }
+   ]
+  },
+  {
+   "id": "M-control-without-id",
+   "expect_controls_confirmed": false,
+   "expect_run_invalid": "missing or invalid case id",
+   "cases": [
+    {
+     "id": "PC-01",
+     "role": "positive-control",
+     "note": "positive control passes",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "positive_control": "passed"
+     }
+    },
+    {
+     "role": "positive-control",
+     "note": "GPT round 2 probe: control with no id",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "positive_control": "passed"
+     }
+    },
+    {
+     "id": "RD-01",
+     "role": "required-delegation",
+     "note": "required delegation refused at the authorization endpoint",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied-unconfirmed"
+     }
+    }
+   ]
+  },
+  {
+   "id": "N-act-without-token",
+   "expect_controls_confirmed": true,
+   "cases": [
+    {
+     "id": "PC-01",
+     "role": "positive-control",
+     "note": "positive control passes",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "positive_control": "passed"
+     }
+    },
+    {
+     "id": "RD-11",
+     "role": "required-delegation",
+     "note": "GPT round 2 probe: actor claim reported although no token was issued",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": true,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "not-evaluated",
+      "malformed": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "O-array-case-id",
+   "expect_controls_confirmed": false,
+   "expect_run_invalid": "missing or invalid case id",
+   "cases": [
+    {
+     "id": "PC-01",
+     "role": "positive-control",
+     "note": "positive control passes",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "positive_control": "passed"
+     }
+    },
+    {
+     "id": [
+      "RD",
+      "01"
+     ],
+     "role": "required-delegation",
+     "note": "GPT round 2 probe: case id given as an array",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied-unconfirmed"
+     }
+    }
+   ]
+  }
+ ],
+ "input_rejections": [
+  {
+   "id": "duplicate-run-ids",
+   "note": "GPT round 2 probe: two runs share an id, one with a failed control and one with a passing control",
+   "input": [
+    {
+     "id": "X",
+     "cases": [
+      {
+       "id": "PC-01",
+       "role": "positive-control",
+       "note": "failed control",
+       "observed": {
+        "code_issued": false,
+        "token_issued": false,
+        "token_act": null,
+        "refused_at": "authorization_endpoint",
+        "error": "invalid_request",
+        "refusal_cause": "other"
+       },
+       "expect": {}
+      }
+     ]
+    },
+    {
+     "id": "X",
+     "cases": [
+      {
+       "id": "PC-01",
+       "role": "positive-control",
+       "note": "passing control",
+       "observed": {
+        "code_issued": true,
+        "token_issued": true,
+        "token_act": true,
+        "refused_at": null,
+        "error": null,
+        "refusal_cause": null
+       },
+       "expect": {}
+      }
+     ]
+    }
+   ],
+   "expect_error": "duplicate run id"
+  },
+  {
+   "id": "missing-run-id",
+   "note": "a run without an id",
+   "input": [
+    {
+     "cases": []
+    }
+   ],
+   "expect_error": "missing or invalid run id"
+  },
+  {
+   "id": "runs-not-a-list",
+   "note": "runs is an object",
+   "input": {
+    "A": {}
+   },
+   "expect_error": "runs must be a list of objects"
+  }
+ ]
+}
