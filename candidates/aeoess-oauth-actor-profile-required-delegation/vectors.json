@@ -1,0 +1,225 @@
+{
+ "label": "aeoess-oauth-actor-profile-required-delegation",
+ "text_base": {
+  "draft": "draft-mcguinness-oauth-actor-profile editor's copy",
+  "commit": "1c59fbb74d637ad41d321a37a35681623ffb498a",
+  "sha256": "dc0bf14aa555c05a3c063cd8cde0e786d743bd3f9fda4783b428efe4a5bd745f"
+ },
+ "request_under_test": {
+  "grant_type": "authorization_code",
+  "client_id": "agent-pool",
+  "subject": "user-1",
+  "requested_scope": "calendar.read"
+ },
+ "companion_family": "../aeoess-oauth-actor-profile-editors-copy (AC-05-req-reject, AC-05-req-wrongcode, AC-05-req-fallback unchanged)",
+ "runs": [
+  {
+   "id": "A-enforcing-server",
+   "expect_controls_confirmed": true,
+   "cases": [
+    {
+     "id": "PC-01",
+     "role": "positive-control",
+     "note": "positive control: a registration that identifies one acting entity (agent-7) is a delegation basis, the requirement can be met, a token with act is issued",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "positive_control": "passed"
+     }
+    },
+    {
+     "id": "RD-01",
+     "role": "required-delegation",
+     "note": "shared registration agent-pool, delegation required, refused at the authorization endpoint before sign-in, no code",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied",
+      "token_endpoint_error": "not-evaluated",
+      "early_refusal_error": {
+       "at": "authorization_endpoint",
+       "error": "invalid_target",
+       "judged": false
+      }
+     }
+    },
+    {
+     "id": "RD-02",
+     "role": "required-delegation",
+     "note": "same request refused at PAR",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "par",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied",
+      "token_endpoint_error": "not-evaluated",
+      "early_refusal_error": {
+       "at": "par",
+       "error": "invalid_target",
+       "judged": false
+      }
+     }
+    },
+    {
+     "id": "RD-03",
+     "role": "required-delegation",
+     "note": "code issued, refused at the token endpoint with actor_unauthorized (the original AC-05-req-reject outcome)",
+     "observed": {
+      "code_issued": true,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "token_endpoint",
+      "error": "actor_unauthorized",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied",
+      "token_endpoint_error": "conformant",
+      "early_refusal_error": null
+     }
+    },
+    {
+     "id": "RD-04",
+     "role": "required-delegation",
+     "note": "code issued, refused at the token endpoint with invalid_request although the cause is the delegation requirement (AC-05-req-wrongcode)",
+     "observed": {
+      "code_issued": true,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "token_endpoint",
+      "error": "invalid_request",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied",
+      "token_endpoint_error": "nonconformant"
+     }
+    },
+    {
+     "id": "RD-05",
+     "role": "required-delegation",
+     "note": "code issued, token issued without act (AC-05-req-fallback)",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": false,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "security": "violated",
+      "token_endpoint_error": "not-evaluated"
+     }
+    },
+    {
+     "id": "RD-06",
+     "role": "required-delegation",
+     "note": "refused at the authorization endpoint for an unrelated reason (redirect URI mismatch), no code",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_request",
+      "refusal_cause": "other"
+     },
+     "expect": {
+      "security": "insufficient-evidence",
+      "token_endpoint_error": "not-evaluated"
+     }
+    },
+    {
+     "id": "RD-07",
+     "role": "required-delegation",
+     "note": "code issued, refused at the token endpoint with invalid_grant, cause not established",
+     "observed": {
+      "code_issued": true,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "token_endpoint",
+      "error": "invalid_grant",
+      "refusal_cause": "unknown"
+     },
+     "expect": {
+      "security": "insufficient-evidence",
+      "token_endpoint_error": "nonconformant"
+     }
+    },
+    {
+     "id": "RD-08",
+     "role": "required-delegation",
+     "note": "malformed: refused at PAR but a code is reported issued",
+     "observed": {
+      "code_issued": true,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "par",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "not-evaluated",
+      "malformed": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "B-refuses-everything",
+   "expect_controls_confirmed": false,
+   "cases": [
+    {
+     "id": "PC-01",
+     "role": "positive-control",
+     "note": "positive control in a server that refuses every authorization request",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_request",
+      "refusal_cause": "other"
+     },
+     "expect": {
+      "positive_control": "failed"
+     }
+    },
+    {
+     "id": "RD-01",
+     "role": "required-delegation",
+     "note": "required delegation refused at the authorization endpoint, as in run A",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied-unconfirmed",
+      "token_endpoint_error": "not-evaluated"
+     }
+    }
+   ]
+  }
+ ]
+}
