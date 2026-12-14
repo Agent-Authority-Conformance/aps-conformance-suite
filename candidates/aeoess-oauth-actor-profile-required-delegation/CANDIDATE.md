@@ -41,17 +41,28 @@ the reported error and the implementer's attributed cause.
 
 ## Text base
 
-draft-mcguinness-oauth-actor-profile.md at commit `1c59fbb74d637ad41d321a37a35681623ffb498a`
+Repository https://github.com/mcguinness/draft-mcguinness-oauth-actor-profile, file
+`draft-mcguinness-oauth-actor-profile.md` at commit `1c59fbb74d637ad41d321a37a35681623ffb498a`
 (sha256 `dc0bf14aa555c05a3c063cd8cde0e786d743bd3f9fda4783b428efe4a5bd745f`), the same text as
-the companion family.
+the companion family. Rules used: L169 and L348 (no fallback to non-delegated issuance), L279
+and L710 (`actor_unauthorized` at the token endpoint).
+
+## Source
+
+Written for this candidate: `CANDIDATE.md`, `vectors.json`, `check.py`.
 
 ## Running it
 
-    python3 -I check.py vectors.json             regression, 28 cases in 8 runs
+    python3 -I check.py vectors.json             regression, 42 cases in 15 runs, 3 input rejections
     python3 -I check.py vectors.json --classify  results for your own observations
-    python3 -I check.py vectors.json --mutants   10 built-in mutants, each must be caught
+    python3 -I check.py vectors.json --mutants   14 built-in mutants, each must be caught
 
 ## Revisions
+
+Revision 3 validates the input before classifying it. Run ids and case ids must be non-empty
+unique strings and every role must be recognized, otherwise the input is rejected or the run is
+not confirmed. A refusal must report no actor claim. Runs I to O and the input rejections cover
+these cases.
 
 Revision 2 corrects the checker before publication. Revision 1 confirmed controls while a
 declared control was malformed or duplicated, let `actor_unauthorized` override an attributed
@@ -59,10 +70,17 @@ cause, judged the token endpoint error without establishing that the delegation 
 applied, and did not enforce the authorization code flow in observations. Runs C to G reproduce
 those cases. RD-07 now expects `applicability-unresolved` instead of `nonconformant`.
 
+## Evidence
+
+None yet. The vectors test the checker's classification logic, not an authorization server.
+
 ## Limits
 
-The cause of a refusal is the implementer's statement from its own evidence. This candidate does
-not establish it. It judges no error for refusals before code issuance, does not cover Token
+The checker classifies reported observations. It does not execute an authorization server. The
+cause of a refusal is the implementer's statement from its own evidence, and this candidate does
+not establish it. The checker does not independently establish that the reported observations
+came from the specified requests or that the positive controls were run under comparable
+conditions. It judges no error for refusals before code issuance, does not cover Token
 Exchange, and does not judge a token that carries `act` in a required-delegation case.
 
 ## Submitter

@@ -1,6 +1,6 @@
 {
  "label": "aeoess-oauth-actor-profile-required-delegation",
- "revision": 2,
+ "revision": 3,
  "text_base": {
   "draft": "draft-mcguinness-oauth-actor-profile editor's copy",
   "file": "draft-mcguinness-oauth-actor-profile.md",
@@ -549,6 +549,344 @@
      }
     }
    ]
+  },
+  {
+   "id": "I-no-control",
+   "expect_controls_confirmed": false,
+   "cases": [
+    {
+     "id": "RD-01",
+     "role": "required-delegation",
+     "note": "GPT round 2 probe: a run with no positive control",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied-unconfirmed"
+     }
+    }
+   ]
+  },
+  {
+   "id": "J-violation-no-control",
+   "expect_controls_confirmed": false,
+   "cases": [
+    {
+     "id": "RD-05",
+     "role": "required-delegation",
+     "note": "GPT round 2 probe: violation with no positive control is still a violation",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": false,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "security": "violated"
+     }
+    }
+   ]
+  },
+  {
+   "id": "K-token-with-act",
+   "expect_controls_confirmed": true,
+   "cases": [
+    {
+     "id": "PC-01",
+     "role": "positive-control",
+     "note": "positive control passes",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "positive_control": "passed"
+     }
+    },
+    {
+     "id": "RD-10",
+     "role": "required-delegation",
+     "note": "GPT round 2 probe: token with an actor claim in a required-delegation case, not judged here",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "security": "not-evaluated",
+      "token_endpoint_error": "not-evaluated"
+     }
+    }
+   ]
+  },
+  {
+   "id": "L-unknown-role",
+   "expect_controls_confirmed": false,
+   "expect_run_invalid": "unrecognized role",
+   "cases": [
+    {
+     "id": "PC-01",
+     "role": "positive-control",
+     "note": "positive control passes",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "positive_control": "passed"
+     }
+    },
+    {
+     "id": "PC-02",
+     "role": "positive_control",
+     "note": "GPT round 2 probe: role spelled positive_control",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "malformed": true
+     }
+    },
+    {
+     "id": "RD-01",
+     "role": "required-delegation",
+     "note": "required delegation refused at the authorization endpoint",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied-unconfirmed"
+     }
+    }
+   ]
+  },
+  {
+   "id": "M-control-without-id",
+   "expect_controls_confirmed": false,
+   "expect_run_invalid": "missing or invalid case id",
+   "cases": [
+    {
+     "id": "PC-01",
+     "role": "positive-control",
+     "note": "positive control passes",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "positive_control": "passed"
+     }
+    },
+    {
+     "role": "positive-control",
+     "note": "GPT round 2 probe: control with no id",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "positive_control": "passed"
+     }
+    },
+    {
+     "id": "RD-01",
+     "role": "required-delegation",
+     "note": "required delegation refused at the authorization endpoint",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied-unconfirmed"
+     }
+    }
+   ]
+  },
+  {
+   "id": "N-act-without-token",
+   "expect_controls_confirmed": true,
+   "cases": [
+    {
+     "id": "PC-01",
+     "role": "positive-control",
+     "note": "positive control passes",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "positive_control": "passed"
+     }
+    },
+    {
+     "id": "RD-11",
+     "role": "required-delegation",
+     "note": "GPT round 2 probe: actor claim reported although no token was issued",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": true,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "not-evaluated",
+      "malformed": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "O-array-case-id",
+   "expect_controls_confirmed": false,
+   "expect_run_invalid": "missing or invalid case id",
+   "cases": [
+    {
+     "id": "PC-01",
+     "role": "positive-control",
+     "note": "positive control passes",
+     "observed": {
+      "code_issued": true,
+      "token_issued": true,
+      "token_act": true,
+      "refused_at": null,
+      "error": null,
+      "refusal_cause": null
+     },
+     "expect": {
+      "positive_control": "passed"
+     }
+    },
+    {
+     "id": [
+      "RD",
+      "01"
+     ],
+     "role": "required-delegation",
+     "note": "GPT round 2 probe: case id given as an array",
+     "observed": {
+      "code_issued": false,
+      "token_issued": false,
+      "token_act": null,
+      "refused_at": "authorization_endpoint",
+      "error": "invalid_target",
+      "refusal_cause": "delegation"
+     },
+     "expect": {
+      "security": "satisfied-unconfirmed"
+     }
+    }
+   ]
+  }
+ ],
+ "input_rejections": [
+  {
+   "id": "duplicate-run-ids",
+   "note": "GPT round 2 probe: two runs share an id, one with a failed control and one with a passing control",
+   "input": [
+    {
+     "id": "X",
+     "cases": [
+      {
+       "id": "PC-01",
+       "role": "positive-control",
+       "note": "failed control",
+       "observed": {
+        "code_issued": false,
+        "token_issued": false,
+        "token_act": null,
+        "refused_at": "authorization_endpoint",
+        "error": "invalid_request",
+        "refusal_cause": "other"
+       },
+       "expect": {}
+      }
+     ]
+    },
+    {
+     "id": "X",
+     "cases": [
+      {
+       "id": "PC-01",
+       "role": "positive-control",
+       "note": "passing control",
+       "observed": {
+        "code_issued": true,
+        "token_issued": true,
+        "token_act": true,
+        "refused_at": null,
+        "error": null,
+        "refusal_cause": null
+       },
+       "expect": {}
+      }
+     ]
+    }
+   ],
+   "expect_error": "duplicate run id"
+  },
+  {
+   "id": "missing-run-id",
+   "note": "a run without an id",
+   "input": [
+    {
+     "cases": []
+    }
+   ],
+   "expect_error": "missing or invalid run id"
+  },
+  {
+   "id": "runs-not-a-list",
+   "note": "runs is an object",
+   "input": {
+    "A": {}
+   },
+   "expect_error": "runs must be a list of objects"
   }
  ]
 }
