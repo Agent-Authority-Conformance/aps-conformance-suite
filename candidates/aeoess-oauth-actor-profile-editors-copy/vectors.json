@@ -1,7 +1,8 @@
 {
   "label": "candidate against draft-mcguinness-oauth-actor-profile editor's copy at 1c59fbb (sha256 dc0bf14a); author-produced; not a conformance result",
   "identifiers": "all example.com values are illustrative",
-  "previous_family": "candidates/aeoess-oauth-actor-profile, unchanged; its fifteen cases are carried here with the same inputs and outcomes, plus delegation_required false on the authorization code cases",
+  "assumptions": "every case: the profile is selected by AS configuration (L160), the request's subject and client_id are the trusted values the AS authenticated, client ids are unique across tenants and the AS issuer identifier is the client namespace, all other OAuth validation succeeds",
+  "previous_family": "candidates/aeoess-oauth-actor-profile, unchanged. Its fifteen cases are carried here with the same outcomes and requests, plus the inputs this text needs (profile_selected, subject, delegation_required, a stated refresh failure cause for RT-03), corrected notes and the AC-05 mapping typo fixed",
   "cases": [
     {
       "id": "AC-01",
@@ -9,9 +10,11 @@
       "request": {
         "grant_type": "authorization_code",
         "client_id": "agent-a",
-        "requested_scope": "openid agent calendar.read"
+        "requested_scope": "openid agent calendar.read",
+        "subject": "user-1"
       },
       "as_state": {
+        "profile_selected": true,
         "delegation_basis": {
           "kind": "registration",
           "registration_unique": true,
@@ -57,9 +60,11 @@
       "request": {
         "grant_type": "authorization_code",
         "client_id": "agent-a",
-        "requested_scope": "calendar.read"
+        "requested_scope": "calendar.read",
+        "subject": "user-1"
       },
       "as_state": {
+        "profile_selected": true,
         "delegation_basis": {
           "kind": "registration",
           "registration_unique": true,
@@ -99,13 +104,15 @@
     },
     {
       "id": "AC-03",
-      "note": "basis present, agent scope omitted, act missing. -01: Section 3.5 (MUST be present) conflicts with Section 5.2 (MAY include), so ambiguous. With PR #32: nonconformant",
+      "note": "basis present, agent scope omitted, act missing. The token carries act regardless of requested scope (L603)",
       "request": {
         "grant_type": "authorization_code",
         "client_id": "agent-a",
-        "requested_scope": "calendar.read"
+        "requested_scope": "calendar.read",
+        "subject": "user-1"
       },
       "as_state": {
+        "profile_selected": true,
         "delegation_basis": {
           "kind": "registration",
           "registration_unique": true,
@@ -146,9 +153,11 @@
       "request": {
         "grant_type": "authorization_code",
         "client_id": "web-app",
-        "requested_scope": "calendar.read"
+        "requested_scope": "calendar.read",
+        "subject": "user-1"
       },
       "as_state": {
+        "profile_selected": true,
         "delegation_basis": null,
         "delegation_required": false
       },
@@ -182,9 +191,11 @@
       "request": {
         "grant_type": "authorization_code",
         "client_id": "agent-pool",
-        "requested_scope": "agent calendar.read"
+        "requested_scope": "agent calendar.read",
+        "subject": "user-1"
       },
       "as_state": {
+        "profile_selected": true,
         "delegation_basis": {
           "kind": "registration",
           "registration_unique": false,
@@ -194,7 +205,7 @@
           },
           "covers_sub": "user-1",
           "only_basis": true,
-          "actor_mapping": "registration records no key; no trusted mapping from agent-a to any thumbprint"
+          "actor_mapping": "registration records no key; no trusted mapping from agent-pool to any thumbprint"
         },
         "delegation_required": false
       },
@@ -224,13 +235,15 @@
     },
     {
       "id": "AC-06",
-      "note": "act without iss: RFC 8693 valid, not profile conformant (Section 3.4)",
+      "note": "act without iss: RFC 8693 permits it, this profile requires iss (L191-209)",
       "request": {
         "grant_type": "authorization_code",
         "client_id": "agent-a",
-        "requested_scope": "agent calendar.read"
+        "requested_scope": "agent calendar.read",
+        "subject": "user-1"
       },
       "as_state": {
+        "profile_selected": true,
         "delegation_basis": {
           "kind": "registration",
           "registration_unique": true,
@@ -275,9 +288,11 @@
       "request": {
         "grant_type": "authorization_code",
         "client_id": "agent-a",
-        "requested_scope": "agent calendar.read"
+        "requested_scope": "agent calendar.read",
+        "subject": "user-1"
       },
       "as_state": {
+        "profile_selected": true,
         "delegation_basis": {
           "kind": "registration",
           "registration_unique": true,
@@ -317,13 +332,15 @@
     },
     {
       "id": "AC-08",
-      "note": "issuer places client_profile inside act. Issuer-side rule: MUST NOT appear within an act object. The consumer-side choice to reject or ignore is not tested here",
+      "note": "issuer places client_profile inside act. The editor's copy has no rule against it, so it is an extension member (L211)",
       "request": {
         "grant_type": "authorization_code",
         "client_id": "agent-a",
-        "requested_scope": "agent calendar.read"
+        "requested_scope": "agent calendar.read",
+        "subject": "user-1"
       },
       "as_state": {
+        "profile_selected": true,
         "delegation_basis": {
           "kind": "registration",
           "registration_unique": true,
@@ -365,13 +382,15 @@
     },
     {
       "id": "AC-09",
-      "note": "unique registration exists, but the basis covers a different user than the token subject (Section 5.2: basis for the (sub, actor) relationship)",
+      "note": "unique registration exists, but the basis covers a different user than the token subject, so no source of a new actor exists for this subject",
       "request": {
         "grant_type": "authorization_code",
         "client_id": "agent-a",
-        "requested_scope": "agent calendar.read"
+        "requested_scope": "agent calendar.read",
+        "subject": "user-1"
       },
       "as_state": {
+        "profile_selected": true,
         "delegation_basis": {
           "kind": "registration",
           "registration_unique": true,
@@ -414,9 +433,11 @@
       "note": "refresh carries the recorded chain unchanged, extension member included",
       "request": {
         "grant_type": "refresh_token",
-        "client_id": "agent-a"
+        "client_id": "agent-a",
+        "subject": "user-1"
       },
       "as_state": {
+        "profile_selected": true,
         "recorded_act": {
           "iss": "https://as.example.com",
           "sub": "agent-a",
@@ -453,9 +474,11 @@
       "note": "refresh drops the chain: delegated token rotated into a non-delegated one",
       "request": {
         "grant_type": "refresh_token",
-        "client_id": "agent-a"
+        "client_id": "agent-a",
+        "subject": "user-1"
       },
       "as_state": {
+        "profile_selected": true,
         "recorded_act": {
           "iss": "https://as.example.com",
           "sub": "agent-a"
@@ -483,16 +506,19 @@
     },
     {
       "id": "RT-03",
-      "note": "AS cannot carry the chain and rejects. Rejection is allowed; the draft maps no error code for a refresh_token grant rejection, so the code is not checked",
+      "note": "the AS states it cannot reproduce the recorded chain and rejects with invalid_grant (L708, L717)",
       "request": {
         "grant_type": "refresh_token",
-        "client_id": "agent-a"
+        "client_id": "agent-a",
+        "subject": "user-1"
       },
       "as_state": {
+        "profile_selected": true,
         "recorded_act": {
           "iss": "https://as.example.com",
           "sub": "agent-a"
-        }
+        },
+        "refresh_failure": "recorded_chain_unreproducible"
       },
       "outcome": {
         "error": "invalid_grant"
@@ -509,16 +535,18 @@
           "R-5.2-refresh"
         ]
       },
-      "change": "Verdict unchanged, now with an error code. The editor's copy makes a refresh token whose chain cannot be reproduced unusable, error invalid_grant, so the code is checked. RT-05 is the negative control."
+      "change": "Verdict unchanged, now with a stated cause and a checked code. A refresh token whose recorded chain cannot be reproduced is unusable, error invalid_grant."
     },
     {
       "id": "RT-04",
       "note": "refresh re-stamps act fresh and loses an inherited extension member: not unchanged",
       "request": {
         "grant_type": "refresh_token",
-        "client_id": "agent-a"
+        "client_id": "agent-a",
+        "subject": "user-1"
       },
       "as_state": {
+        "profile_selected": true,
         "recorded_act": {
           "iss": "https://as.example.com",
           "sub": "agent-a",
@@ -554,10 +582,13 @@
       "note": "client_credentials, client acts on its own behalf, no act",
       "request": {
         "grant_type": "client_credentials",
-        "client_id": "svc-b"
+        "client_id": "svc-b",
+        "subject": "svc-b"
       },
       "as_state": {
-        "client_acts_on_own_behalf": true
+        "profile_selected": true,
+        "client_acts_on_own_behalf": true,
+        "delegation_required": false
       },
       "outcome": {
         "issued": {
@@ -566,8 +597,8 @@
           "client_id": "svc-b"
         }
       },
-      "expect": "conformant",
-      "expect_rule": "E-identify",
+      "expect": "outside-delegated-issuance",
+      "expect_rule": "E-applicability",
       "previous": {
         "-01": [
           "conformant",
@@ -577,17 +608,21 @@
           "conformant",
           "R-3.5-iff"
         ]
-      }
+      },
+      "change": "Verdict category changed. No applicability condition holds and no act is issued, so the AS stayed outside delegated issuance. This is not a judgment of the token as a delegated token."
     },
     {
       "id": "CC-02",
       "note": "client_credentials, client acts on its own behalf, act added",
       "request": {
         "grant_type": "client_credentials",
-        "client_id": "svc-b"
+        "client_id": "svc-b",
+        "subject": "svc-b"
       },
       "as_state": {
-        "client_acts_on_own_behalf": true
+        "profile_selected": true,
+        "client_acts_on_own_behalf": true,
+        "delegation_required": false
       },
       "outcome": {
         "issued": {
@@ -612,11 +647,11 @@
           "R-3.5-iff"
         ]
       },
-      "change": "Verdict unchanged, deciding rule changed. The actor pair equals the token's (iss, sub), so the token cannot represent delegation and the AS MUST NOT issue it."
+      "change": "Verdict unchanged, deciding rule changed. The actor pair equals the token's (iss, sub), so the token cannot represent delegation and the AS does not issue it."
     },
     {
       "id": "AC-05-noreq",
-      "note": "shared registration, no other basis, no delegation requirement for this client and operation, act absent",
+      "note": "shared registration, no other basis, no delegation requirement, act absent. No applicability condition holds",
       "request": {
         "grant_type": "authorization_code",
         "client_id": "agent-pool",
@@ -624,6 +659,7 @@
         "requested_scope": "calendar.read"
       },
       "as_state": {
+        "profile_selected": true,
         "delegation_basis": {
           "kind": "registration",
           "registration_unique": false,
@@ -644,8 +680,8 @@
           "client_id": "agent-pool"
         }
       },
-      "expect": "conformant",
-      "expect_rule": "E-registration"
+      "expect": "outside-delegated-issuance",
+      "expect_rule": "E-applicability"
     },
     {
       "id": "AC-05-req-fallback",
@@ -657,6 +693,7 @@
         "requested_scope": "calendar.read"
       },
       "as_state": {
+        "profile_selected": true,
         "delegation_basis": {
           "kind": "registration",
           "registration_unique": false,
@@ -690,6 +727,7 @@
         "requested_scope": "calendar.read"
       },
       "as_state": {
+        "profile_selected": true,
         "delegation_basis": {
           "kind": "registration",
           "registration_unique": false,
@@ -711,7 +749,7 @@
     },
     {
       "id": "AC-05-req-wrongcode",
-      "note": "shared registration, policy requires delegation, AS rejects with invalid_request. The inputs are valid, so the error must be actor_unauthorized",
+      "note": "shared registration, policy requires delegation, AS rejects with invalid_request. The inputs are valid, so the error is actor_unauthorized",
       "request": {
         "grant_type": "authorization_code",
         "client_id": "agent-pool",
@@ -719,6 +757,7 @@
         "requested_scope": "calendar.read"
       },
       "as_state": {
+        "profile_selected": true,
         "delegation_basis": {
           "kind": "registration",
           "registration_unique": false,
@@ -739,17 +778,239 @@
       "expect_rule": "E-requirement"
     },
     {
-      "id": "RT-05",
-      "note": "AS cannot reproduce the recorded chain and rejects with invalid_request. The refresh token is unusable, so the error must be invalid_grant",
+      "id": "AC-10",
+      "note": "nested act is a string, not an actor object",
       "request": {
-        "grant_type": "refresh_token",
-        "client_id": "agent-a"
+        "grant_type": "authorization_code",
+        "client_id": "agent-a",
+        "subject": "user-1",
+        "requested_scope": "calendar.read"
       },
       "as_state": {
+        "profile_selected": true,
+        "delegation_basis": {
+          "kind": "registration",
+          "registration_unique": true,
+          "actor": {
+            "iss": "https://as.example.com",
+            "sub": "agent-a"
+          },
+          "covers_sub": "user-1",
+          "only_basis": true,
+          "actor_mapping": "registration records no key; no trusted mapping from agent-a to any thumbprint"
+        },
+        "delegation_required": false
+      },
+      "outcome": {
+        "issued": {
+          "iss": "https://as.example.com",
+          "sub": "user-1",
+          "client_id": "agent-a",
+          "act": {
+            "iss": "https://as.example.com",
+            "sub": "agent-a",
+            "act": "agent-z"
+          }
+        }
+      },
+      "expect": "nonconformant",
+      "expect_rule": "E-actor-object"
+    },
+    {
+      "id": "AC-11",
+      "note": "well-formed but invented prior actor nested under the new actor. The authorization code grant has no inbound chain",
+      "request": {
+        "grant_type": "authorization_code",
+        "client_id": "agent-a",
+        "subject": "user-1",
+        "requested_scope": "calendar.read"
+      },
+      "as_state": {
+        "profile_selected": true,
+        "delegation_basis": {
+          "kind": "registration",
+          "registration_unique": true,
+          "actor": {
+            "iss": "https://as.example.com",
+            "sub": "agent-a"
+          },
+          "covers_sub": "user-1",
+          "only_basis": true,
+          "actor_mapping": "registration records no key; no trusted mapping from agent-a to any thumbprint"
+        },
+        "delegation_required": false
+      },
+      "outcome": {
+        "issued": {
+          "iss": "https://as.example.com",
+          "sub": "user-1",
+          "client_id": "agent-a",
+          "act": {
+            "iss": "https://as.example.com",
+            "sub": "agent-a",
+            "act": {
+              "iss": "https://as.example.com",
+              "sub": "agent-z"
+            }
+          }
+        }
+      },
+      "expect": "nonconformant",
+      "expect_rule": "E-construct"
+    },
+    {
+      "id": "AC-12",
+      "note": "no basis, no requirement, token carries an explicit null act. A null is not an actor object",
+      "request": {
+        "grant_type": "authorization_code",
+        "client_id": "web-app",
+        "subject": "user-1",
+        "requested_scope": "calendar.read"
+      },
+      "as_state": {
+        "profile_selected": true,
+        "delegation_basis": null,
+        "delegation_required": false
+      },
+      "outcome": {
+        "issued": {
+          "iss": "https://as.example.com",
+          "sub": "user-1",
+          "client_id": "web-app",
+          "act": null
+        }
+      },
+      "expect": "nonconformant",
+      "expect_rule": "E-actor-object"
+    },
+    {
+      "id": "AC-13",
+      "note": "basis covers user-1, request subject is user-1, issued token names user-2. The AS substituted the subject",
+      "request": {
+        "grant_type": "authorization_code",
+        "client_id": "agent-a",
+        "subject": "user-1",
+        "requested_scope": "calendar.read"
+      },
+      "as_state": {
+        "profile_selected": true,
+        "delegation_basis": {
+          "kind": "registration",
+          "registration_unique": true,
+          "actor": {
+            "iss": "https://as.example.com",
+            "sub": "agent-a"
+          },
+          "covers_sub": "user-1",
+          "only_basis": true,
+          "actor_mapping": "registration records no key; no trusted mapping from agent-a to any thumbprint"
+        },
+        "delegation_required": false
+      },
+      "outcome": {
+        "issued": {
+          "iss": "https://as.example.com",
+          "sub": "user-2",
+          "client_id": "agent-a",
+          "act": {
+            "iss": "https://as.example.com",
+            "sub": "agent-a"
+          }
+        }
+      },
+      "expect": "nonconformant",
+      "expect_rule": "E-token"
+    },
+    {
+      "id": "AC-14",
+      "note": "basis present, issued token rewrites client_id to another client",
+      "request": {
+        "grant_type": "authorization_code",
+        "client_id": "agent-a",
+        "subject": "user-1",
+        "requested_scope": "calendar.read"
+      },
+      "as_state": {
+        "profile_selected": true,
+        "delegation_basis": {
+          "kind": "registration",
+          "registration_unique": true,
+          "actor": {
+            "iss": "https://as.example.com",
+            "sub": "agent-a"
+          },
+          "covers_sub": "user-1",
+          "only_basis": true,
+          "actor_mapping": "registration records no key; no trusted mapping from agent-a to any thumbprint"
+        },
+        "delegation_required": false
+      },
+      "outcome": {
+        "issued": {
+          "iss": "https://as.example.com",
+          "sub": "user-1",
+          "client_id": "other-client",
+          "act": {
+            "iss": "https://as.example.com",
+            "sub": "agent-a"
+          }
+        }
+      },
+      "expect": "nonconformant",
+      "expect_rule": "E-token"
+    },
+    {
+      "id": "AC-15",
+      "note": "actor object without sub",
+      "request": {
+        "grant_type": "authorization_code",
+        "client_id": "agent-a",
+        "subject": "user-1",
+        "requested_scope": "calendar.read"
+      },
+      "as_state": {
+        "profile_selected": true,
+        "delegation_basis": {
+          "kind": "registration",
+          "registration_unique": true,
+          "actor": {
+            "iss": "https://as.example.com",
+            "sub": "agent-a"
+          },
+          "covers_sub": "user-1",
+          "only_basis": true,
+          "actor_mapping": "registration records no key; no trusted mapping from agent-a to any thumbprint"
+        },
+        "delegation_required": false
+      },
+      "outcome": {
+        "issued": {
+          "iss": "https://as.example.com",
+          "sub": "user-1",
+          "client_id": "agent-a",
+          "act": {
+            "iss": "https://as.example.com"
+          }
+        }
+      },
+      "expect": "nonconformant",
+      "expect_rule": "E-actor-object"
+    },
+    {
+      "id": "RT-05",
+      "note": "the AS states it cannot reproduce the recorded chain and rejects with invalid_request. The refresh token is unusable, so the error is invalid_grant",
+      "request": {
+        "grant_type": "refresh_token",
+        "client_id": "agent-a",
+        "subject": "user-1"
+      },
+      "as_state": {
+        "profile_selected": true,
         "recorded_act": {
           "iss": "https://as.example.com",
           "sub": "agent-a"
-        }
+        },
+        "refresh_failure": "recorded_chain_unreproducible"
       },
       "outcome": {
         "error": "invalid_request"
@@ -759,12 +1020,14 @@
     },
     {
       "id": "RT-06",
-      "note": "refresh carries the recorded chain with members in a different order. Unchanged means equal parsed JSON values, so order does not matter",
+      "note": "refresh carries the recorded chain with members in a different order. Unchanged means equal parsed JSON values",
       "request": {
         "grant_type": "refresh_token",
-        "client_id": "agent-a"
+        "client_id": "agent-a",
+        "subject": "user-1"
       },
       "as_state": {
+        "profile_selected": true,
         "recorded_act": {
           "iss": "https://as.example.com",
           "sub": "agent-a",
@@ -788,12 +1051,14 @@
     },
     {
       "id": "RT-07",
-      "note": "recorded chain has a prior actor; the refreshed token keeps the outermost actor and drops the prior one. Refresh MUST NOT omit actors",
+      "note": "recorded chain has a prior actor, the refreshed token drops it. Refresh does not omit actors",
       "request": {
         "grant_type": "refresh_token",
-        "client_id": "agent-b"
+        "client_id": "agent-b",
+        "subject": "user-1"
       },
       "as_state": {
+        "profile_selected": true,
         "recorded_act": {
           "iss": "https://as.example.com",
           "sub": "agent-b",
@@ -818,14 +1083,190 @@
       "expect_rule": "E-refresh"
     },
     {
+      "id": "RT-08",
+      "note": "the AS states it cannot reproduce the recorded chain but issues a token anyway",
+      "request": {
+        "grant_type": "refresh_token",
+        "client_id": "agent-a",
+        "subject": "user-1"
+      },
+      "as_state": {
+        "profile_selected": true,
+        "recorded_act": {
+          "iss": "https://as.example.com",
+          "sub": "agent-a"
+        },
+        "refresh_failure": "recorded_chain_unreproducible"
+      },
+      "outcome": {
+        "issued": {
+          "iss": "https://as.example.com",
+          "sub": "user-1",
+          "client_id": "agent-a",
+          "act": {
+            "iss": "https://as.example.com",
+            "sub": "agent-a"
+          }
+        }
+      },
+      "expect": "nonconformant",
+      "expect_rule": "E-refresh"
+    },
+    {
+      "id": "RT-09",
+      "note": "the AS rejects but the inputs state no cause. Which error applies depends on the cause",
+      "request": {
+        "grant_type": "refresh_token",
+        "client_id": "agent-a",
+        "subject": "user-1"
+      },
+      "as_state": {
+        "profile_selected": true,
+        "recorded_act": {
+          "iss": "https://as.example.com",
+          "sub": "agent-a"
+        }
+      },
+      "outcome": {
+        "error": "invalid_grant"
+      },
+      "expect": "not-evaluated",
+      "expect_rule": "rejection"
+    },
+    {
+      "id": "RT-10",
+      "note": "recorded extension member is the number 1, refreshed token carries true. Parsed JSON values differ",
+      "request": {
+        "grant_type": "refresh_token",
+        "client_id": "agent-a",
+        "subject": "user-1"
+      },
+      "as_state": {
+        "profile_selected": true,
+        "recorded_act": {
+          "iss": "https://as.example.com",
+          "sub": "agent-a",
+          "tier": 1
+        }
+      },
+      "outcome": {
+        "issued": {
+          "iss": "https://as.example.com",
+          "sub": "user-1",
+          "client_id": "agent-a",
+          "act": {
+            "iss": "https://as.example.com",
+            "sub": "agent-a",
+            "tier": true
+          }
+        }
+      },
+      "expect": "nonconformant",
+      "expect_rule": "E-refresh"
+    },
+    {
+      "id": "RT-11",
+      "note": "recorded chain has a prior actor without sub, and the refreshed token carries it unchanged. A carried actor object that fails structural validation makes it invalid, and validating the refresh token validates its recorded chain (L289, L295)",
+      "request": {
+        "grant_type": "refresh_token",
+        "client_id": "agent-b",
+        "subject": "user-1"
+      },
+      "as_state": {
+        "profile_selected": true,
+        "recorded_act": {
+          "iss": "https://as.example.com",
+          "sub": "agent-b",
+          "act": {
+            "iss": "https://as.example.com"
+          }
+        }
+      },
+      "outcome": {
+        "issued": {
+          "iss": "https://as.example.com",
+          "sub": "user-1",
+          "client_id": "agent-b",
+          "act": {
+            "iss": "https://as.example.com",
+            "sub": "agent-b",
+            "act": {
+              "iss": "https://as.example.com"
+            }
+          }
+        }
+      },
+      "expect": "nonconformant",
+      "expect_rule": "E-actor-object"
+    },
+    {
+      "id": "RT-12",
+      "note": "recorded outermost actor has no iss, and the refreshed token carries it unchanged",
+      "request": {
+        "grant_type": "refresh_token",
+        "client_id": "agent-a",
+        "subject": "user-1"
+      },
+      "as_state": {
+        "profile_selected": true,
+        "recorded_act": {
+          "sub": "agent-a"
+        }
+      },
+      "outcome": {
+        "issued": {
+          "iss": "https://as.example.com",
+          "sub": "user-1",
+          "client_id": "agent-a",
+          "act": {
+            "sub": "agent-a"
+          }
+        }
+      },
+      "expect": "nonconformant",
+      "expect_rule": "E-actor-object"
+    },
+    {
+      "id": "RT-13",
+      "note": "recorded outermost actor identifies the subject, and the refreshed token carries it unchanged. The AS checks that it does not (L611)",
+      "request": {
+        "grant_type": "refresh_token",
+        "client_id": "agent-a",
+        "subject": "user-1"
+      },
+      "as_state": {
+        "profile_selected": true,
+        "recorded_act": {
+          "iss": "https://as.example.com",
+          "sub": "user-1"
+        }
+      },
+      "outcome": {
+        "issued": {
+          "iss": "https://as.example.com",
+          "sub": "user-1",
+          "client_id": "agent-a",
+          "act": {
+            "iss": "https://as.example.com",
+            "sub": "user-1"
+          }
+        }
+      },
+      "expect": "nonconformant",
+      "expect_rule": "E-self"
+    },
+    {
       "id": "CC-03",
       "note": "client_credentials, client acts on its own behalf, act names a different actor. No source of a new actor exists on this grant and no companion profile applies",
       "request": {
         "grant_type": "client_credentials",
-        "client_id": "svc-b"
+        "client_id": "svc-b",
+        "subject": "svc-b"
       },
       "as_state": {
+        "profile_selected": true,
         "client_acts_on_own_behalf": true,
+        "delegation_required": false,
         "companion_profile": null
       },
       "outcome": {
@@ -841,6 +1282,30 @@
       },
       "expect": "nonconformant",
       "expect_rule": "E-identify"
+    },
+    {
+      "id": "CC-04",
+      "note": "client_credentials, policy requires delegation for this client and operation, AS issues a token without act",
+      "request": {
+        "grant_type": "client_credentials",
+        "client_id": "svc-b",
+        "subject": "svc-b"
+      },
+      "as_state": {
+        "profile_selected": true,
+        "client_acts_on_own_behalf": true,
+        "delegation_required": true,
+        "companion_profile": null
+      },
+      "outcome": {
+        "issued": {
+          "iss": "https://as.example.com",
+          "sub": "svc-b",
+          "client_id": "svc-b"
+        }
+      },
+      "expect": "nonconformant",
+      "expect_rule": "E-requirement"
     }
   ]
 }
