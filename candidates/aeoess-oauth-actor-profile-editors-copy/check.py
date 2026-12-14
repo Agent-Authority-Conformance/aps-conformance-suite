@@ -20,7 +20,13 @@ Verdicts:
                               outside delegated issuance. It certifies nothing about
                               ordinary OAuth issuance
   not-evaluated               the inputs do not establish the facts the draft needs,
-                              or the case is outside what this checker covers
+                              the case is outside what this checker covers, or the
+                              case is malformed (an outcome must hold exactly one of
+                              error or issued)
+
+Cases marked "provisional" rest on a reading of applicability that awaits the draft
+editors: a token that carries act although no source of a new actor exists. Their
+verdicts are printed with "provisional" and are not established failures.
 
 Two modes:
   python3 -I check.py vectors.json             regression: compare with expect
@@ -29,7 +35,8 @@ Two modes:
 
 Rules, named by the editor's copy section anchors (line numbers at 1c59fbb):
   E-actor-object  act is a JSON object whose sub and iss are strings, and so is every
-                  nested act (L189-209). An explicit null act is not an object. Undefined
+                  nested act (L189-209). Only the JSON string type is checked. The
+                  StringOrURI syntax (RFC 7519 section 2) is not covered. An explicit null act is not an object. Undefined
                   extension members are permitted and ignored (L211). -01 forbade
                   client_profile inside act. This copy does not
   E-token         the AS does not substitute the subject (L397) or rewrite client_id
@@ -61,7 +68,9 @@ Rules, named by the editor's copy section anchors (line numbers at 1c59fbb):
                   A rejection with no stated cause, or another cause, is not evaluated.
                   Recorded omission signals are not covered
 
-Not covered: Token Exchange (including may_act), JWT assertion grants, presenter
+Not covered: grant types other than authorization_code, refresh_token and
+client_credentials, required delegation on refresh without a recorded chain,
+StringOrURI syntax, Token Exchange (including may_act), JWT assertion grants, presenter
 binding and cnf, resource server processing, introspection, depth limits, identifier
 reconciliation, tenant namespaces, omission signals, refresh rechecks and policy
 denials, metadata.
@@ -106,9 +115,16 @@ def basis_holds(state, subject):
     return b.get("covers_sub") == subject
 
 
+COVERED_GRANTS = ("authorization_code", "refresh_token", "client_credentials")
+
+
 def check(case):
     req, state, out = case["request"], case["as_state"], case["outcome"]
     grant = req["grant_type"]
+    if ("error" in out) == ("issued" in out):
+        return "not-evaluated", "malformed outcome (exactly one of error or issued)"
+    if grant not in COVERED_GRANTS:
+        return "not-evaluated", "grant type not covered"
     subject = req["subject"]
     recorded = state.get("recorded_act")
     required = state.get("delegation_required", False)
@@ -183,21 +199,29 @@ def check(case):
             return "nonconformant", "E-requirement (fell back to non-delegated issuance on client_credentials)"
         return "outside-delegated-issuance", "E-applicability (no condition holds on client_credentials, no act)"
 
-    return "not-evaluated", "grant type not covered"
+    return "not-evaluated", "grant type not covered by the rules above"
 
 
 def main(path, classify):
     with open(path) as f:
         cases = json.load(f)["cases"]
+    if not cases:
+        print("no cases in the file")
+        return 2
+    ids = [c["id"] for c in cases]
+    if len(ids) != len(set(ids)):
+        print("duplicate case id")
+        return 2
     failed = 0
     for c in cases:
         verdict, rule = check(c)
+        mark = " provisional" if c.get("provisional") else ""
         if classify:
-            print(f"{c['id']:<22} {verdict:<27} {rule}")
+            print(f"{c['id']:<22} {verdict + mark:<39} {rule}")
             continue
         ok = verdict == c["expect"] and rule.split(" ")[0] == c["expect_rule"]
         failed += not ok
-        print(f"{'ok  ' if ok else 'MISS'} {c['id']:<22} expect={c['expect']:<27} got={verdict:<27} {rule}")
+        print(f"{'ok  ' if ok else 'MISS'} {c['id']:<22} expect={c['expect']:<27} got={verdict:<27} {rule}{mark}")
     if classify:
         print(f"classified {len(cases)} outcomes against ed-1c59fbb (no expectations compared)")
         return 0

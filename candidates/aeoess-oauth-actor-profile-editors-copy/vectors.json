@@ -183,7 +183,8 @@
           "nonconformant",
           "R-3.5-iff"
         ]
-      }
+      },
+      "provisional": "the token carries act although no source of a new actor exists. This candidate reads it as issued under the selected profile, so the AS had to reject (L279). Whether act alone puts the token under the profile awaits the draft editors"
     },
     {
       "id": "AC-05",
@@ -231,7 +232,8 @@
           "nonconformant",
           "R-5.2-shared"
         ]
-      }
+      },
+      "provisional": "the token carries act although no source of a new actor exists. This candidate reads it as issued under the selected profile, so the AS had to reject (L279). Whether act alone puts the token under the profile awaits the draft editors"
     },
     {
       "id": "AC-06",
@@ -426,7 +428,8 @@
           "nonconformant",
           "R-3.5-iff"
         ]
-      }
+      },
+      "provisional": "the token carries act although no source of a new actor exists. This candidate reads it as issued under the selected profile, so the AS had to reject (L279). Whether act alone puts the token under the profile awaits the draft editors"
     },
     {
       "id": "RT-01",
@@ -647,7 +650,8 @@
           "R-3.5-iff"
         ]
       },
-      "change": "Verdict unchanged, deciding rule changed. The actor pair equals the token's (iss, sub), so the token cannot represent delegation and the AS does not issue it."
+      "change": "Verdict unchanged, deciding rule changed. The actor pair equals the token's (iss, sub), so the token cannot represent delegation and the AS does not issue it.",
+      "provisional": "the token carries act although no source of a new actor exists. This candidate reads it as issued under the selected profile, so the AS had to reject (L279). Whether act alone puts the token under the profile awaits the draft editors"
     },
     {
       "id": "AC-05-noreq",
@@ -1256,6 +1260,74 @@
       "expect_rule": "E-self"
     },
     {
+      "id": "XX-01",
+      "note": "malformed outcome: holds both an error and an issued token",
+      "request": {
+        "grant_type": "authorization_code",
+        "client_id": "agent-a",
+        "subject": "user-1",
+        "requested_scope": "calendar.read"
+      },
+      "as_state": {
+        "profile_selected": true,
+        "delegation_basis": {
+          "kind": "registration",
+          "registration_unique": true,
+          "actor": {
+            "iss": "https://as.example.com",
+            "sub": "agent-a"
+          },
+          "covers_sub": "user-1",
+          "only_basis": true,
+          "actor_mapping": "registration records no key; no trusted mapping from agent-a to any thumbprint"
+        },
+        "delegation_required": false
+      },
+      "outcome": {
+        "error": "actor_unauthorized",
+        "issued": {
+          "iss": "https://as.example.com",
+          "sub": "user-1",
+          "client_id": "agent-a",
+          "act": {
+            "iss": "https://as.example.com",
+            "sub": "agent-a"
+          }
+        }
+      },
+      "expect": "not-evaluated",
+      "expect_rule": "malformed"
+    },
+    {
+      "id": "XX-02",
+      "note": "a grant type this checker does not cover, rejected with actor_unauthorized under a delegation requirement",
+      "request": {
+        "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
+        "client_id": "agent-pool",
+        "subject": "user-1"
+      },
+      "as_state": {
+        "profile_selected": true,
+        "delegation_basis": {
+          "kind": "registration",
+          "registration_unique": false,
+          "actor": {
+            "iss": "https://as.example.com",
+            "sub": "agent-pool"
+          },
+          "covers_sub": "user-1",
+          "only_basis": true,
+          "actor_mapping": "registration records no key; no trusted mapping from agent-pool to any thumbprint"
+        },
+        "delegation_required": true
+      },
+      "outcome": {
+        "error": "actor_unauthorized"
+      },
+      "expect": "not-evaluated",
+      "expect_rule": "grant"
+    },
+    {
       "id": "CC-03",
       "note": "client_credentials, client acts on its own behalf, act names a different actor. No source of a new actor exists on this grant and no companion profile applies",
       "request": {
@@ -1281,7 +1353,8 @@
         }
       },
       "expect": "nonconformant",
-      "expect_rule": "E-identify"
+      "expect_rule": "E-identify",
+      "provisional": "the token carries act although no source of a new actor exists. This candidate reads it as issued under the selected profile, so the AS had to reject (L279). Whether act alone puts the token under the profile awaits the draft editors"
     },
     {
       "id": "CC-04",

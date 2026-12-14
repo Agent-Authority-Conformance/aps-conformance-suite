@@ -12,6 +12,8 @@ import sys
 import types
 
 MUTANTS = {
+    "no-malformed-outcome-guard": ('if ("error" in out) == ("issued" in out):', "if False:"),
+    "no-covered-grant-guard": ("if grant not in COVERED_GRANTS:", "if False:"),
     "no-object-type-check": ('        if not isinstance(act, dict):\n            return "act or a nested act is not an object"\n', ""),
     "no-sub-check": ('not isinstance(act.get("sub"), str) or ', ""),
     "no-iss-check": (' or not isinstance(act.get("iss"), str)', ""),

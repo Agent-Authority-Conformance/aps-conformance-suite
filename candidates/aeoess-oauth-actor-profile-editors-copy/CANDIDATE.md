@@ -47,8 +47,20 @@ validation outside the listed rules succeeds.
 - `outside-delegated-issuance`: no applicability condition of the draft holds (lines 162 to 169)
   and the AS issued no actor claim. It says only that the AS stayed outside delegated issuance and
   certifies nothing about the token as an ordinary OAuth token.
-- `not-evaluated`: the inputs do not state the facts the draft needs, or the case is outside what
-  the checker covers. RT-09 is an example, a rejection whose cause is not stated.
+- `not-evaluated`: the inputs do not state the facts the draft needs, the case is outside what
+  the checker covers, or the case is malformed. RT-09 is a rejection whose cause is not stated,
+  XX-01 an outcome holding both an error and a token, XX-02 a grant type the checker does not
+  cover.
+
+## Provisional cases
+
+AC-04, AC-05, AC-09, CC-02 and CC-03 issue a token carrying `act` although no source of a new
+actor exists. This candidate reads such a token as issued under the selected profile, so the
+issuance steps required a rejection (line 279). The draft separates selecting the profile from
+its applying to a request (lines 160 to 169), and a reviewer reading blind judged these five
+cases outside the draft's applicability. Each of them carries a `provisional` field, and both
+modes print "provisional" next to its verdict. Until the draft's editors settle the question, a
+nonconformant verdict on these five cases is a provisional reading, not an established failure.
 
 ## What changed from -01 and -01 with PR #32
 
@@ -61,13 +73,11 @@ rule moved, `change` says why.
 | AC-08 | nonconformant | nonconformant | conformant | the -01 rule against `client_profile` inside `act` is gone, and undefined actor members are permitted and ignored (line 211) |
 | RT-03 | conformant | conformant | conformant | now with a stated cause and a checked code. A refresh token whose recorded chain cannot be reproduced is unusable, error `invalid_grant` (lines 708, 717) |
 | CC-01 | conformant | conformant | outside-delegated-issuance | no applicability condition holds and no `act` is issued |
-| CC-02 | nonconformant | nonconformant | nonconformant | deciding rule is now that the actor identifies the subject (lines 232, 362) |
+| CC-02 | nonconformant | nonconformant | nonconformant (provisional) | deciding rule is now that the actor identifies the subject (lines 232, 362) |
 | AC-01 | conformant | conformant | conformant | `sub_profile` is no longer defined by the base, so `act.sub_profile` is an extension member |
 
-Every other carried case keeps its verdict under a renamed rule. The cases where a token carries
-`act` with no source of a new actor (AC-04, AC-05, AC-09, CC-03) are judged under the selected
-profile: a token issued with `act` is a token issued under the profile, and its issuance steps
-require rejection when no actor and no carried chain is identified (line 279).
+Every other carried case keeps its verdict under a renamed rule. AC-04, AC-05 and AC-09 are
+provisional, as described above.
 
 ## New cases
 
@@ -85,7 +95,8 @@ require rejection when no actor and no carried chain is identified (line 279).
 | RT-07 | the refreshed token drops a prior actor (line 609) |
 | RT-09 | a refresh rejection with no stated cause: not evaluated |
 | RT-11, RT-12, RT-13 | a recorded chain carried unchanged although it is malformed, lacks `iss`, or names the subject as actor (lines 289, 295, 611) |
-| CC-03 | a `client_credentials` token with `act` naming another party: no source of a new actor on that grant |
+| CC-03 | a `client_credentials` token with `act` naming another party: no source of a new actor on that grant (provisional) |
+| XX-01, XX-02 | input guards: a malformed outcome and an uncovered grant type are not evaluated |
 
 ## How to run
 
@@ -109,9 +120,9 @@ outcomes. It does not say whether a server conforms.
 `mutate.py` alters one rule of `check.py` at a time and fails unless some case catches every
 change. It reports whether each kill changed a verdict or only the deciding rule. At the revision
 submitted, the submitter's own run on Python 3 printed
-`text ed-1c59fbb: 36/36 cases matched expectation` and `28/28 mutants killed`, each with exit 0.
-One kill (`no-object-type-check`) happens by crashing the checker, and every other kill changes a
-verdict. One mutant puts back the -01 rule against `client_profile`, so a checker still reading
+`text ed-1c59fbb: 38/38 cases matched expectation` and `30/30 mutants killed`, each with exit 0.
+One kill (`no-object-type-check`) happens by crashing the checker, one (`no-malformed-outcome-guard`)
+changes only the deciding rule, and every other kill changes a verdict. An empty case file exits 2. One mutant puts back the -01 rule against `client_profile`, so a checker still reading
 -01 fails. These results show that the checker agrees with the expected results and that every
 rule has a case depending on it. They say nothing about any authorization server.
 
@@ -128,8 +139,8 @@ checker in three separate passes. These readings are author-produced, not runs.
   which is now stated. It noted that no case stated profile selection, which every case now
   states. It also marked seven cases with no applicability trigger as not evaluated. CC-01 and
   AC-05-noreq now use the boundary verdict. For AC-04, AC-05, AC-09, CC-02 and CC-03, where the
-  token carries `act`, this candidate keeps nonconformant for the reason given above (line 279).
-  That is a difference in reading, and a correction from the draft's editors settles it.
+  token carries `act`, this candidate keeps nonconformant as a provisional reading, described
+  above.
 - The other reviewer saw an earlier version of these expected results before judging, so its
   review was independent but not blind. It found that RT-03 and RT-05 lacked a stated cause, that
   CC-01 and AC-05-noreq were presented as conformant delegated tokens, and two gaps in the checker
@@ -138,6 +149,8 @@ checker in three separate passes. These readings are author-produced, not runs.
   requirements on other grants, subject and client substitution, and refresh error causes were
   not enforced. Those are corrected here, each with a case, and the regression and server modes
   are now separate.
+- A last pass found that an empty case file, an outcome holding both an error and a token, and a
+  rejection on an uncovered grant type were accepted. Those are now guarded.
 
 ## Known limitations
 
@@ -146,6 +159,10 @@ checker in three separate passes. These readings are author-produced, not runs.
   metadata are not covered. A local policy list naming one client as actor for a user is a
   policy rule basis on the authorization code grant. The `may_act` rule about naming the
   authenticated client applies to Token Exchange and is not tested here.
+- Grant types other than authorization code, refresh token and client credentials are not
+  evaluated. Required delegation on a refresh with no recorded chain is not evaluated.
+- Actor `sub` and `iss` are checked only as JSON strings. The StringOrURI syntax (RFC 7519
+  section 2) is not covered, so a malformed identifier carried unchanged on refresh passes.
 - Identifier reconciliation and tenant namespaces are not covered. `E-self` and `E-derive` use
   exact identifier equality under the assumptions above.
 - Refresh policy denials (`invalid_scope`, `invalid_target`), the refresh rechecks of issuer trust
