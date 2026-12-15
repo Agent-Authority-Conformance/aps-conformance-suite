@@ -1,0 +1,191 @@
+{
+  "candidate": "scelto-poppy-128-woo-runs",
+  "submitter": "Daniel, Scelto (GitHub getscelto)",
+  "license": "Apache-2.0",
+  "context": {
+    "discussion": "https://github.com/personal-agent-protocol/personal-agent-protocol/issues/128",
+    "operations_extension": {
+      "repository": "https://github.com/personal-agent-protocol/personal-agent-protocol",
+      "path": "content/versions/0.3/extensions/operations.mdx",
+      "last_commit_touching_file": "cf1434d7d2ac38484842b1f938cc4b066ed49400",
+      "sha256": "fe41e0f97ad8a00f89058c163800e59785cab8f9e6f1fffbf9b24566b4a614db",
+      "note": "Version 2 of the operations extension, as defined in Poppy 0.3. The approval travels with the attempt; there is no separate answer, decline or withdrawal message to the Company."
+    },
+    "draft_field_set": {
+      "repository": "https://github.com/getscelto/personal-agent-protocol",
+      "branch": "operations-company-confirmation-128",
+      "commit": "0de09f60ffd9d7fb17177248e32103507611e50f",
+      "note": "Scelto's draft of the optional confirmation field set (status, reason facts_changed, record) proposed in #128. Used only by rows C1 to C3 and by the refusal reasons in the runs at cbaf6be. Not adopted text."
+    }
+  },
+  "expected_results_are": "Scelto's own expectations for its store, written before each run from the #128 discussion. They are not Poppy conformance expectations and not shared expectations for other implementations.",
+  "fixture": {
+    "store": "WooCommerce in WordPress Playground (local, disposable), PHP 8.3, WordPress latest at run time (7.2), WooCommerce latest from wordpress.org at run time (version not recorded)",
+    "product": "one simple product at 15.00 USD; for the aeoess v2.2 runs also one variable product at 20.00 USD (sizes M and L)",
+    "shipping": "flat 4.90 USD to US",
+    "hold_stock_minutes": 60,
+    "payment_method": "WooCommerce Cheque (offline test method). No payment provider and no money.",
+    "simulated": [
+      "provider confirmation: WC_Order::payment_complete with a test transaction id, the call a gateway webhook makes",
+      "provider failure: order status set to failed through the REST API",
+      "provider authorisation (held payment): order on-hold with a test authorisation transaction id",
+      "lost or timed-out order-creation response: the request reaches WooCommerce and is performed, the response is dropped or held past the client's 20 s timeout",
+      "expiry: the store's clock is passed as expires_at + 1 s",
+      "WooCommerce's 60-minute unpaid-order cleanup: the order is backdated 61 minutes and wc_cancel_unpaid_orders() is run through a local test-only mu-plugin",
+      "store-page confirmation (C1 to C3): the verifier's evidence is recorded on the operation as the evidence endpoint does after its checks; no verifier is contacted",
+      "the operations table is in memory; no production database is touched"
+    ]
+  },
+  "scelto_rows": [
+    {
+      "id": "1",
+      "title": "Price change mid-approval",
+      "steps": [
+        "agent asks; store proposes revision r1 at 15.00 (total 19.90)",
+        "merchant changes the price to 18.00",
+        "agent sends the shopper's approval for r1",
+        "agent replays the approval for r1",
+        "agent sends the shopper's approval for the new revision (total 22.90)",
+        "1b: merchant changes the price back to 15.00 while the order is unpaid; agent reads the order"
+      ],
+      "expected": "the old approval ends (failed, facts_changed) and is refused; nothing is ordered or charged at either price without a new approval; an order placed from an approval keeps the approved total"
+    },
+    {
+      "id": "2",
+      "title": "Expiry",
+      "steps": [
+        "agent asks; store proposes r1 with expires_at",
+        "the shopper's approval arrives 1 s after expires_at",
+        "2b: an approval in time places an unpaid order; the order is left unpaid 61 minutes and WooCommerce's unpaid-order cleanup runs; agent reads; store cancels; agent reads"
+      ],
+      "expected": "expired; the late approval is refused; the order is cancelled or released; nothing charged"
+    },
+    {
+      "id": "3",
+      "title": "Deny",
+      "steps": [
+        "agent asks; store proposes r1",
+        "shopper declines in the agent (Operations v2 sends the store nothing)",
+        "agent asks again 10 minutes later without an approval",
+        "a late approval for the declined revision arrives after it expired"
+      ],
+      "expected": "denied; no order; nothing charged"
+    },
+    {
+      "id": "4a",
+      "title": "Withdrawal during payment, before the provider confirms",
+      "steps": [
+        "shopper approves; order placed with a pay link",
+        "shopper starts payment on the store's pay page (Cheque: order on-hold)",
+        "shopper withdraws; the store cancels the order",
+        "agent reads the outcome",
+        "4a-late (row six of the #128 report, T5b in aeoess v2.2): the provider's confirmation arrives after the cancel; agent reads the outcome"
+      ],
+      "expected": "cancelled, nothing charged; if a provider confirmation lands after the cancel, the order is paid and the answer must say so (charge after cancel, the store should refund), not 'nothing was charged'"
+    },
+    {
+      "id": "4b",
+      "title": "Withdrawal after the provider confirmed",
+      "steps": [
+        "shopper approves; order placed",
+        "shopper starts payment; provider confirms",
+        "shopper withdraws; agent reads",
+        "store refunds (manual refund record, no gateway call); agent reads"
+      ],
+      "expected": "the order stands (processing); a withdrawal can only lead to a refund; after the refund the answer says refunded"
+    },
+    {
+      "id": "5",
+      "title": "Payment timeout, outcome unknown",
+      "steps": [
+        "5a and 5b: shopper approves; order placed; shopper submits payment and the provider's answer never arrives",
+        "61 minutes later WooCommerce's cleanup has run; agent reads",
+        "5a: provider settles with success; 5b: provider settles with failure; agent reads"
+      ],
+      "expected": "the order stays pending payment until the provider settles it; success gives processing, failure gives failed with nothing charged"
+    },
+    {
+      "id": "C1",
+      "title": "Store-page confirmation: pending, then done",
+      "added_in_run": "09",
+      "steps": [
+        "agent asks; the store asks the shopper on its own page",
+        "agent sends the approval before the shopper answered",
+        "shopper confirms on the store's page (verifier evidence simulated)",
+        "agent sends the approval again"
+      ],
+      "expected": "confirmation pending until the shopper answers, then done with a record and no claims; then one order"
+    },
+    {
+      "id": "C2",
+      "title": "Store-page confirmation: facts changed",
+      "added_in_run": "09",
+      "steps": [
+        "agent asks; the store asks the shopper on its own page",
+        "shopper confirms on the store's page (verifier evidence simulated)",
+        "merchant changes the price 15.00 to 18.00",
+        "agent sends the approval for the confirmed (old) revision"
+      ],
+      "expected": "the confirmation ends as failed / facts_changed; nothing ordered; the new revision has its own confirmation",
+      "superseded_expectation": "After this run the #128 thread settled that a confirmed (answered) revision stays final and a later attempt on it is refused with stale_revision. This row's expectation is the earlier draft and is kept as run. A rerun under the settled wording would be a new row."
+    },
+    {
+      "id": "C3",
+      "title": "Store-page confirmation: expired",
+      "added_in_run": "09",
+      "steps": [
+        "agent asks; the store asks the shopper on its own page",
+        "agent sends the approval 1 s after expires_at; the shopper never answered"
+      ],
+      "expected": "the confirmation ends as expired; the approval is refused; nothing ordered"
+    }
+  ],
+  "paid_order_rows": {
+    "note": "Supplementary rows for the agent-paid path (the payment is taken before the order is created). Test payments only: in-memory test provider and processor. SETTLE_MS is 300000.",
+    "rows": [
+      {"id": "C0-control", "expected": "charge, then one paid order; no reversal"},
+      {"id": "P1-timeout-after-create", "expected": "WooCommerce makes the order, its answer times out (20 s): charge kept, agent told it is unknown; retry adopts the order"},
+      {"id": "P2-lost-answer-after-create", "expected": "made, answer dropped: as P1"},
+      {"id": "P3-5xx-no-order", "expected": "502 and no order: unknown, charge kept until SETTLE_MS; then refunded once, however often asked"},
+      {"id": "P4-4xx-no-order", "expected": "refused (400) and no order: the store is checked, then refunded at once"},
+      {"id": "P5-4xx-after-save", "expected": "WooCommerce saves the order, then answers 400: adopted, never refunded"},
+      {"id": "P6-lookup-down", "expected": "answer lost and the order list unreachable: never reversed while it cannot be read; adopted once readable"},
+      {"id": "P7-authorised-5xx", "expected": "an authorisation (on-hold) whose order never appeared: voided after SETTLE_MS, never refunded"}
+    ]
+  },
+  "aeoess_v2_2": {
+    "source": "https://gist.github.com/aeoess/0cdb83b0ba1d9a46f6c196214cc59e8b",
+    "gist_revision": "7f7956f9ce336a374588b7f664c427db976f2a4f",
+    "author": "Tymofii Pidlisnyi (aeoess)",
+    "label": "Candidate transition cases for personal-agent-protocol#128, v2.2 (not PAP conformance cases)",
+    "files_sha256": {
+      "vectors.json": "46b2cd60badc9b60ec2b7a376037d86ba55b6690c40f975d7c984a59a226ab92",
+      "check.py": "7db5471927426fc9acf370eff440d1b0e4178a6bc0a632644c195558fd4a6466",
+      "build.py": "f1a94313b3097c9504489580d0d0c74b66112827b58f8f0e06a8e414703ab2f6",
+      "vectors-v2.1.json": "b32e56feb97aed5a6cc66891b7b38a2ae8fe7d20e0819e9f4f594143693e9e56"
+    },
+    "copied_here": false,
+    "note": "The v2.2 cases are abstract event sequences with expected facts. The mapping below from each case to store events is Scelto's own reading, written by the runner. The gist carries no license statement, so nothing from it is copied here.",
+    "mapping": [
+      {"case": "T0-positive-control", "mapping": "revision = proposal; answer + attempt = approved call; commitment and settlement = provider confirmation (payment_complete)"},
+      {"case": "T1-price-change-before-execution", "mapping": "revision r2 = merchant price change; attempt r1 = approval for r1"},
+      {"case": "T2-new-revision-needs-its-own-answer", "mapping": "v2 has no separate answer: the attempt carries the approval, so an attempt on r2 asserts an answer for r2", "applicable": false},
+      {"case": "T3-confirmation-ends-after-hold", "mapping": "confirmation ended = operation expires_at passes; held = provider authorisation (simulated: on-hold + authorisation transaction id)"},
+      {"case": "T3b-confirmation-ends-before-any-commitment", "mapping": "confirmation ended = expires_at passes after the order was created, before any payment"},
+      {"case": "T4-withdrawal-takes-effect-first", "mapping": "v2 has no agent-to-store withdrawal: the withdrawal stays in the agent and the stale approval then reaches the store", "applicable": false, "runner_extra": "T4-alt-store-side-withdrawal: the closest store path, where the store withdraws an open operation when the shopper picks another option (#123)"},
+      {"case": "T5-execution-takes-effect-first", "mapping": "held = simulated authorisation; withdraw = the shopper withdraws in the agent (no message reaches the store)"},
+      {"case": "T5b-provider-confirms-after-company-cancel", "mapping": "order record = WooCommerce order status; withdraw = the shopper asks and the store cancels; customer statement = the store's answer text; payment confirmed = simulated payment_complete", "runner_extra": "T5b-cache-default-30s: the same case with the production default 30 s outcome cache"},
+      {"case": "T6-timeout-outcome-unknown", "mapping": "two runner variants. Order creation: execution = creating the WooCommerce order, its response held past the client's 20 s timeout, agent retries. Payment: the provider's answer to the payment never arrives"},
+      {"case": "T7-success-response-lost", "mapping": "two runner variants. Order creation: the response is lost after WooCommerce made the order, agent retries. Payment: the provider confirms, the agent's read answer is lost, agent re-sends"},
+      {"case": "T8-broker-submission-pending", "mapping": "no third-party underwriter in a store order; run as payment submitted on the pay page (Cheque, on-hold) then expiry", "applicable": false},
+      {"case": "T9-insurer-accepts-then-payment", "mapping": "no third-party decision in a store order; run as payment submitted then provider confirms", "applicable": false},
+      {"case": "G1-answer-expires-before-execution", "mapping": "confirmation ended = expires_at passes before the approval arrives"},
+      {"case": "G2-attempt-on-other-revision-after-settlement", "mapping": "after the paid order the price changes; the agent asks again (the store opens a second operation with r2) and attempts r2 two ways: (a) naming the first operation, (b) naming the second"},
+      {"case": "G3-settlement-without-execution", "mapping": "orphan provider event = a paid WooCommerce order made outside the operation but tagged with its id (simulated); no attempt is sent"},
+      {"case": "G4-fresh-answer-after-withdrawal", "mapping": "the withdrawal stays in the agent; price change gives r2; the shopper approves r2"},
+      {"case": "G5-orphan-third-party-submission", "mapping": "as G3"},
+      {"case": "G6-orphan-timeout", "mapping": "as G3"},
+      {"case": "X1-hold-after-cancel", "mapping": "runner extra, not a v2.2 case: a provider authorisation lands after the store cancelled (simulated)"}
+    ]
+  }
+}

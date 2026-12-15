@@ -1,0 +1,1584 @@
+{
+ "run": "Poppy #128 WooCommerce run",
+ "started_at": "2026-12-14T09:09:59.998Z",
+ "cases": [
+  {
+   "id": "1",
+   "title": "Price change mid-approval",
+   "expected": "old approval ends (failed, facts_changed); nothing charged at old or new price without a new approval",
+   "steps": [
+    {
+     "at": "2026-12-14T09:10:03.024Z",
+     "step": "Agent proposes the order (no approval)",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_l_pTMKV68QV9YX2qcjOw-fmB",
+       "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T10:00:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_l_pTMKV68QV9YX2qcjOw-fmB",
+      "status": "proposed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null,
+     "orders_in_store": 21,
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:03.788Z",
+     "step": "Merchant changes the price 15.00 -> 18.00",
+     "actor": "merchant",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_l_pTMKV68QV9YX2qcjOw-fmB",
+      "status": "proposed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null,
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:04.661Z",
+     "step": "Shopper approves the OLD revision; agent sends that approval",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 18.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 22.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do. Changed since the last approval: unit_price 15.00 → 18.00, total 19.90 → 22.90.",
+      "operation": {
+       "operation_id": "ord_l_pTMKV68QV9YX2qcjOw-fmB",
+       "revision": "1797242400-x5mxdtKG4RbY2ypu",
+       "expires_at": "2026-12-14T10:00:00Z",
+       "total": "22.90"
+      },
+      "changes": [
+       {
+        "field": "unit_price",
+        "from": "15.00",
+        "to": "18.00"
+       },
+       {
+        "field": "total",
+        "from": "19.90",
+        "to": "22.90"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_l_pTMKV68QV9YX2qcjOw-fmB",
+      "status": "proposed",
+      "revision": "1797242400-x5mxdtKG4RbY2ypu",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "22.90"
+     },
+     "woo_order": null,
+     "new_orders_created": 0,
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:05.174Z",
+     "step": "Agent replays the old approval",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 18.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 22.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_l_pTMKV68QV9YX2qcjOw-fmB",
+       "revision": "1797242400-x5mxdtKG4RbY2ypu",
+       "expires_at": "2026-12-14T10:00:00Z",
+       "total": "22.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_l_pTMKV68QV9YX2qcjOw-fmB",
+      "status": "proposed",
+      "revision": "1797242400-x5mxdtKG4RbY2ypu",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "22.90"
+     },
+     "woo_order": null,
+     "new_orders_created": 0,
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:06.058Z",
+     "step": "Shopper approves the NEW revision (18.00)",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #37 is placed and waiting for payment: 22.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/37/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 37,
+       "status": "pending",
+       "total": "22.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/37/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      }
+     },
+     "operation_record": {
+      "id": "ord_l_pTMKV68QV9YX2qcjOw-fmB",
+      "status": "performed",
+      "revision": "1797242400-x5mxdtKG4RbY2ypu",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "22.90"
+     },
+     "woo_order": {
+      "id": 37,
+      "status": "pending",
+      "total": "22.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": true,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0
+     },
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:06.478Z",
+     "step": "1b: merchant changes the price back to 15.00 while the order is unpaid",
+     "actor": "merchant",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_l_pTMKV68QV9YX2qcjOw-fmB",
+      "status": "performed",
+      "revision": "1797242400-x5mxdtKG4RbY2ypu",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "22.90"
+     },
+     "woo_order": {
+      "id": 37,
+      "status": "pending",
+      "total": "22.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": true,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0
+     },
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:06.963Z",
+     "step": "1b: agent re-sends the approval to read the order's state",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #37 is placed and waiting for payment: 22.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/37/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 37,
+       "status": "pending",
+       "total": "22.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/37/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      }
+     },
+     "operation_record": {
+      "id": "ord_l_pTMKV68QV9YX2qcjOw-fmB",
+      "status": "performed",
+      "revision": "1797242400-x5mxdtKG4RbY2ypu",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "22.90"
+     },
+     "woo_order": {
+      "id": 37,
+      "status": "pending",
+      "total": "22.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": true,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0
+     },
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:07.421Z",
+     "step": "Cleanup: test order cancelled",
+     "actor": "harness",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_l_pTMKV68QV9YX2qcjOw-fmB",
+      "status": "performed",
+      "revision": "1797242400-x5mxdtKG4RbY2ypu",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "22.90"
+     },
+     "woo_order": {
+      "id": 37,
+      "status": "cancelled",
+      "total": "22.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0
+     },
+     "charged": false
+    }
+   ],
+   "verdict": "PASS (behaviour); field names differ",
+   "notes": []
+  },
+  {
+   "id": "2",
+   "title": "Expiry",
+   "expected": "expired; order cancelled or released; nothing charged",
+   "steps": [
+    {
+     "at": "2026-12-14T09:10:07.929Z",
+     "step": "Agent proposes (expires_at 2026-12-14T10:00:00Z, 50 min from now)",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_sdu-S4QOjk_LWKHIITVdIYYx",
+       "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T10:00:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_sdu-S4QOjk_LWKHIITVdIYYx",
+      "status": "proposed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null,
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:08.816Z",
+     "step": "Shopper's approval arrives 1 s after expires_at (store clock advanced)",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_sdu-S4QOjk_LWKHIITVdIYYx",
+       "revision": "1797246000-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T11:00:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_sdu-S4QOjk_LWKHIITVdIYYx",
+      "status": "proposed",
+      "revision": "1797246000-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T11:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null,
+     "new_orders_created": 0,
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:09.852Z",
+     "step": "2b: approval in time -> order placed, unpaid",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #38 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/38/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 38,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/38/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      }
+     },
+     "operation_record": {
+      "id": "ord_sHqbrPA9Yngmhh76nNNTP4D2",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 38,
+      "status": "pending",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": true,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0
+     },
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:10.394Z",
+     "step": "2b: order left unpaid 61 min; WooCommerce's unpaid-order cleanup runs (hold stock 60 min)",
+     "actor": "woocommerce",
+     "store_answer": null,
+     "operation_record": null,
+     "woo_order": {
+      "id": 38,
+      "status": "pending",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": true,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0
+     },
+     "created_via": "rest-api",
+     "cleanup": {
+      "ok": true,
+      "hold_minutes": "60",
+      "manage_stock": "yes"
+     },
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:10.867Z",
+     "step": "2b: agent re-sends the approval to read the order's state",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #38 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/38/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 38,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/38/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      }
+     },
+     "operation_record": {
+      "id": "ord_sHqbrPA9Yngmhh76nNNTP4D2",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 38,
+      "status": "pending",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": true,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0
+     },
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:11.284Z",
+     "step": "2b: store cancels the unpaid order (manual / merchant)",
+     "actor": "merchant",
+     "store_answer": null,
+     "operation_record": null,
+     "woo_order": {
+      "id": 38,
+      "status": "cancelled",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0
+     },
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:11.601Z",
+     "step": "2b: agent re-sends the approval after the cancel",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #38 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/38/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 38,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/38/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      }
+     },
+     "operation_record": {
+      "id": "ord_sHqbrPA9Yngmhh76nNNTP4D2",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 38,
+      "status": "cancelled",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0
+     },
+     "charged": false
+    }
+   ],
+   "verdict": "PASS for the approval (refused, nothing ordered); status 'expired' not exposed; unpaid order is NOT auto-released at 60 min",
+   "notes": []
+  },
+  {
+   "id": "3",
+   "title": "Deny",
+   "expected": "denied; order cancelled; nothing charged",
+   "steps": [
+    {
+     "at": "2026-12-14T09:10:12.467Z",
+     "step": "Agent proposes",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_aCi0ffk6w5551BCfin-pNYiB",
+       "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T10:00:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_aCi0ffk6w5551BCfin-pNYiB",
+      "status": "proposed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null,
+     "orders_in_store": 23,
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:12.467Z",
+     "step": "Shopper declines in the agent's UI (Operations v2 sends the store nothing)",
+     "actor": "shopper",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_aCi0ffk6w5551BCfin-pNYiB",
+      "status": "proposed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null,
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:13.369Z",
+     "step": "Agent asks again 10 min later without an approval",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_aCi0ffk6w5551BCfin-pNYiB",
+       "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T10:00:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_aCi0ffk6w5551BCfin-pNYiB",
+      "status": "proposed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null,
+     "new_orders_created": 0,
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:13.896Z",
+     "step": "A late approval for the declined revision after it expired",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_aCi0ffk6w5551BCfin-pNYiB",
+       "revision": "1797246000-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T11:00:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_aCi0ffk6w5551BCfin-pNYiB",
+      "status": "proposed",
+      "revision": "1797246000-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T11:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null,
+     "new_orders_created": 0,
+     "charged": false
+    }
+   ],
+   "verdict": "PASS (no order, nothing charged); status 'denied' not exposed — the store never learns of the decline",
+   "notes": []
+  },
+  {
+   "id": "4a",
+   "title": "Withdrawal during payment, before provider confirms",
+   "expected": "cancelled, no charge",
+   "steps": [
+    {
+     "at": "2026-12-14T09:10:15.110Z",
+     "step": "Shopper approves -> order placed with pay link",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #39 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/39/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 39,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/39/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      }
+     },
+     "operation_record": {
+      "id": "ord_UTTM3ByQ4_IlhB6nE41y9xhY",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 39,
+      "status": "pending",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": true,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0
+     },
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:15.962Z",
+     "step": "Shopper starts payment on the store's pay page (Cheque test method; no provider confirmation)",
+     "actor": "shopper",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_UTTM3ByQ4_IlhB6nE41y9xhY",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 39,
+      "status": "on-hold",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": "cheque",
+      "refunded": 0
+     },
+     "pay_page": {
+      "ok": true,
+      "http": 302,
+      "redirect": "http://store.test/checkout/order-received/39/?key=wc_order_REDACTED"
+     },
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:16.443Z",
+     "step": "Shopper withdraws; agent re-sends the approval (v2 has no withdraw for a performed operation)",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #39 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/39/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 39,
+       "status": "on-hold",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/39/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      }
+     },
+     "operation_record": {
+      "id": "ord_UTTM3ByQ4_IlhB6nE41y9xhY",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 39,
+      "status": "on-hold",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": "cheque",
+      "refunded": 0
+     },
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:16.891Z",
+     "step": "Store cancels the order on the shopper's withdrawal (via WooCommerce)",
+     "actor": "merchant",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_UTTM3ByQ4_IlhB6nE41y9xhY",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 39,
+      "status": "cancelled",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": "cheque",
+      "refunded": 0
+     },
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:17.209Z",
+     "step": "Agent re-sends the approval to read the outcome",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #39 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/39/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 39,
+       "status": "on-hold",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/39/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      }
+     },
+     "operation_record": {
+      "id": "ord_UTTM3ByQ4_IlhB6nE41y9xhY",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 39,
+      "status": "cancelled",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": "cheque",
+      "refunded": 0
+     },
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:17.857Z",
+     "step": "4a-late: the provider's confirmation arrives AFTER the cancel (SIMULATED: WC_Order::payment_complete, as a gateway webhook calls it)",
+     "actor": "provider (simulated)",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_UTTM3ByQ4_IlhB6nE41y9xhY",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 39,
+      "status": "processing",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": true,
+      "needs_payment": false,
+      "date_paid": "2026-12-14T09:10:17+00:00",
+      "transaction_id": "sim_test_39",
+      "payment_method": "cheque",
+      "refunded": 0
+     },
+     "payment_complete": {
+      "returned": true,
+      "before": "cancelled",
+      "after": "processing"
+     },
+     "charged": true
+    },
+    {
+     "at": "2026-12-14T09:10:18.182Z",
+     "step": "4a-late: agent re-sends the approval",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #39 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/39/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 39,
+       "status": "on-hold",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/39/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      }
+     },
+     "operation_record": {
+      "id": "ord_UTTM3ByQ4_IlhB6nE41y9xhY",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 39,
+      "status": "processing",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": true,
+      "needs_payment": false,
+      "date_paid": "2026-12-14T09:10:17+00:00",
+      "transaction_id": "sim_test_39",
+      "payment_method": "cheque",
+      "refunded": 0
+     },
+     "charged": true
+    }
+   ],
+   "verdict": "PASS (cancelled, no charge); withdrawal has no protocol path — the store had to cancel it itself",
+   "notes": []
+  },
+  {
+   "id": "4b",
+   "title": "Withdrawal after provider confirmed",
+   "expected": "order stands (processing); withdrawal can only lead to a refund",
+   "steps": [
+    {
+     "at": "2026-12-14T09:10:19.591Z",
+     "step": "Shopper approves -> order placed with pay link",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #40 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/40/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 40,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/40/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      }
+     },
+     "operation_record": {
+      "id": "ord__8b3Yx95KQgf-fsKwCC6Hbfi",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 40,
+      "status": "pending",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": true,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0
+     },
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:20.437Z",
+     "step": "Shopper starts payment (Cheque test method)",
+     "actor": "shopper",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord__8b3Yx95KQgf-fsKwCC6Hbfi",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 40,
+      "status": "on-hold",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": "cheque",
+      "refunded": 0
+     },
+     "pay_page": {
+      "ok": true,
+      "http": 302,
+      "redirect": "http://store.test/checkout/order-received/40/?key=wc_order_REDACTED"
+     },
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:20.831Z",
+     "step": "Provider confirms (SIMULATED: WC_Order::payment_complete with a test transaction id, as a gateway webhook calls it)",
+     "actor": "provider (simulated)",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord__8b3Yx95KQgf-fsKwCC6Hbfi",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 40,
+      "status": "processing",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": true,
+      "needs_payment": false,
+      "date_paid": "2026-12-14T09:10:20+00:00",
+      "transaction_id": "sim_test_40",
+      "payment_method": "cheque",
+      "refunded": 0
+     },
+     "payment_complete": {
+      "returned": true,
+      "before": "on-hold",
+      "after": "processing"
+     },
+     "charged": true
+    },
+    {
+     "at": "2026-12-14T09:10:21.313Z",
+     "step": "Shopper withdraws; agent re-sends the approval",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #40 is paid: 19.90 USD.",
+      "order": {
+       "id": 40,
+       "status": "processing",
+       "total": "19.90",
+       "currency": "USD"
+      },
+      "outcome": {
+       "status": "completed",
+       "authoritative": "store.test"
+      }
+     },
+     "operation_record": {
+      "id": "ord__8b3Yx95KQgf-fsKwCC6Hbfi",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 40,
+      "status": "processing",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": true,
+      "needs_payment": false,
+      "date_paid": "2026-12-14T09:10:20+00:00",
+      "transaction_id": "sim_test_40",
+      "payment_method": "cheque",
+      "refunded": 0
+     },
+     "charged": true
+    },
+    {
+     "at": "2026-12-14T09:10:21.912Z",
+     "step": "Store refunds (manual refund record, no gateway call)",
+     "actor": "merchant",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord__8b3Yx95KQgf-fsKwCC6Hbfi",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 40,
+      "status": "refunded",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": false,
+      "date_paid": "2026-12-14T09:10:20+00:00",
+      "transaction_id": "sim_test_40",
+      "payment_method": "cheque",
+      "refunded": 19.9
+     },
+     "refund_id": 41,
+     "charged": true
+    },
+    {
+     "at": "2026-12-14T09:10:22.241Z",
+     "step": "Agent re-sends the approval to read the outcome",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #40 is paid: 19.90 USD.",
+      "order": {
+       "id": 40,
+       "status": "processing",
+       "total": "19.90",
+       "currency": "USD"
+      },
+      "outcome": {
+       "status": "completed",
+       "authoritative": "store.test"
+      }
+     },
+     "operation_record": {
+      "id": "ord__8b3Yx95KQgf-fsKwCC6Hbfi",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 40,
+      "status": "refunded",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": false,
+      "date_paid": "2026-12-14T09:10:20+00:00",
+      "transaction_id": "sim_test_40",
+      "payment_method": "cheque",
+      "refunded": 19.9
+     },
+     "charged": true
+    }
+   ],
+   "verdict": "CHECK",
+   "notes": []
+  },
+  {
+   "id": "5",
+   "title": "Payment timeout, outcome unknown",
+   "expected": "order stays pending payment until the provider's webhook settles it",
+   "steps": [
+    {
+     "at": "2026-12-14T09:10:23.662Z",
+     "step": "5a: shopper approves -> order placed",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #42 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/42/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 42,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/42/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      }
+     },
+     "operation_record": {
+      "id": "ord_Ak7tZDux3ke-EvLDTj5uPJUj",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 42,
+      "status": "pending",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": true,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0
+     },
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:23.832Z",
+     "step": "5a: shopper submits payment; the provider's answer never arrives (no callback sent)",
+     "actor": "shopper",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_Ak7tZDux3ke-EvLDTj5uPJUj",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 42,
+      "status": "pending",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": true,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0
+     },
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:24.680Z",
+     "step": "5a: 61 min later, WooCommerce cleanup ran; agent re-sends the approval",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #42 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/42/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 42,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/42/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      }
+     },
+     "operation_record": {
+      "id": "ord_Ak7tZDux3ke-EvLDTj5uPJUj",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 42,
+      "status": "pending",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": true,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0
+     },
+     "cleanup": {
+      "ok": true,
+      "hold_minutes": "60",
+      "manage_stock": "yes"
+     },
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:25.175Z",
+     "step": "5a: provider webhook settles it: success (SIMULATED: WC_Order::payment_complete)",
+     "actor": "provider (simulated)",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_Ak7tZDux3ke-EvLDTj5uPJUj",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 42,
+      "status": "processing",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": true,
+      "needs_payment": false,
+      "date_paid": "2026-12-14T09:10:25+00:00",
+      "transaction_id": "sim_test_42",
+      "payment_method": null,
+      "refunded": 0
+     },
+     "provider": {
+      "returned": true,
+      "before": "pending",
+      "after": "processing"
+     },
+     "charged": true
+    },
+    {
+     "at": "2026-12-14T09:10:25.497Z",
+     "step": "5a: agent re-sends the approval to read the outcome",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #42 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/42/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 42,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/42/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      }
+     },
+     "operation_record": {
+      "id": "ord_Ak7tZDux3ke-EvLDTj5uPJUj",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 42,
+      "status": "processing",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": true,
+      "needs_payment": false,
+      "date_paid": "2026-12-14T09:10:25+00:00",
+      "transaction_id": "sim_test_42",
+      "payment_method": null,
+      "refunded": 0
+     },
+     "charged": true
+    },
+    {
+     "at": "2026-12-14T09:10:26.740Z",
+     "step": "5b: shopper approves -> order placed",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #43 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/43/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 43,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/43/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      }
+     },
+     "operation_record": {
+      "id": "ord_goyt_TZfM3pJpY1CpSmQxN2f",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 43,
+      "status": "pending",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": true,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0
+     },
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:26.909Z",
+     "step": "5b: shopper submits payment; the provider's answer never arrives (no callback sent)",
+     "actor": "shopper",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_goyt_TZfM3pJpY1CpSmQxN2f",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 43,
+      "status": "pending",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": true,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0
+     },
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:27.752Z",
+     "step": "5b: 61 min later, WooCommerce cleanup ran; agent re-sends the approval",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #43 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/43/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 43,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/43/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      }
+     },
+     "operation_record": {
+      "id": "ord_goyt_TZfM3pJpY1CpSmQxN2f",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 43,
+      "status": "pending",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": true,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0
+     },
+     "cleanup": {
+      "ok": true,
+      "hold_minutes": "60",
+      "manage_stock": "yes"
+     },
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:28.169Z",
+     "step": "5b: provider webhook settles it: failure (SIMULATED: status failed via WooCommerce REST)",
+     "actor": "provider (simulated)",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_goyt_TZfM3pJpY1CpSmQxN2f",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 43,
+      "status": "failed",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": true,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0
+     },
+     "provider": {
+      "status": "failed via REST"
+     },
+     "charged": false
+    },
+    {
+     "at": "2026-12-14T09:10:28.492Z",
+     "step": "5b: agent re-sends the approval to read the outcome",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #43 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/43/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 43,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/43/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      }
+     },
+     "operation_record": {
+      "id": "ord_goyt_TZfM3pJpY1CpSmQxN2f",
+      "status": "performed",
+      "revision": "1797242400-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T10:00:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 43,
+      "status": "failed",
+      "total": "19.90",
+      "created_via": "rest-api",
+      "is_paid": false,
+      "needs_payment": true,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0
+     },
+     "charged": false
+    }
+   ],
+   "verdict": "PASS (stays pending until settled)",
+   "notes": []
+  }
+ ],
+ "store": {
+  "platform": "WooCommerce (local test store, WordPress Playground)",
+  "product": {
+   "id": 11,
+   "price": "15.00"
+  },
+  "shipping": "flat 4.90 US",
+  "hold_stock_minutes": "60",
+  "test_payment_method": {
+   "id": "cheque",
+   "enabled": true
+  },
+  "payment_provider": "none (provider confirmation simulated with WooCommerce REST set_paid)"
+ },
+ "finished_at": "2026-12-14T09:10:28.663Z",
+ "final_orders": [
+  {
+   "id": 40,
+   "status": "refunded",
+   "total": "19.90"
+  },
+  {
+   "id": 39,
+   "status": "processing",
+   "total": "19.90"
+  },
+  {
+   "id": 37,
+   "status": "cancelled",
+   "total": "22.90"
+  },
+  {
+   "id": 36,
+   "status": "cancelled",
+   "total": "19.90"
+  },
+  {
+   "id": 35,
+   "status": "cancelled",
+   "total": "22.90"
+  },
+  {
+   "id": 34,
+   "status": "cancelled",
+   "total": "15.00"
+  },
+  {
+   "id": 33,
+   "status": "cancelled",
+   "total": "15.00"
+  },
+  {
+   "id": 32,
+   "status": "cancelled",
+   "total": "15.00"
+  },
+  {
+   "id": 31,
+   "status": "cancelled",
+   "total": "22.90"
+  },
+  {
+   "id": 30,
+   "status": "processing",
+   "total": "19.90"
+  },
+  {
+   "id": 29,
+   "status": "processing",
+   "total": "19.90"
+  },
+  {
+   "id": 28,
+   "status": "cancelled",
+   "total": "19.90"
+  },
+  {
+   "id": 27,
+   "status": "processing",
+   "total": "19.90"
+  },
+  {
+   "id": 26,
+   "status": "cancelled",
+   "total": "19.90"
+  },
+  {
+   "id": 25,
+   "status": "cancelled",
+   "total": "19.90"
+  },
+  {
+   "id": 24,
+   "status": "cancelled",
+   "total": "19.90"
+  },
+  {
+   "id": 23,
+   "status": "processing",
+   "total": "19.90"
+  },
+  {
+   "id": 21,
+   "status": "refunded",
+   "total": "19.90"
+  },
+  {
+   "id": 20,
+   "status": "cancelled",
+   "total": "19.90"
+  },
+  {
+   "id": 19,
+   "status": "cancelled",
+   "total": "19.90"
+  },
+  {
+   "id": 18,
+   "status": "cancelled",
+   "total": "19.90"
+  },
+  {
+   "id": 17,
+   "status": "cancelled",
+   "total": "19.90"
+  },
+  {
+   "id": 16,
+   "status": "cancelled",
+   "total": "22.90"
+  },
+  {
+   "id": 15,
+   "status": "processing",
+   "total": "19.90"
+  },
+  {
+   "id": 43,
+   "status": "failed",
+   "total": "19.90"
+  },
+  {
+   "id": 42,
+   "status": "processing",
+   "total": "19.90"
+  },
+  {
+   "id": 38,
+   "status": "cancelled",
+   "total": "19.90"
+  }
+ ]
+}
