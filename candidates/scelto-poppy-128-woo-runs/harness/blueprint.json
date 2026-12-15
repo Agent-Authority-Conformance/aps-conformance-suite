@@ -1,0 +1,10 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "preferredVersions": { "php": "8.3", "wp": "latest" },
+  "features": { "networking": true },
+  "steps": [
+    { "step": "installPlugin", "pluginData": { "resource": "wordpress.org/plugins", "slug": "woocommerce" }, "options": { "activate": true } },
+    { "step": "setSiteOptions", "options": { "blogname": "Test Store", "woocommerce_default_country": "US:TX", "woocommerce_currency": "USD", "woocommerce_onboarding_profile": { "skipped": true }, "permalink_structure": "/%postname%/", "woocommerce_coming_soon": "no", "woocommerce_manage_stock": "yes", "woocommerce_hold_stock_minutes": "60" } },
+    { "step": "runPHP", "code": "<?php require '/wordpress/wp-load.php'; global $wpdb; $wpdb->insert($wpdb->prefix.'woocommerce_api_keys', array('user_id'=>1,'description'=>'test128','permissions'=>'read_write','consumer_key'=>wc_api_hash('ck_REPLACE_WITH_LOCAL_TEST_KEY'),'consumer_secret'=>'cs_REPLACE_WITH_LOCAL_TEST_SECRET','truncated_key'=>substr('ck_REPLACE_WITH_LOCAL_TEST_KEY',-7))); $g = get_option('woocommerce_cheque_settings', array()); $g['enabled']='yes'; update_option('woocommerce_cheque_settings', $g);" }
+  ]
+}

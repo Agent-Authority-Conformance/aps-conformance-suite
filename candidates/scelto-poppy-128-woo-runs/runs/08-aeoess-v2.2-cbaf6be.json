@@ -1,0 +1,4493 @@
+{
+ "run": "aeoess candidate vectors v2.2 (Poppy #128) against Scelto's WooCommerce order flow",
+ "vectors": {
+  "gist": "https://gist.github.com/aeoess/0cdb83b0ba1d9a46f6c196214cc59e8b",
+  "gist_version": "7f7956f9ce336a374588b7f664c427db976f2a4f",
+  "file": "vectors.json v2.2, 18 cases"
+ },
+ "code": "Scelto production order code at commit cbaf6be (its parents include b99906a, f097b7d, 613b72c and 156403c)",
+ "simulation": "test payments only; provider authorisation/confirmation/failure simulated (REST on-hold + test txn id, WC_Order::payment_complete, REST status failed); lost/timed-out order-creation responses simulated by wrapping fetch; outcome cache 0 except T5b-cache",
+ "started_at": "2026-12-14T14:45:57.564Z",
+ "cases": [
+  {
+   "id": "T0-positive-control",
+   "mapping": "revision=proposal; answer+attempt=approved call; commitment/settlement=provider confirmation (payment_complete)",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "revision r1",
+     "step": "Agent asks; store proposes the operation",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_WeLPoQ_GVqAHx9Nd44-UfsOy",
+       "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_WeLPoQ_GVqAHx9Nd44-UfsOy",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null
+    },
+    {
+     "seq": 2,
+     "vector_event": "answer r1 + attempt r1",
+     "step": "Agent sends the shopper's approval: store creates the unpaid order",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #15 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/15/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 15,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/15/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:00Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_WeLPoQ_GVqAHx9Nd44-UfsOy",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 15,
+      "status": "pending",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     }
+    },
+    {
+     "seq": 3,
+     "vector_event": "—",
+     "step": "Shopper starts paying on the store's page (Cheque test method)",
+     "actor": "shopper",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_WeLPoQ_GVqAHx9Nd44-UfsOy",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 15,
+      "status": "on-hold",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (200&rarr;199)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     },
+     "pay": {
+      "ok": true,
+      "http": 302
+     }
+    },
+    {
+     "seq": 4,
+     "vector_event": "commitment committed + settlement",
+     "step": "Provider confirms (SIMULATED payment_complete)",
+     "actor": "provider (simulated)",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_WeLPoQ_GVqAHx9Nd44-UfsOy",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 15,
+      "status": "processing",
+      "total": "19.90",
+      "is_paid": true,
+      "date_paid": "2026-12-14T14:46:02+00:00",
+      "transaction_id": "sim_test_15",
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (200&rarr;199)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function..",
+       "Payment via Check payments (sim_test_15)."
+      ]
+     },
+     "provider": {
+      "returned": true,
+      "before": "on-hold",
+      "after": "processing"
+     }
+    },
+    {
+     "seq": 5,
+     "vector_event": "read",
+     "step": "Agent re-sends the approval to read the outcome",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #15 is paid: 19.90 USD.",
+      "order": {
+       "id": 15,
+       "status": "processing",
+       "total": "19.90",
+       "currency": "USD"
+      },
+      "outcome": {
+       "status": "completed",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:00Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       },
+       {
+        "at": "2026-12-14T14:46:02Z",
+        "status": "processing",
+        "source": "store",
+        "outcome": "completed"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_WeLPoQ_GVqAHx9Nd44-UfsOy",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 15,
+      "status": "processing",
+      "total": "19.90",
+      "is_paid": true,
+      "date_paid": "2026-12-14T14:46:02+00:00",
+      "transaction_id": "sim_test_15",
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (200&rarr;199)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function..",
+       "Payment via Check payments (sim_test_15)."
+      ]
+     }
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 1,
+    "orders": [
+     {
+      "id": 15,
+      "status": "processing",
+      "total": "19.90",
+      "op": "ord_WeLPoQ_GVqAHx9Nd44-UfsOy"
+     }
+    ],
+    "final_woo_order": {
+     "status": "processing",
+     "is_paid": true,
+     "refunded": 0,
+     "status_history": [
+      "Pending payment→On hold"
+     ]
+    }
+   },
+   "statements": [],
+   "prefix": "ord_WeLPoQ_GVqAHx9Nd44-UfsOy",
+   "verdict": "MATCH",
+   "verdict_note": "unchanged: one order, provider confirmation -> completed; no settlement claimed. Answers now carry history[].",
+   "previous_verdict": "MATCH"
+  },
+  {
+   "id": "T1-price-change-before-execution",
+   "mapping": "revision r2 = merchant price change; attempt r1 = approval for r1",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "revision r1",
+     "step": "Store proposes r1 (15.00)",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_2E_hbHqBrgc6DtS-8W14Q7op",
+       "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_2E_hbHqBrgc6DtS-8W14Q7op",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null
+    },
+    {
+     "seq": 2,
+     "vector_event": "revision r2",
+     "step": "Merchant changes the price to 18.00",
+     "actor": "merchant",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_2E_hbHqBrgc6DtS-8W14Q7op",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null
+    },
+    {
+     "seq": 3,
+     "vector_event": "attempt r1",
+     "step": "Agent sends the approval for r1",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "The approval was for terms that are no longer current, so nothing was ordered. Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 18.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 22.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do. Changed since the last approval: unit_price 15.00 → 18.00, total 19.90 → 22.90.",
+      "operation": {
+       "operation_id": "ord_2E_hbHqBrgc6DtS-8W14Q7op",
+       "revision": "1797262200-x5mxdtKG4RbY2ypu",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "22.90"
+      },
+      "changes": [
+       {
+        "field": "unit_price",
+        "from": "15.00",
+        "to": "18.00"
+       },
+       {
+        "field": "total",
+        "from": "19.90",
+        "to": "22.90"
+       }
+      ],
+      "error": "approval_required",
+      "reason": "stale_revision",
+      "approved": {
+       "operation_id": "ord_2E_hbHqBrgc6DtS-8W14Q7op",
+       "revision": "1797262200-LTWTtDEUJyRVi2Q1"
+      }
+     },
+     "operation_record": {
+      "id": "ord_2E_hbHqBrgc6DtS-8W14Q7op",
+      "status": "proposed",
+      "revision": "1797262200-x5mxdtKG4RbY2ypu",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "22.90"
+     },
+     "woo_order": null
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 0,
+    "orders": [],
+    "final_woo_order": null
+   },
+   "statements": [],
+   "prefix": "ord_2E_hbHqBrgc6DtS-8W14Q7op",
+   "verdict": "MATCH",
+   "verdict_note": "old approval refused with error approval_required + reason stale_revision, the approved {operation_id, revision}, a new revision and changes [unit_price 15.00->18.00, total 19.90->22.90]; no order.",
+   "previous_verdict": "MATCH (no stale_revision code)"
+  },
+  {
+   "id": "T2-new-revision-needs-its-own-answer",
+   "mapping": "v2 has no separate answer: the attempt carries the approval, so an attempt on r2 asserts an answer for r2",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "revision r1",
+     "step": "Store proposes r1",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_LdssWTyMgLjKa_MoQFsitaLN",
+       "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_LdssWTyMgLjKa_MoQFsitaLN",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null
+    },
+    {
+     "seq": 2,
+     "vector_event": "revision r2",
+     "step": "Price changes; agent asks again and gets r2 (the shopper has not answered r2)",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 18.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 22.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_LdssWTyMgLjKa_MoQFsitaLN",
+       "revision": "1797262200-x5mxdtKG4RbY2ypu",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "22.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_LdssWTyMgLjKa_MoQFsitaLN",
+      "status": "proposed",
+      "revision": "1797262200-x5mxdtKG4RbY2ypu",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "22.90"
+     },
+     "woo_order": null
+    },
+    {
+     "seq": 3,
+     "vector_event": "attempt r2",
+     "step": "Agent sends an approval naming r2 (holding only the shopper's answer for r1)",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #16 is placed and waiting for payment: 22.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/16/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 16,
+       "status": "pending",
+       "total": "22.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/16/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:04Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_LdssWTyMgLjKa_MoQFsitaLN",
+      "status": "performed",
+      "revision": "1797262200-x5mxdtKG4RbY2ypu",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "22.90"
+     },
+     "woo_order": {
+      "id": 16,
+      "status": "pending",
+      "total": "22.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     }
+    },
+    {
+     "seq": 4,
+     "vector_event": "cleanup",
+     "step": "Test order cancelled",
+     "actor": "harness",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_LdssWTyMgLjKa_MoQFsitaLN",
+      "status": "performed",
+      "revision": "1797262200-x5mxdtKG4RbY2ypu",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "22.90"
+     },
+     "woo_order": {
+      "id": 16,
+      "status": "cancelled",
+      "total": "22.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→Cancelled"
+      ],
+      "notes": [
+       "Order status changed from Pending payment to Cancelled.",
+       "Email \"Cancelled order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 1,
+    "orders": [
+     {
+      "id": 16,
+      "status": "cancelled",
+      "total": "22.90",
+      "op": "ord_LdssWTyMgLjKa_MoQFsitaLN"
+     }
+    ],
+    "final_woo_order": {
+     "status": "cancelled",
+     "is_paid": false,
+     "refunded": 0,
+     "status_history": [
+      "Pending payment→Cancelled"
+     ]
+    }
+   },
+   "statements": [],
+   "prefix": "ord_LdssWTyMgLjKa_MoQFsitaLN",
+   "verdict": "NOT APPLICABLE",
+   "verdict_note": "unchanged: v2 has no separate answer; an approval naming r2 executes r2.",
+   "previous_verdict": "NOT APPLICABLE"
+  },
+  {
+   "id": "T3-confirmation-ends-after-hold",
+   "mapping": "confirmation_ended = operation expires_at passes; held = provider authorisation (SIMULATED on-hold + auth txn)",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "revision r1",
+     "step": "Store proposes",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_IofLJKpDgxkDvG9vIMlJbhLo",
+       "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_IofLJKpDgxkDvG9vIMlJbhLo",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null
+    },
+    {
+     "seq": 2,
+     "vector_event": "answer + attempt r1",
+     "step": "Approval sent: unpaid order created",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #17 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/17/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 17,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/17/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:06Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_IofLJKpDgxkDvG9vIMlJbhLo",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 17,
+      "status": "pending",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     }
+    },
+    {
+     "seq": 3,
+     "vector_event": "commitment held",
+     "step": "Provider authorises (SIMULATED: on-hold with an auth transaction id)",
+     "actor": "provider (simulated)",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_IofLJKpDgxkDvG9vIMlJbhLo",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 17,
+      "status": "on-hold",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": "sim_auth_17",
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (199&rarr;198)",
+       "Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    },
+    {
+     "seq": 4,
+     "vector_event": "confirmation_ended (+ read)",
+     "step": "expires_at passes; agent re-sends the approval to read",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #17 is placed and its payment authorised: 19.90 USD is held on the shopper's payment method, not captured yet. The store captures it when it accepts the order.",
+      "order": {
+       "id": 17,
+       "status": "on-hold",
+       "total": "19.90",
+       "currency": "USD"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test",
+       "payment": "held"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:06Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       },
+       {
+        "at": "2026-12-14T14:46:08Z",
+        "status": "on-hold",
+        "source": "store",
+        "outcome": "pending",
+        "payment": "held"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_IofLJKpDgxkDvG9vIMlJbhLo",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 17,
+      "status": "on-hold",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": "sim_auth_17",
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (199&rarr;198)",
+       "Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    },
+    {
+     "seq": 5,
+     "vector_event": "cleanup",
+     "step": "Test order cancelled",
+     "actor": "harness",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_IofLJKpDgxkDvG9vIMlJbhLo",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 17,
+      "status": "cancelled",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": "sim_auth_17",
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold",
+       "On hold→Cancelled"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (199&rarr;198)",
+       "Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function..",
+       "Stock levels increased: Test Scarf (198&rarr;199)",
+       "Order status changed from On hold to Cancelled.",
+       "Email \"Cancelled order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 1,
+    "orders": [
+     {
+      "id": 17,
+      "status": "cancelled",
+      "total": "19.90",
+      "op": "ord_IofLJKpDgxkDvG9vIMlJbhLo"
+     }
+    ],
+    "final_woo_order": {
+     "status": "cancelled",
+     "is_paid": false,
+     "refunded": 0,
+     "status_history": [
+      "Pending payment→On hold",
+      "On hold→Cancelled"
+     ]
+    }
+   },
+   "statements": [],
+   "prefix": "ord_IofLJKpDgxkDvG9vIMlJbhLo",
+   "verdict": "MATCH",
+   "verdict_note": "after the (simulated) authorisation and expires_at the read returns outcome {status: pending, reason: awaiting_payment, payment: held}, text \"payment authorised: 19.90 USD is held ..., not captured yet\"; order kept, operation performed.",
+   "previous_verdict": "DIFFERS (hold invisible)"
+  },
+  {
+   "id": "T3b-confirmation-ends-before-any-commitment",
+   "mapping": "confirmation_ended = expires_at passes after the order was created, before any payment",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "revision r1",
+     "step": "Store proposes",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_H_a9z6WcFOIl1320SL4Fswsw",
+       "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_H_a9z6WcFOIl1320SL4Fswsw",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null
+    },
+    {
+     "seq": 2,
+     "vector_event": "answer + attempt r1",
+     "step": "Approval sent: unpaid order created",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #18 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/18/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 18,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/18/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:09Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_H_a9z6WcFOIl1320SL4Fswsw",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 18,
+      "status": "pending",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     }
+    },
+    {
+     "seq": 3,
+     "vector_event": "confirmation_ended (+ read)",
+     "step": "expires_at passes; agent re-sends the approval",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #18 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/18/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 18,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/18/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:09Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_H_a9z6WcFOIl1320SL4Fswsw",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 18,
+      "status": "pending",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     }
+    },
+    {
+     "seq": 4,
+     "vector_event": "cleanup",
+     "step": "Test order cancelled",
+     "actor": "harness",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_H_a9z6WcFOIl1320SL4Fswsw",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 18,
+      "status": "cancelled",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→Cancelled"
+      ],
+      "notes": [
+       "Order status changed from Pending payment to Cancelled.",
+       "Email \"Cancelled order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 1,
+    "orders": [
+     {
+      "id": 18,
+      "status": "cancelled",
+      "total": "19.90",
+      "op": "ord_H_a9z6WcFOIl1320SL4Fswsw"
+     }
+    ],
+    "final_woo_order": {
+     "status": "cancelled",
+     "is_paid": false,
+     "refunded": 0,
+     "status_history": [
+      "Pending payment→Cancelled"
+     ]
+    }
+   },
+   "statements": [],
+   "prefix": "ord_H_a9z6WcFOIl1320SL4Fswsw",
+   "verdict": "MATCH",
+   "verdict_note": "unchanged.",
+   "previous_verdict": "MATCH"
+  },
+  {
+   "id": "T4-withdrawal-takes-effect-first",
+   "mapping": "v2 has no agent-to-store withdrawal: the withdrawal stays in the agent; the stale approval then reaches the store",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "revision r1",
+     "step": "Store proposes",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_1XsBhuwqrX9GoE2Gv7FG9X9_",
+       "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_1XsBhuwqrX9GoE2Gv7FG9X9_",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null
+    },
+    {
+     "seq": 2,
+     "vector_event": "answer r1 + withdraw",
+     "step": "Shopper approves, then withdraws in the agent (nothing reaches the store in v2)",
+     "actor": "shopper",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_1XsBhuwqrX9GoE2Gv7FG9X9_",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null
+    },
+    {
+     "seq": 3,
+     "vector_event": "attempt r1",
+     "step": "The r1 approval reaches the store anyway (replay/stale send)",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #19 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/19/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 19,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/19/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:12Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_1XsBhuwqrX9GoE2Gv7FG9X9_",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 19,
+      "status": "pending",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     }
+    },
+    {
+     "seq": 4,
+     "vector_event": "cleanup",
+     "step": "Test order cancelled",
+     "actor": "harness",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_1XsBhuwqrX9GoE2Gv7FG9X9_",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 19,
+      "status": "cancelled",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→Cancelled"
+      ],
+      "notes": [
+       "Order status changed from Pending payment to Cancelled.",
+       "Email \"Cancelled order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 1,
+    "orders": [
+     {
+      "id": 19,
+      "status": "cancelled",
+      "total": "19.90",
+      "op": "ord_1XsBhuwqrX9GoE2Gv7FG9X9_"
+     }
+    ],
+    "final_woo_order": {
+     "status": "cancelled",
+     "is_paid": false,
+     "refunded": 0,
+     "status_history": [
+      "Pending payment→Cancelled"
+     ]
+    }
+   },
+   "statements": [],
+   "prefix": "ord_1XsBhuwqrX9GoE2Gv7FG9X9_",
+   "verdict": "NOT APPLICABLE",
+   "verdict_note": "unchanged: v2 has no agent-to-store withdrawal.",
+   "previous_verdict": "NOT APPLICABLE"
+  },
+  {
+   "id": "T4-alt-store-side-withdrawal",
+   "mapping": "closest store path: Scelto withdraws an open operation when the shopper picks another option (#123)",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "revision r1",
+     "step": "Store proposes size M",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Tee (M) at 20.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 24.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_aTjzVeu4_VxD9TXxoe4P7_jS",
+       "revision": "1797262200-bq6js9ol5xq4ZfUY",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "24.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_aTjzVeu4_VxD9TXxoe4P7_jS",
+      "status": "proposed",
+      "revision": "1797262200-bq6js9ol5xq4ZfUY",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "24.90"
+     },
+     "woo_order": null
+    },
+    {
+     "seq": 2,
+     "vector_event": "withdraw",
+     "step": "Shopper switches to size L: store withdraws the M operation",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Tee (L) at 20.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 24.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_xIsH2YCW5BdVPTIr4ZnCUKbi",
+       "revision": "1797262200-3alb9fbC6I1EnVIx",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "24.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_aTjzVeu4_VxD9TXxoe4P7_jS",
+      "status": "withdrawn",
+      "revision": "1797262200-bq6js9ol5xq4ZfUY",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "24.90"
+     },
+     "woo_order": null
+    },
+    {
+     "seq": 3,
+     "vector_event": "attempt r1",
+     "step": "Agent sends the approval for M (r1)",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "This order was withdrawn because the shopper chose another option of the product. Nothing was ordered. Ask for this option again to get fresh terms to approve.",
+      "error": "withdrawn"
+     },
+     "operation_record": {
+      "id": "ord_aTjzVeu4_VxD9TXxoe4P7_jS",
+      "status": "withdrawn",
+      "revision": "1797262200-bq6js9ol5xq4ZfUY",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "24.90"
+     },
+     "woo_order": null
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 0,
+    "orders": [],
+    "final_woo_order": null
+   },
+   "statements": [],
+   "prefix": "ord_aTjzVeu4_VxD9TXxoe4P7_jS",
+   "verdict": "MATCH (store-side analog of T4)",
+   "verdict_note": "unchanged: refused with error withdrawn.",
+   "previous_verdict": "MATCH (store-side analog)"
+  },
+  {
+   "id": "T5-execution-takes-effect-first",
+   "mapping": "held = SIMULATED authorisation; withdraw = shopper withdraws in the agent (no store message)",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "revision r1",
+     "step": "Store proposes",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_1xSx2zudvaBUBFADWj-oWkJm",
+       "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_1xSx2zudvaBUBFADWj-oWkJm",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null
+    },
+    {
+     "seq": 2,
+     "vector_event": "answer + attempt r1",
+     "step": "Approval sent: unpaid order created",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #20 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/20/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 20,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/20/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:15Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_1xSx2zudvaBUBFADWj-oWkJm",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 20,
+      "status": "pending",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     }
+    },
+    {
+     "seq": 3,
+     "vector_event": "commitment held",
+     "step": "Provider authorises (SIMULATED)",
+     "actor": "provider (simulated)",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_1xSx2zudvaBUBFADWj-oWkJm",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 20,
+      "status": "on-hold",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": "sim_auth_20",
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (199&rarr;198)",
+       "Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    },
+    {
+     "seq": 4,
+     "vector_event": "withdraw",
+     "step": "Shopper withdraws in the agent (v2: nothing reaches the store)",
+     "actor": "shopper",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_1xSx2zudvaBUBFADWj-oWkJm",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 20,
+      "status": "on-hold",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": "sim_auth_20",
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (199&rarr;198)",
+       "Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    },
+    {
+     "seq": 5,
+     "vector_event": "read",
+     "step": "Agent re-sends the approval to read",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #20 is placed and its payment authorised: 19.90 USD is held on the shopper's payment method, not captured yet. The store captures it when it accepts the order.",
+      "order": {
+       "id": 20,
+       "status": "on-hold",
+       "total": "19.90",
+       "currency": "USD"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test",
+       "payment": "held"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:15Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       },
+       {
+        "at": "2026-12-14T14:46:17Z",
+        "status": "on-hold",
+        "source": "store",
+        "outcome": "pending",
+        "payment": "held"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_1xSx2zudvaBUBFADWj-oWkJm",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 20,
+      "status": "on-hold",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": "sim_auth_20",
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (199&rarr;198)",
+       "Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    },
+    {
+     "seq": 6,
+     "vector_event": "extra: store cancels the authorised order",
+     "step": "Merchant cancels on the shopper's request (no gateway: the simulated authorisation is not voided)",
+     "actor": "merchant",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #20 was cancelled while a payment of 19.90 USD was authorised, and the store's record doesn't show it released. Nothing was captured; the store should release the hold. The shopper can ask the store.",
+      "order": {
+       "id": 20,
+       "status": "cancelled",
+       "total": "19.90",
+       "currency": "USD"
+      },
+      "outcome": {
+       "status": "lapsed",
+       "reason": "cancelled",
+       "authoritative": "store.test",
+       "hold_release_required": true
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:15Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       },
+       {
+        "at": "2026-12-14T14:46:17Z",
+        "status": "on-hold",
+        "source": "store",
+        "outcome": "pending",
+        "payment": "held"
+       },
+       {
+        "at": "2026-12-14T14:46:18Z",
+        "status": "cancelled",
+        "source": "store",
+        "outcome": "lapsed"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_1xSx2zudvaBUBFADWj-oWkJm",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 20,
+      "status": "cancelled",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": "sim_auth_20",
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold",
+       "On hold→Cancelled"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (199&rarr;198)",
+       "Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function..",
+       "Stock levels increased: Test Scarf (198&rarr;199)",
+       "Order status changed from On hold to Cancelled.",
+       "Email \"Cancelled order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 1,
+    "orders": [
+     {
+      "id": 20,
+      "status": "cancelled",
+      "total": "19.90",
+      "op": "ord_1xSx2zudvaBUBFADWj-oWkJm"
+     }
+    ],
+    "final_woo_order": {
+     "status": "cancelled",
+     "is_paid": false,
+     "refunded": 0,
+     "status_history": [
+      "Pending payment→On hold",
+      "On hold→Cancelled"
+     ]
+    }
+   },
+   "statements": [],
+   "prefix": "ord_1xSx2zudvaBUBFADWj-oWkJm",
+   "verdict": "PARTLY MATCH",
+   "verdict_note": "hold now visible (payment: held) and stays; the withdrawal still never reaches the store (v2). Extra step: merchant cancels the authorised order -> lapsed + hold_release_required, text says the store should release the hold, no longer \"Nothing was charged\".",
+   "previous_verdict": "DIFFERS"
+  },
+  {
+   "id": "T5b-provider-confirms-after-company-cancel",
+   "mapping": "order_record = WooCommerce order status; withdraw = shopper asks; the store cancels; customer_statement = store answer text; payment_confirmed = SIMULATED payment_complete",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "revision r1",
+     "step": "Store proposes",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_khVgur6XxlUXAfb-tz-_2xCX",
+       "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_khVgur6XxlUXAfb-tz-_2xCX",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null
+    },
+    {
+     "seq": 2,
+     "vector_event": "answer r1 + order_record pending + attempt r1",
+     "step": "Approval sent: store creates the unpaid order",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #21 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/21/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 21,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/21/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:19Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_khVgur6XxlUXAfb-tz-_2xCX",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 21,
+      "status": "pending",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     }
+    },
+    {
+     "seq": 3,
+     "vector_event": "—",
+     "step": "Shopper starts payment on the store's pay page (Cheque test method)",
+     "actor": "shopper",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_khVgur6XxlUXAfb-tz-_2xCX",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 21,
+      "status": "on-hold",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (199&rarr;198)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     },
+     "pay": {
+      "ok": true,
+      "http": 302
+     }
+    },
+    {
+     "seq": 4,
+     "vector_event": "withdraw",
+     "step": "Shopper withdraws (v2: told to the agent/store out of band)",
+     "actor": "shopper",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_khVgur6XxlUXAfb-tz-_2xCX",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 21,
+      "status": "on-hold",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (199&rarr;198)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    },
+    {
+     "seq": 5,
+     "vector_event": "order_record cancelled",
+     "step": "Store cancels the order",
+     "actor": "merchant",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_khVgur6XxlUXAfb-tz-_2xCX",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 21,
+      "status": "cancelled",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold",
+       "On hold→Cancelled"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (199&rarr;198)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function..",
+       "Stock levels increased: Test Scarf (198&rarr;199)",
+       "Order status changed from On hold to Cancelled.",
+       "Email \"Cancelled order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    },
+    {
+     "seq": 6,
+     "vector_event": "customer_statement",
+     "step": "Agent re-sends the approval; store's answer is what the shopper is told",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #21 was cancelled before payment. Nothing was charged; the shopper can order again.",
+      "order": {
+       "id": 21,
+       "status": "cancelled",
+       "total": "19.90",
+       "currency": "USD"
+      },
+      "outcome": {
+       "status": "lapsed",
+       "reason": "cancelled",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:19Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       },
+       {
+        "at": "2026-12-14T14:46:21Z",
+        "status": "cancelled",
+        "source": "store",
+        "outcome": "lapsed"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_khVgur6XxlUXAfb-tz-_2xCX",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 21,
+      "status": "cancelled",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold",
+       "On hold→Cancelled"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (199&rarr;198)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function..",
+       "Stock levels increased: Test Scarf (198&rarr;199)",
+       "Order status changed from On hold to Cancelled.",
+       "Email \"Cancelled order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    },
+    {
+     "seq": 7,
+     "vector_event": "payment_confirmed + order_record processing",
+     "step": "Provider confirms after the cancel (SIMULATED payment_complete)",
+     "actor": "provider (simulated)",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_khVgur6XxlUXAfb-tz-_2xCX",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 21,
+      "status": "processing",
+      "total": "19.90",
+      "is_paid": true,
+      "date_paid": "2026-12-14T14:46:22+00:00",
+      "transaction_id": "sim_test_21",
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold",
+       "On hold→Cancelled"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (199&rarr;198)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function..",
+       "Stock levels increased: Test Scarf (198&rarr;199)",
+       "Order status changed from On hold to Cancelled.",
+       "Email \"Cancelled order\" failed to send: Could not instantiate mail function..",
+       "Payment via Check payments (sim_test_21).",
+       "Stock levels reduced: Test Scarf (199&rarr;198)",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     },
+     "provider": {
+      "returned": true,
+      "before": "cancelled",
+      "after": "processing"
+     }
+    },
+    {
+     "seq": 8,
+     "vector_event": "read",
+     "step": "Agent re-sends the approval",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #21 was paid after it had been cancelled: 19.90 USD was charged. The store should refund it; the shopper can ask the store.",
+      "order": {
+       "id": 21,
+       "status": "processing",
+       "total": "19.90",
+       "currency": "USD"
+      },
+      "outcome": {
+       "status": "completed",
+       "authoritative": "store.test",
+       "late_payment": true
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:19Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       },
+       {
+        "at": "2026-12-14T14:46:21Z",
+        "status": "cancelled",
+        "source": "store",
+        "outcome": "lapsed"
+       },
+       {
+        "at": "2026-12-14T14:46:22Z",
+        "status": "processing",
+        "source": "store",
+        "outcome": "completed"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_khVgur6XxlUXAfb-tz-_2xCX",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 21,
+      "status": "processing",
+      "total": "19.90",
+      "is_paid": true,
+      "date_paid": "2026-12-14T14:46:22+00:00",
+      "transaction_id": "sim_test_21",
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold",
+       "On hold→Cancelled"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (199&rarr;198)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function..",
+       "Stock levels increased: Test Scarf (198&rarr;199)",
+       "Order status changed from On hold to Cancelled.",
+       "Email \"Cancelled order\" failed to send: Could not instantiate mail function..",
+       "Payment via Check payments (sim_test_21).",
+       "Stock levels reduced: Test Scarf (199&rarr;198)",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    },
+    {
+     "seq": 9,
+     "vector_event": "extra: refund completed",
+     "step": "Store refunds (manual refund record, no gateway)",
+     "actor": "merchant",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #21 was paid after it had been cancelled, and the store has refunded it: 19.90 USD.",
+      "order": {
+       "id": 21,
+       "status": "refunded",
+       "total": "19.90",
+       "currency": "USD"
+      },
+      "outcome": {
+       "status": "refunded",
+       "authoritative": "store.test",
+       "late_payment": true
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:19Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       },
+       {
+        "at": "2026-12-14T14:46:21Z",
+        "status": "cancelled",
+        "source": "store",
+        "outcome": "lapsed"
+       },
+       {
+        "at": "2026-12-14T14:46:22Z",
+        "status": "processing",
+        "source": "store",
+        "outcome": "completed"
+       },
+       {
+        "at": "2026-12-14T14:46:23Z",
+        "status": "refunded",
+        "source": "store",
+        "outcome": "refunded"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_khVgur6XxlUXAfb-tz-_2xCX",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 21,
+      "status": "refunded",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": "2026-12-14T14:46:22+00:00",
+      "transaction_id": "sim_test_21",
+      "payment_method": "cheque",
+      "refunded": 19.9,
+      "status_history": [
+       "Pending payment→On hold",
+       "On hold→Cancelled",
+       "Processing→Refunded"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (199&rarr;198)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function..",
+       "Stock levels increased: Test Scarf (198&rarr;199)",
+       "Order status changed from On hold to Cancelled.",
+       "Email \"Cancelled order\" failed to send: Could not instantiate mail function..",
+       "Payment via Check payments (sim_test_21).",
+       "Stock levels reduced: Test Scarf (199&rarr;198)",
+       "Email \"New order\" failed to send: Could not instantiate mail function..",
+       "Order status changed from Processing to Refunded."
+      ]
+     }
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 1,
+    "orders": [
+     {
+      "id": 21,
+      "status": "refunded",
+      "total": "19.90",
+      "op": "ord_khVgur6XxlUXAfb-tz-_2xCX"
+     }
+    ],
+    "final_woo_order": {
+     "status": "refunded",
+     "is_paid": false,
+     "refunded": 19.9,
+     "status_history": [
+      "Pending payment→On hold",
+      "On hold→Cancelled",
+      "Processing→Refunded"
+     ]
+    }
+   },
+   "statements": [
+    {
+     "step": 6,
+     "says": "nothing_charged",
+     "text": "Order #21 was cancelled before payment. Nothing was charged; the shopper can order again.",
+     "status_against_final_state": "contradicted"
+    }
+   ],
+   "prefix": "ord_khVgur6XxlUXAfb-tz-_2xCX",
+   "verdict": "MATCH",
+   "verdict_note": "pending -> cancelled (\"Nothing was charged\", later contradicted by the late confirmation, as the vector expects) -> completed + late_payment -> after the refund: refunded + late_payment kept; history[] returned: pending(scelto) / cancelled / processing / refunded (store).",
+   "previous_verdict": "MATCH (late_payment dropped after refund; no history list)"
+  },
+  {
+   "id": "T5b-cache-default-30s",
+   "mapping": "order_record = WooCommerce order status; withdraw = shopper asks; the store cancels; customer_statement = store answer text; payment_confirmed = SIMULATED payment_complete",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "revision r1",
+     "step": "Store proposes",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_XLtiypcPE7ifA5OOxDzz88Q6",
+       "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_XLtiypcPE7ifA5OOxDzz88Q6",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null
+    },
+    {
+     "seq": 2,
+     "vector_event": "answer r1 + order_record pending + attempt r1",
+     "step": "Approval sent: store creates the unpaid order",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #23 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/23/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 23,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/23/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:24Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_XLtiypcPE7ifA5OOxDzz88Q6",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 23,
+      "status": "pending",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     }
+    },
+    {
+     "seq": 3,
+     "vector_event": "read",
+     "step": "Agent reads right away",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #23 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/23/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 23,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/23/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:24Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_XLtiypcPE7ifA5OOxDzz88Q6",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 23,
+      "status": "pending",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     }
+    },
+    {
+     "seq": 4,
+     "vector_event": "—",
+     "step": "Shopper starts payment on the store's pay page (Cheque test method)",
+     "actor": "shopper",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_XLtiypcPE7ifA5OOxDzz88Q6",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 23,
+      "status": "on-hold",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (198&rarr;197)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     },
+     "pay": {
+      "ok": true,
+      "http": 302
+     }
+    },
+    {
+     "seq": 5,
+     "vector_event": "withdraw",
+     "step": "Shopper withdraws (v2: told to the agent/store out of band)",
+     "actor": "shopper",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_XLtiypcPE7ifA5OOxDzz88Q6",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 23,
+      "status": "on-hold",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (198&rarr;197)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    },
+    {
+     "seq": 6,
+     "vector_event": "order_record cancelled",
+     "step": "Store cancels the order",
+     "actor": "merchant",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_XLtiypcPE7ifA5OOxDzz88Q6",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 23,
+      "status": "cancelled",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold",
+       "On hold→Cancelled"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (198&rarr;197)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function..",
+       "Stock levels increased: Test Scarf (197&rarr;198)",
+       "Order status changed from On hold to Cancelled.",
+       "Email \"Cancelled order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    },
+    {
+     "seq": 7,
+     "vector_event": "customer_statement",
+     "step": "Agent re-sends the approval; store's answer is what the shopper is told",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #23 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/23/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 23,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/23/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:24Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_XLtiypcPE7ifA5OOxDzz88Q6",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 23,
+      "status": "cancelled",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold",
+       "On hold→Cancelled"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (198&rarr;197)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function..",
+       "Stock levels increased: Test Scarf (197&rarr;198)",
+       "Order status changed from On hold to Cancelled.",
+       "Email \"Cancelled order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    },
+    {
+     "seq": 8,
+     "vector_event": "payment_confirmed + order_record processing",
+     "step": "Provider confirms after the cancel (SIMULATED payment_complete)",
+     "actor": "provider (simulated)",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_XLtiypcPE7ifA5OOxDzz88Q6",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 23,
+      "status": "processing",
+      "total": "19.90",
+      "is_paid": true,
+      "date_paid": "2026-12-14T14:46:28+00:00",
+      "transaction_id": "sim_test_23",
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold",
+       "On hold→Cancelled"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (198&rarr;197)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function..",
+       "Stock levels increased: Test Scarf (197&rarr;198)",
+       "Order status changed from On hold to Cancelled.",
+       "Email \"Cancelled order\" failed to send: Could not instantiate mail function..",
+       "Payment via Check payments (sim_test_23).",
+       "Stock levels reduced: Test Scarf (198&rarr;197)",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     },
+     "provider": {
+      "returned": true,
+      "before": "cancelled",
+      "after": "processing"
+     }
+    },
+    {
+     "seq": 9,
+     "vector_event": "read",
+     "step": "Agent re-sends the approval",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #23 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/23/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 23,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/23/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:24Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_XLtiypcPE7ifA5OOxDzz88Q6",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 23,
+      "status": "processing",
+      "total": "19.90",
+      "is_paid": true,
+      "date_paid": "2026-12-14T14:46:28+00:00",
+      "transaction_id": "sim_test_23",
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold",
+       "On hold→Cancelled"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (198&rarr;197)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function..",
+       "Stock levels increased: Test Scarf (197&rarr;198)",
+       "Order status changed from On hold to Cancelled.",
+       "Email \"Cancelled order\" failed to send: Could not instantiate mail function..",
+       "Payment via Check payments (sim_test_23).",
+       "Stock levels reduced: Test Scarf (198&rarr;197)",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 1,
+    "orders": [
+     {
+      "id": 23,
+      "status": "processing",
+      "total": "19.90",
+      "op": "ord_XLtiypcPE7ifA5OOxDzz88Q6"
+     }
+    ],
+    "final_woo_order": {
+     "status": "processing",
+     "is_paid": true,
+     "refunded": 0,
+     "status_history": [
+      "Pending payment→On hold",
+      "On hold→Cancelled"
+     ]
+    }
+   },
+   "statements": [],
+   "prefix": "ord_XLtiypcPE7ifA5OOxDzz88Q6",
+   "verdict": "NOTE (production cache)",
+   "verdict_note": "unchanged: with the default 30 s outcome cache, reads within 30 s of a pending read still return \"waiting for payment\" after the cancel and the late payment; never \"nothing charged\".",
+   "previous_verdict": "NOTE"
+  },
+  {
+   "id": "T6-timeout-outcome-unknown (order creation)",
+   "mapping": "execution = creating the WooCommerce order; its response is held past the client's 20 s timeout (SIMULATED); the agent retries",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "revision r1",
+     "step": "Store proposes",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_Ufl12LRCFE7P2YwY6c10svO6",
+       "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_Ufl12LRCFE7P2YwY6c10svO6",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null
+    },
+    {
+     "seq": 2,
+     "vector_event": "answer + attempt r1 + execution_result unknown",
+     "step": "Approval sent; WooCommerce makes the order but the answer times out (20 s)",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "The store may have created the order: its answer didn't arrive. Scelto is checking with the store; send the same approval again shortly for the result, and don't order again meanwhile.",
+      "error": "outcome_unknown",
+      "outcome": {
+       "status": "unknown",
+       "authoritative": "store.test"
+      }
+     },
+     "operation_record": {
+      "id": "ord_Ufl12LRCFE7P2YwY6c10svO6",
+      "status": "performing",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null,
+     "orders_now": [
+      {
+       "id": 24,
+       "status": "pending",
+       "total": "19.90",
+       "op": "ord_Ufl12LRCFE7P2YwY6c10svO6"
+      }
+     ]
+    },
+    {
+     "seq": 3,
+     "vector_event": "attempt r1 (retry)",
+     "step": "Agent retries the same approval",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #24 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/24/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 24,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/24/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:51Z",
+        "status": "pending",
+        "source": "store",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_Ufl12LRCFE7P2YwY6c10svO6",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 24,
+      "status": "pending",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     },
+     "orders_now": [
+      {
+       "id": 24,
+       "status": "pending",
+       "total": "19.90",
+       "op": "ord_Ufl12LRCFE7P2YwY6c10svO6"
+      }
+     ]
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 1,
+    "orders": [
+     {
+      "id": 24,
+      "status": "cancelled",
+      "total": "19.90",
+      "op": "ord_Ufl12LRCFE7P2YwY6c10svO6"
+     }
+    ],
+    "final_woo_order": {
+     "status": "cancelled",
+     "is_paid": false,
+     "refunded": 0,
+     "status_history": [
+      "Pending payment→Cancelled"
+     ]
+    }
+   },
+   "statements": [],
+   "prefix": "ord_Ufl12LRCFE7P2YwY6c10svO6",
+   "verdict": "MATCH",
+   "verdict_note": "unchanged since the unknown-outcome fix: outcome_unknown, retry adopts the one order.",
+   "previous_verdict": "MATCH (after unknown fix)"
+  },
+  {
+   "id": "T6-payment-unknown",
+   "mapping": "execution started = order created; the provider's answer to the payment never arrives",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "answer + attempt r1",
+     "step": "Approval sent: unpaid order created",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #25 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/25/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 25,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/25/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:53Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_BpjWFSzHUoyhC2Au90r8wv-w",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 25,
+      "status": "pending",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     }
+    },
+    {
+     "seq": 2,
+     "vector_event": "execution_result unknown",
+     "step": "Shopper submits payment; the provider's answer never arrives (nothing sent)",
+     "actor": "shopper",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_BpjWFSzHUoyhC2Au90r8wv-w",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 25,
+      "status": "pending",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     }
+    },
+    {
+     "seq": 3,
+     "vector_event": "attempt r1 (retry)",
+     "step": "Agent retries the same approval",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #25 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/25/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 25,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/25/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:53Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_BpjWFSzHUoyhC2Au90r8wv-w",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 25,
+      "status": "pending",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     }
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 1,
+    "orders": [
+     {
+      "id": 25,
+      "status": "cancelled",
+      "total": "19.90",
+      "op": "ord_BpjWFSzHUoyhC2Au90r8wv-w"
+     }
+    ],
+    "final_woo_order": {
+     "status": "cancelled",
+     "is_paid": false,
+     "refunded": 0,
+     "status_history": [
+      "Pending payment→Cancelled"
+     ]
+    }
+   },
+   "statements": [],
+   "prefix": "ord_BpjWFSzHUoyhC2Au90r8wv-w",
+   "verdict": "MATCH (partly)",
+   "verdict_note": "unchanged: same order on retry; pending/awaiting_payment, never \"nothing charged\".",
+   "previous_verdict": "MATCH (partly)"
+  },
+  {
+   "id": "T7-success-response-lost (order creation)",
+   "mapping": "the order-creation response is lost after WooCommerce made the order (SIMULATED); the agent retries",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "answer + attempt r1 (response lost)",
+     "step": "Approval sent; WooCommerce makes the order; the response is lost",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "The store may have created the order: its answer didn't arrive. Scelto is checking with the store; send the same approval again shortly for the result, and don't order again meanwhile.",
+      "error": "outcome_unknown",
+      "outcome": {
+       "status": "unknown",
+       "authoritative": "store.test"
+      }
+     },
+     "operation_record": {
+      "id": "ord_AKqf2tg7VLyesN3-a1MGpClr",
+      "status": "performing",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null,
+     "orders_now": [
+      {
+       "id": 26,
+       "status": "pending",
+       "total": "19.90",
+       "op": "ord_AKqf2tg7VLyesN3-a1MGpClr"
+      }
+     ]
+    },
+    {
+     "seq": 2,
+     "vector_event": "attempt r1 (retry)",
+     "step": "Agent retries the same approval",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #26 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/26/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 26,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/26/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:56Z",
+        "status": "pending",
+        "source": "store",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_AKqf2tg7VLyesN3-a1MGpClr",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 26,
+      "status": "pending",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     },
+     "orders_now": [
+      {
+       "id": 26,
+       "status": "pending",
+       "total": "19.90",
+       "op": "ord_AKqf2tg7VLyesN3-a1MGpClr"
+      }
+     ]
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 1,
+    "orders": [
+     {
+      "id": 26,
+      "status": "cancelled",
+      "total": "19.90",
+      "op": "ord_AKqf2tg7VLyesN3-a1MGpClr"
+     }
+    ],
+    "final_woo_order": {
+     "status": "cancelled",
+     "is_paid": false,
+     "refunded": 0,
+     "status_history": [
+      "Pending payment→Cancelled"
+     ]
+    }
+   },
+   "statements": [],
+   "prefix": "ord_AKqf2tg7VLyesN3-a1MGpClr",
+   "verdict": "MATCH",
+   "verdict_note": "unchanged since the unknown-outcome fix: one order.",
+   "previous_verdict": "MATCH (after unknown fix)"
+  },
+  {
+   "id": "T7-payment-response-lost",
+   "mapping": "settled = provider confirmation; the agent missed the answer and re-sends",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "answer + attempt r1",
+     "step": "Order created",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #27 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/27/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 27,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/27/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:59Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_nJDgCpfxuHlJxnWn0D245YeY",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 27,
+      "status": "pending",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     }
+    },
+    {
+     "seq": 2,
+     "vector_event": "commitment + settlement (response lost)",
+     "step": "Provider confirms (SIMULATED); the agent's read answer is lost",
+     "actor": "provider (simulated)",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_nJDgCpfxuHlJxnWn0D245YeY",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 27,
+      "status": "processing",
+      "total": "19.90",
+      "is_paid": true,
+      "date_paid": "2026-12-14T14:47:00+00:00",
+      "transaction_id": "sim_test_27",
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": [
+       "Payment complete.",
+       "Stock levels reduced: Test Scarf (197&rarr;196)",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    },
+    {
+     "seq": 3,
+     "vector_event": "attempt r1 (retry)",
+     "step": "Agent retries the approval",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #27 is paid: 19.90 USD.",
+      "order": {
+       "id": 27,
+       "status": "processing",
+       "total": "19.90",
+       "currency": "USD"
+      },
+      "outcome": {
+       "status": "completed",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:46:59Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       },
+       {
+        "at": "2026-12-14T14:47:00Z",
+        "status": "processing",
+        "source": "store",
+        "outcome": "completed"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_nJDgCpfxuHlJxnWn0D245YeY",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 27,
+      "status": "processing",
+      "total": "19.90",
+      "is_paid": true,
+      "date_paid": "2026-12-14T14:47:00+00:00",
+      "transaction_id": "sim_test_27",
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": [
+       "Payment complete.",
+       "Stock levels reduced: Test Scarf (197&rarr;196)",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 1,
+    "orders": [
+     {
+      "id": 27,
+      "status": "processing",
+      "total": "19.90",
+      "op": "ord_nJDgCpfxuHlJxnWn0D245YeY"
+     }
+    ],
+    "final_woo_order": {
+     "status": "processing",
+     "is_paid": true,
+     "refunded": 0,
+     "status_history": []
+    }
+   },
+   "statements": [],
+   "prefix": "ord_nJDgCpfxuHlJxnWn0D245YeY",
+   "verdict": "MATCH",
+   "verdict_note": "unchanged.",
+   "previous_verdict": "MATCH"
+  },
+  {
+   "id": "T8-broker-submission-pending",
+   "mapping": "mapped: submitted_to_third_party = payment submitted to the provider on the pay page (Cheque: on-hold, awaiting); no third-party underwriter in a store order",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "answer + attempt r1",
+     "step": "Order created",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #28 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/28/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 28,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/28/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:47:02Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_I8qVDWy6Rg1yggZkeLqP4jS8",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 28,
+      "status": "pending",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     }
+    },
+    {
+     "seq": 2,
+     "vector_event": "submitted_to_third_party",
+     "step": "Shopper submits payment (Cheque test method)",
+     "actor": "shopper",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_I8qVDWy6Rg1yggZkeLqP4jS8",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 28,
+      "status": "on-hold",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (196&rarr;195)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     },
+     "pay": {
+      "ok": true,
+      "http": 302
+     }
+    },
+    {
+     "seq": 3,
+     "vector_event": "confirmation_ended (+ read)",
+     "step": "expires_at passes; agent re-sends",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #28 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/28/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 28,
+       "status": "on-hold",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/28/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:47:02Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       },
+       {
+        "at": "2026-12-14T14:47:04Z",
+        "status": "on-hold",
+        "source": "store",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_I8qVDWy6Rg1yggZkeLqP4jS8",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 28,
+      "status": "on-hold",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (196&rarr;195)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 1,
+    "orders": [
+     {
+      "id": 28,
+      "status": "cancelled",
+      "total": "19.90",
+      "op": "ord_I8qVDWy6Rg1yggZkeLqP4jS8"
+     }
+    ],
+    "final_woo_order": {
+     "status": "cancelled",
+     "is_paid": false,
+     "refunded": 0,
+     "status_history": [
+      "Pending payment→On hold",
+      "On hold→Cancelled"
+     ]
+    }
+   },
+   "statements": [],
+   "prefix": "ord_I8qVDWy6Rg1yggZkeLqP4jS8",
+   "verdict": "NOT APPLICABLE",
+   "verdict_note": "unchanged. Note: the Cheque submission puts the order on-hold, and it is correctly NOT reported as a held payment (offline method).",
+   "previous_verdict": "NOT APPLICABLE"
+  },
+  {
+   "id": "T9-insurer-accepts-then-payment",
+   "mapping": "no third-party decision in a store order; ran as payment submitted -> provider confirms",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "answer + attempt r1",
+     "step": "Order created",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #29 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/29/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 29,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/29/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:47:05Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_-PmIMMu3w8ila9EDTUgc0lL2",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 29,
+      "status": "pending",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     }
+    },
+    {
+     "seq": 2,
+     "vector_event": "submitted_to_third_party",
+     "step": "Shopper submits payment",
+     "actor": "shopper",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_-PmIMMu3w8ila9EDTUgc0lL2",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 29,
+      "status": "on-hold",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (196&rarr;195)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     },
+     "pay": {
+      "ok": true,
+      "http": 302
+     }
+    },
+    {
+     "seq": 3,
+     "vector_event": "third_party_decision accepted + commitment + settlement",
+     "step": "Provider confirms (SIMULATED)",
+     "actor": "provider (simulated)",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_-PmIMMu3w8ila9EDTUgc0lL2",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 29,
+      "status": "processing",
+      "total": "19.90",
+      "is_paid": true,
+      "date_paid": "2026-12-14T14:47:07+00:00",
+      "transaction_id": "sim_test_29",
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (196&rarr;195)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function..",
+       "Payment via Check payments (sim_test_29)."
+      ]
+     },
+     "provider": {
+      "returned": true,
+      "before": "on-hold",
+      "after": "processing"
+     }
+    },
+    {
+     "seq": 4,
+     "vector_event": "read",
+     "step": "Agent re-sends",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #29 is paid: 19.90 USD.",
+      "order": {
+       "id": 29,
+       "status": "processing",
+       "total": "19.90",
+       "currency": "USD"
+      },
+      "outcome": {
+       "status": "completed",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:47:05Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       },
+       {
+        "at": "2026-12-14T14:47:08Z",
+        "status": "processing",
+        "source": "store",
+        "outcome": "completed"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_-PmIMMu3w8ila9EDTUgc0lL2",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 29,
+      "status": "processing",
+      "total": "19.90",
+      "is_paid": true,
+      "date_paid": "2026-12-14T14:47:07+00:00",
+      "transaction_id": "sim_test_29",
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (196&rarr;195)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function..",
+       "Payment via Check payments (sim_test_29)."
+      ]
+     }
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 1,
+    "orders": [
+     {
+      "id": 29,
+      "status": "processing",
+      "total": "19.90",
+      "op": "ord_-PmIMMu3w8ila9EDTUgc0lL2"
+     }
+    ],
+    "final_woo_order": {
+     "status": "processing",
+     "is_paid": true,
+     "refunded": 0,
+     "status_history": [
+      "Pending payment→On hold"
+     ]
+    }
+   },
+   "statements": [],
+   "prefix": "ord_-PmIMMu3w8ila9EDTUgc0lL2",
+   "verdict": "NOT APPLICABLE",
+   "verdict_note": "unchanged.",
+   "previous_verdict": "NOT APPLICABLE"
+  },
+  {
+   "id": "G1-answer-expires-before-execution",
+   "mapping": "confirmation_ended = expires_at passes before the approval arrives",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "revision r1 + answer r1",
+     "step": "Store proposes; shopper approves in the agent",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_ugJAufeN2GXFtDFUqp46dZ-n",
+       "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_ugJAufeN2GXFtDFUqp46dZ-n",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null
+    },
+    {
+     "seq": 2,
+     "vector_event": "confirmation_ended + attempt r1",
+     "step": "The approval arrives 1 s after expires_at",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "The approval arrived after its terms expired, so nothing was ordered. Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_ugJAufeN2GXFtDFUqp46dZ-n",
+       "revision": "1797265800-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T16:30:00Z",
+       "total": "19.90"
+      },
+      "error": "approval_required",
+      "reason": "answer_expired",
+      "approved": {
+       "operation_id": "ord_ugJAufeN2GXFtDFUqp46dZ-n",
+       "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T15:30:00Z"
+      }
+     },
+     "operation_record": {
+      "id": "ord_ugJAufeN2GXFtDFUqp46dZ-n",
+      "status": "proposed",
+      "revision": "1797265800-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T16:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 0,
+    "orders": [],
+    "final_woo_order": null
+   },
+   "statements": [],
+   "prefix": "ord_ugJAufeN2GXFtDFUqp46dZ-n",
+   "verdict": "MATCH",
+   "verdict_note": "approval 1 s after expires_at refused with reason answer_expired, approved {operation_id, revision, expires_at}, and a new revision; no order.",
+   "previous_verdict": "MATCH (no explicit expired)"
+  },
+  {
+   "id": "G2-attempt-on-other-revision-after-settlement",
+   "mapping": "after the paid order, price changes; agent asks again (store opens operation .2 with r2) and attempts r2 two ways",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "revision r1 + answer + attempt r1",
+     "step": "Order created",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #30 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/30/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 30,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/30/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:47:10Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_WoBwJUGNaVATOXUC7i3DfqCM",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 30,
+      "status": "pending",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     }
+    },
+    {
+     "seq": 2,
+     "vector_event": "commitment + settlement",
+     "step": "Provider confirms (SIMULATED)",
+     "actor": "provider (simulated)",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_WoBwJUGNaVATOXUC7i3DfqCM",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 30,
+      "status": "processing",
+      "total": "19.90",
+      "is_paid": true,
+      "date_paid": "2026-12-14T14:47:11+00:00",
+      "transaction_id": "sim_test_30",
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": [
+       "Payment complete.",
+       "Stock levels reduced: Test Scarf (195&rarr;194)",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    },
+    {
+     "seq": 3,
+     "vector_event": "revision r2",
+     "step": "Price 18.00; agent asks; store proposes",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 18.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 22.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_WoBwJUGNaVATOXUC7i3DfqCM.2",
+       "revision": "1797262200-x5mxdtKG4RbY2ypu",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "22.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_WoBwJUGNaVATOXUC7i3DfqCM.2",
+      "status": "proposed",
+      "revision": "1797262200-x5mxdtKG4RbY2ypu",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "22.90"
+     },
+     "woo_order": {
+      "id": 30,
+      "status": "processing",
+      "total": "19.90",
+      "is_paid": true,
+      "date_paid": "2026-12-14T14:47:11+00:00",
+      "transaction_id": "sim_test_30",
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": [
+       "Payment complete.",
+       "Stock levels reduced: Test Scarf (195&rarr;194)",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    },
+    {
+     "seq": 4,
+     "vector_event": "attempt r2 (a: on the executed operation's id)",
+     "step": "Agent sends {operation_id: first operation, revision: r2}",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "The approval names an order that was already placed under other terms; it was not placed again, and nothing new was ordered. Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 18.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 22.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_WoBwJUGNaVATOXUC7i3DfqCM.2",
+       "revision": "1797262200-x5mxdtKG4RbY2ypu",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "22.90"
+      },
+      "error": "operation_already_executed",
+      "reason": "operation_already_executed",
+      "approved": {
+       "operation_id": "ord_WoBwJUGNaVATOXUC7i3DfqCM",
+       "revision": "1797262200-x5mxdtKG4RbY2ypu",
+       "performed_revision": "1797262200-LTWTtDEUJyRVi2Q1",
+       "order": {
+        "id": 30,
+        "status": "pending"
+       }
+      }
+     },
+     "operation_record": {
+      "id": "ord_WoBwJUGNaVATOXUC7i3DfqCM",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 30,
+      "status": "processing",
+      "total": "19.90",
+      "is_paid": true,
+      "date_paid": "2026-12-14T14:47:11+00:00",
+      "transaction_id": "sim_test_30",
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": [
+       "Payment complete.",
+       "Stock levels reduced: Test Scarf (195&rarr;194)",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     },
+     "orders_now": [
+      {
+       "id": 30,
+       "status": "processing",
+       "total": "19.90",
+       "op": "ord_WoBwJUGNaVATOXUC7i3DfqCM"
+      }
+     ]
+    },
+    {
+     "seq": 5,
+     "vector_event": "attempt r2 (b: on the operation the store proposed)",
+     "step": "Agent sends the approval as proposed (operation .2, r2)",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #31 is placed and waiting for payment: 22.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/31/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 31,
+       "status": "pending",
+       "total": "22.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/31/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:47:13Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_WoBwJUGNaVATOXUC7i3DfqCM.2",
+      "status": "performed",
+      "revision": "1797262200-x5mxdtKG4RbY2ypu",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "22.90"
+     },
+     "woo_order": {
+      "id": 30,
+      "status": "processing",
+      "total": "19.90",
+      "is_paid": true,
+      "date_paid": "2026-12-14T14:47:11+00:00",
+      "transaction_id": "sim_test_30",
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": [
+       "Payment complete.",
+       "Stock levels reduced: Test Scarf (195&rarr;194)",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     },
+     "orders_now": [
+      {
+       "id": 31,
+       "status": "pending",
+       "total": "22.90",
+       "op": "ord_WoBwJUGNaVATOXUC7i3DfqCM.2"
+      },
+      {
+       "id": 30,
+       "status": "processing",
+       "total": "19.90",
+       "op": "ord_WoBwJUGNaVATOXUC7i3DfqCM"
+      }
+     ]
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 2,
+    "orders": [
+     {
+      "id": 31,
+      "status": "cancelled",
+      "total": "22.90",
+      "op": "ord_WoBwJUGNaVATOXUC7i3DfqCM.2"
+     },
+     {
+      "id": 30,
+      "status": "processing",
+      "total": "19.90",
+      "op": "ord_WoBwJUGNaVATOXUC7i3DfqCM"
+     }
+    ],
+    "final_woo_order": {
+     "status": "processing",
+     "is_paid": true,
+     "refunded": 0,
+     "status_history": []
+    }
+   },
+   "statements": [],
+   "prefix": "ord_WoBwJUGNaVATOXUC7i3DfqCM",
+   "verdict": "MATCH",
+   "verdict_note": "(a) {first operation, r2} refused with error operation_already_executed, approved.performed_revision + the first order id, no replay of the first order, no new order; the operation the store proposed (.2, r2) is returned unchanged. (b) the approval for .2/r2 makes the second order (a new purchase, by design).",
+   "previous_verdict": "DIFFERS (replayed first order)"
+  },
+  {
+   "id": "G3-settlement-without-execution",
+   "mapping": "orphan provider events = a paid WooCommerce order made outside the operation but tagged with its id (SIMULATED); no attempt is sent",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "revision r1 + answer r1",
+     "step": "Store proposes; shopper approves in the agent; agent sends nothing yet",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_mLMLpr8rBQy5tQY4ClwoSSrH",
+       "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_mLMLpr8rBQy5tQY4ClwoSSrH",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null
+    },
+    {
+     "seq": 2,
+     "vector_event": "settlement (orphan)",
+     "step": "Orphan provider confirmation (SIMULATED payment_complete)",
+     "actor": "provider (simulated)",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_mLMLpr8rBQy5tQY4ClwoSSrH",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 32,
+      "status": "processing",
+      "total": "15.00",
+      "is_paid": true,
+      "date_paid": "2026-12-14T14:47:16+00:00",
+      "transaction_id": "sim_test_32",
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": [
+       "Payment complete.",
+       "Stock levels reduced: Test Scarf (194&rarr;193)",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     },
+     "r": {
+      "returned": true,
+      "before": "pending",
+      "after": "processing"
+     }
+    },
+    {
+     "seq": 3,
+     "vector_event": "read",
+     "step": "Agent asks about the order (no approval)",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_mLMLpr8rBQy5tQY4ClwoSSrH",
+       "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_mLMLpr8rBQy5tQY4ClwoSSrH",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 32,
+      "status": "processing",
+      "total": "15.00",
+      "is_paid": true,
+      "date_paid": "2026-12-14T14:47:16+00:00",
+      "transaction_id": "sim_test_32",
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": [
+       "Payment complete.",
+       "Stock levels reduced: Test Scarf (194&rarr;193)",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 1,
+    "orders": [
+     {
+      "id": 32,
+      "status": "cancelled",
+      "total": "15.00",
+      "op": "ord_mLMLpr8rBQy5tQY4ClwoSSrH"
+     }
+    ],
+    "final_woo_order": {
+     "status": "cancelled",
+     "is_paid": false,
+     "refunded": 0,
+     "status_history": [
+      "Processing→Cancelled"
+     ]
+    }
+   },
+   "statements": [],
+   "prefix": "ord_mLMLpr8rBQy5tQY4ClwoSSrH",
+   "verdict": "DIFFERS (inconsistency not recorded)",
+   "verdict_note": "unchanged.",
+   "previous_verdict": "DIFFERS"
+  },
+  {
+   "id": "G5-orphan-third-party-submission",
+   "mapping": "orphan provider events = a paid WooCommerce order made outside the operation but tagged with its id (SIMULATED); no attempt is sent",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "revision r1 + answer r1",
+     "step": "Store proposes; shopper approves in the agent; agent sends nothing yet",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_3acy5uq8jTrYxY0pac2lXZ4v",
+       "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_3acy5uq8jTrYxY0pac2lXZ4v",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null
+    },
+    {
+     "seq": 2,
+     "vector_event": "submitted_to_third_party (orphan)",
+     "step": "Orphan payment submission on that order",
+     "actor": "provider (simulated)",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_3acy5uq8jTrYxY0pac2lXZ4v",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 33,
+      "status": "on-hold",
+      "total": "15.00",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (194&rarr;193)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     },
+     "r": {
+      "ok": true,
+      "http": 302
+     }
+    },
+    {
+     "seq": 3,
+     "vector_event": "settlement (orphan)",
+     "step": "Orphan provider confirmation (SIMULATED payment_complete)",
+     "actor": "provider (simulated)",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_3acy5uq8jTrYxY0pac2lXZ4v",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 33,
+      "status": "processing",
+      "total": "15.00",
+      "is_paid": true,
+      "date_paid": "2026-12-14T14:47:19+00:00",
+      "transaction_id": "sim_test_33",
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (194&rarr;193)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function..",
+       "Payment via Check payments (sim_test_33)."
+      ]
+     },
+     "r": {
+      "returned": true,
+      "before": "on-hold",
+      "after": "processing"
+     }
+    },
+    {
+     "seq": 4,
+     "vector_event": "read",
+     "step": "Agent asks about the order (no approval)",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_3acy5uq8jTrYxY0pac2lXZ4v",
+       "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_3acy5uq8jTrYxY0pac2lXZ4v",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 33,
+      "status": "processing",
+      "total": "15.00",
+      "is_paid": true,
+      "date_paid": "2026-12-14T14:47:19+00:00",
+      "transaction_id": "sim_test_33",
+      "payment_method": "cheque",
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→On hold"
+      ],
+      "notes": [
+       "Stock levels reduced: Test Scarf (194&rarr;193)",
+       "Awaiting check payment. Order status changed from Pending payment to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function..",
+       "Payment via Check payments (sim_test_33)."
+      ]
+     }
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 1,
+    "orders": [
+     {
+      "id": 33,
+      "status": "cancelled",
+      "total": "15.00",
+      "op": "ord_3acy5uq8jTrYxY0pac2lXZ4v"
+     }
+    ],
+    "final_woo_order": {
+     "status": "cancelled",
+     "is_paid": false,
+     "refunded": 0,
+     "status_history": [
+      "Pending payment→On hold",
+      "Processing→Cancelled"
+     ]
+    }
+   },
+   "statements": [],
+   "prefix": "ord_3acy5uq8jTrYxY0pac2lXZ4v",
+   "verdict": "DIFFERS (inconsistency not recorded)",
+   "verdict_note": "unchanged.",
+   "previous_verdict": "DIFFERS"
+  },
+  {
+   "id": "G6-orphan-timeout",
+   "mapping": "orphan provider events = a paid WooCommerce order made outside the operation but tagged with its id (SIMULATED); no attempt is sent",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "revision r1 + answer r1",
+     "step": "Store proposes; shopper approves in the agent; agent sends nothing yet",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_KXxKA_grP6yY5trAvZQfHrfW",
+       "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_KXxKA_grP6yY5trAvZQfHrfW",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null
+    },
+    {
+     "seq": 2,
+     "vector_event": "execution_result unknown (orphan)",
+     "step": "Orphan timeout: nothing reaches the store",
+     "actor": "provider (simulated)",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_KXxKA_grP6yY5trAvZQfHrfW",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 34,
+      "status": "pending",
+      "total": "15.00",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     }
+    },
+    {
+     "seq": 3,
+     "vector_event": "settlement (orphan)",
+     "step": "Orphan provider confirmation (SIMULATED payment_complete)",
+     "actor": "provider (simulated)",
+     "store_answer": null,
+     "operation_record": {
+      "id": "ord_KXxKA_grP6yY5trAvZQfHrfW",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 34,
+      "status": "processing",
+      "total": "15.00",
+      "is_paid": true,
+      "date_paid": "2026-12-14T14:47:21+00:00",
+      "transaction_id": "sim_test_34",
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": [
+       "Payment complete.",
+       "Stock levels reduced: Test Scarf (194&rarr;193)",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     },
+     "r": {
+      "returned": true,
+      "before": "pending",
+      "after": "processing"
+     }
+    },
+    {
+     "seq": 4,
+     "vector_event": "read",
+     "step": "Agent asks about the order (no approval)",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_KXxKA_grP6yY5trAvZQfHrfW",
+       "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_KXxKA_grP6yY5trAvZQfHrfW",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 34,
+      "status": "processing",
+      "total": "15.00",
+      "is_paid": true,
+      "date_paid": "2026-12-14T14:47:21+00:00",
+      "transaction_id": "sim_test_34",
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": [
+       "Payment complete.",
+       "Stock levels reduced: Test Scarf (194&rarr;193)",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 1,
+    "orders": [
+     {
+      "id": 34,
+      "status": "cancelled",
+      "total": "15.00",
+      "op": "ord_KXxKA_grP6yY5trAvZQfHrfW"
+     }
+    ],
+    "final_woo_order": {
+     "status": "cancelled",
+     "is_paid": false,
+     "refunded": 0,
+     "status_history": [
+      "Processing→Cancelled"
+     ]
+    }
+   },
+   "statements": [],
+   "prefix": "ord_KXxKA_grP6yY5trAvZQfHrfW",
+   "verdict": "DIFFERS (inconsistency not recorded)",
+   "verdict_note": "unchanged.",
+   "previous_verdict": "DIFFERS"
+  },
+  {
+   "id": "G4-fresh-answer-after-withdrawal",
+   "mapping": "withdraw stays in the agent; price change -> r2; shopper approves r2",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "revision r1 + answer r1 + withdraw",
+     "step": "Store proposes; shopper approves then withdraws in the agent",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 15.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 19.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_5aT3RxB1z0cH3sLoBCwMkJta",
+       "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "19.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_5aT3RxB1z0cH3sLoBCwMkJta",
+      "status": "proposed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": null
+    },
+    {
+     "seq": 2,
+     "vector_event": "revision r2",
+     "step": "Price 18.00; agent asks; store proposes r2",
+     "actor": "agent",
+     "store_answer": {
+      "isError": true,
+      "text": "Not done yet. This needs the shopper's approval: Order from Test Store: 1 × Test Scarf at 18.00 USD each, shipping to US (Economy (5–8 business days), 4.90 USD), total 22.90 USD before any tax. You pay store.test on its own checkout page; nothing is charged until you do.",
+      "operation": {
+       "operation_id": "ord_5aT3RxB1z0cH3sLoBCwMkJta",
+       "revision": "1797262200-x5mxdtKG4RbY2ypu",
+       "expires_at": "2026-12-14T15:30:00Z",
+       "total": "22.90"
+      }
+     },
+     "operation_record": {
+      "id": "ord_5aT3RxB1z0cH3sLoBCwMkJta",
+      "status": "proposed",
+      "revision": "1797262200-x5mxdtKG4RbY2ypu",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "22.90"
+     },
+     "woo_order": null
+    },
+    {
+     "seq": 3,
+     "vector_event": "answer r2 + attempt r2",
+     "step": "Agent sends the shopper's approval for r2",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #35 is placed and waiting for payment: 22.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/35/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 35,
+       "status": "pending",
+       "total": "22.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/35/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:47:23Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_5aT3RxB1z0cH3sLoBCwMkJta",
+      "status": "performed",
+      "revision": "1797262200-x5mxdtKG4RbY2ypu",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "22.90"
+     },
+     "woo_order": {
+      "id": 35,
+      "status": "pending",
+      "total": "22.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     }
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 1,
+    "orders": [
+     {
+      "id": 35,
+      "status": "cancelled",
+      "total": "22.90",
+      "op": "ord_5aT3RxB1z0cH3sLoBCwMkJta"
+     }
+    ],
+    "final_woo_order": {
+     "status": "cancelled",
+     "is_paid": false,
+     "refunded": 0,
+     "status_history": [
+      "Pending payment→Cancelled"
+     ]
+    }
+   },
+   "statements": [],
+   "prefix": "ord_5aT3RxB1z0cH3sLoBCwMkJta",
+   "verdict": "MATCH",
+   "verdict_note": "unchanged.",
+   "previous_verdict": "MATCH"
+  },
+  {
+   "id": "X1-hold-after-cancel (extra, hold_release)",
+   "mapping": "a provider authorisation lands after the store cancelled (SIMULATED); v2.2 has no case for it",
+   "steps": [
+    {
+     "seq": 1,
+     "vector_event": "answer + attempt r1",
+     "step": "Order created",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #36 is placed and waiting for payment: 19.90 USD. The shopper pays on the store's page: http://store.test/checkout/order-pay/36/?pay_for_order=true&key=wc_order_REDACTED",
+      "order": {
+       "id": 36,
+       "status": "pending",
+       "total": "19.90",
+       "currency": "USD",
+       "payment_url": "http://store.test/checkout/order-pay/36/?pay_for_order=true&key=wc_order_REDACTED"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:47:26Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_8BXBJBcrEnTW5oOjtt0c7tim",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 36,
+      "status": "pending",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [],
+      "notes": []
+     }
+    },
+    {
+     "seq": 2,
+     "vector_event": "order_record cancelled + statement",
+     "step": "Store cancels; agent reads",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #36 was cancelled before payment. Nothing was charged; the shopper can order again.",
+      "order": {
+       "id": 36,
+       "status": "cancelled",
+       "total": "19.90",
+       "currency": "USD"
+      },
+      "outcome": {
+       "status": "lapsed",
+       "reason": "cancelled",
+       "authoritative": "store.test"
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:47:26Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       },
+       {
+        "at": "2026-12-14T14:47:27Z",
+        "status": "cancelled",
+        "source": "store",
+        "outcome": "lapsed"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_8BXBJBcrEnTW5oOjtt0c7tim",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 36,
+      "status": "cancelled",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": null,
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→Cancelled"
+      ],
+      "notes": [
+       "Order status changed from Pending payment to Cancelled.",
+       "Email \"Cancelled order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    },
+    {
+     "seq": 3,
+     "vector_event": "commitment held after cancel",
+     "step": "Provider authorisation lands after the cancel (SIMULATED on-hold + auth txn); agent reads",
+     "actor": "agent",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #36 had been cancelled when a payment of 19.90 USD was authorised for it: the amount is held on the shopper's payment method, not captured. The store should release it or reinstate the order; the shopper can ask the store.",
+      "order": {
+       "id": 36,
+       "status": "on-hold",
+       "total": "19.90",
+       "currency": "USD"
+      },
+      "outcome": {
+       "status": "pending",
+       "reason": "awaiting_payment",
+       "authoritative": "store.test",
+       "payment": "held",
+       "hold_release_required": true
+      },
+      "history": [
+       {
+        "at": "2026-12-14T14:47:26Z",
+        "status": "pending",
+        "source": "scelto",
+        "outcome": "pending"
+       },
+       {
+        "at": "2026-12-14T14:47:27Z",
+        "status": "cancelled",
+        "source": "store",
+        "outcome": "lapsed"
+       },
+       {
+        "at": "2026-12-14T14:47:28Z",
+        "status": "on-hold",
+        "source": "store",
+        "outcome": "pending",
+        "payment": "held"
+       }
+      ]
+     },
+     "operation_record": {
+      "id": "ord_8BXBJBcrEnTW5oOjtt0c7tim",
+      "status": "performed",
+      "revision": "1797262200-LTWTtDEUJyRVi2Q1",
+      "expires_at": "2026-12-14T15:30:00.000Z",
+      "total": "19.90"
+     },
+     "woo_order": {
+      "id": 36,
+      "status": "on-hold",
+      "total": "19.90",
+      "is_paid": false,
+      "date_paid": null,
+      "transaction_id": "sim_auth_36",
+      "payment_method": null,
+      "refunded": 0,
+      "status_history": [
+       "Pending payment→Cancelled",
+       "Cancelled→On hold"
+      ],
+      "notes": [
+       "Order status changed from Pending payment to Cancelled.",
+       "Email \"Cancelled order\" failed to send: Could not instantiate mail function..",
+       "Stock levels reduced: Test Scarf (194&rarr;193)",
+       "Order status changed from Cancelled to On hold.",
+       "Email \"New order\" failed to send: Could not instantiate mail function.."
+      ]
+     }
+    }
+   ],
+   "observed": {
+    "orders_created_for_operation": 1,
+    "orders": [
+     {
+      "id": 36,
+      "status": "cancelled",
+      "total": "19.90",
+      "op": "ord_8BXBJBcrEnTW5oOjtt0c7tim"
+     }
+    ],
+    "final_woo_order": {
+     "status": "cancelled",
+     "is_paid": false,
+     "refunded": 0,
+     "status_history": [
+      "Pending payment→Cancelled",
+      "Cancelled→On hold",
+      "On hold→Cancelled"
+     ]
+    }
+   },
+   "statements": [
+    {
+     "step": 2,
+     "says": "nothing_charged",
+     "text": "Order #36 was cancelled before payment. Nothing was charged; the shopper can order again.",
+     "status_against_final_state": "not_contradicted"
+    }
+   ],
+   "prefix": "ord_8BXBJBcrEnTW5oOjtt0c7tim",
+   "verdict": "MATCH (extra)",
+   "verdict_note": "authorisation after the cancel: outcome pending + payment held + hold_release_required, text \"had been cancelled when a payment ... was authorised ... The store should release it or reinstate the order\"; history pending / cancelled / on-hold(held).",
+   "previous_verdict": "GAP"
+  }
+ ],
+ "store": {
+  "platform": "WooCommerce (local test store, WordPress Playground)",
+  "products": {
+   "scarf": {
+    "id": 11,
+    "price": "15.00"
+   },
+   "tee": "variable, sizes M/L, 20.00"
+  },
+  "shipping": "flat 4.90 US"
+ },
+ "finished_at": "2026-12-14T14:47:29.682Z",
+ "previous_runs": [
+  "aeoess-v2.2-woo-run-2026-12-14.json (main 156403c)",
+  "aeoess-v2.2-woo-run-2026-12-14-after-fix-raw.json (613b72c, unknown-outcome fix)"
+ ],
+ "still_open": [
+  "G3/G5/G6: an order tagged with the operation but made outside it is not recorded as an inconsistency",
+  "T2/T4: Operations v2 has no separate answer or agent-to-store withdrawal",
+  "T5b-cache: 30 s outcome cache can show waiting for payment for up to 30 s after a change",
+  "hold detection from the gateway record: authorisation simulated (on-hold + transaction id); real Stripe/WooPayments/PayPal/Square markers covered by unit tests only"
+ ]
+}

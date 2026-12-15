@@ -1,0 +1,857 @@
+{
+ "run": "Scelto paid create_order: order creation failing after the charge, against a local WooCommerce store",
+ "code": "Scelto production order code, working tree committed as b99906a about two minutes after this run started",
+ "simulation": "TEST PAYMENTS ONLY (in-memory test provider + processor, no real money); order-creation faults simulated by wrapping fetch; later asks use a clock past SETTLE_MS",
+ "settle_ms": 300000,
+ "started_at": "2026-12-14T14:38:22.791Z",
+ "cases": [
+  {
+   "id": "C0-control",
+   "expectation": "charge, then one paid order; no reversal",
+   "steps": [
+    {
+     "seq": 1,
+     "step": "approve + pay",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #11 is placed and paid: 19.90 USD.",
+      "order": {
+       "id": 11,
+       "status": "processing",
+       "total": "19.90",
+       "currency": "USD"
+      },
+      "payment": {
+       "status": "captured",
+       "action_status": "completed",
+       "rail_reference": "test_ch_1"
+      }
+     },
+     "operation_status": "performed",
+     "payment_record": {
+      "status": "captured",
+      "action_status": "completed",
+      "rail_reference": "test_ch_1",
+      "order_ref": "11"
+     },
+     "processor": {
+      "charges": 1,
+      "refunds": [],
+      "voids": []
+     },
+     "woo_orders_for_operation": [
+      {
+       "id": 11,
+       "status": "processing",
+       "total": "19.90",
+       "transaction_id": "test_ch_1",
+       "date_paid": "2026-12-14T14:38:35"
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "one order, processing, paid with the test charge",
+     "ok": true
+    },
+    {
+     "name": "no reversal",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "P1-timeout-after-create",
+   "expectation": "WooCommerce makes the order, its answer times out (20 s): charge kept, agent told it's unknown; retry adopts the order",
+   "steps": [
+    {
+     "seq": 1,
+     "step": "approve + pay; creation answer times out",
+     "store_answer": {
+      "isError": true,
+      "text": "The payment was taken, and the store may have created the order: its answer didn't arrive. Scelto is checking with the store; send the same approval again shortly for the result, and don't order or pay again meanwhile. If the store turns out to have no order, the payment is given back.",
+      "error": "outcome_unknown",
+      "outcome": {
+       "status": "unknown",
+       "authoritative": "store.test"
+      },
+      "payment": {
+       "status": "captured",
+       "action_status": "unknown",
+       "rail_reference": "test_ch_1"
+      }
+     },
+     "operation_status": "performing",
+     "payment_record": {
+      "status": "captured",
+      "action_status": "unknown",
+      "rail_reference": "test_ch_1",
+      "order_ref": null
+     },
+     "processor": {
+      "charges": 1,
+      "refunds": [],
+      "voids": []
+     },
+     "woo_orders_for_operation": [
+      {
+       "id": 12,
+       "status": "processing",
+       "total": "19.90",
+       "transaction_id": "test_ch_1",
+       "date_paid": "2026-12-14T14:38:43"
+      }
+     ]
+    },
+    {
+     "seq": 2,
+     "step": "retry",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #12 is placed and paid: 19.90 USD.",
+      "order": {
+       "id": 12,
+       "status": "processing",
+       "total": "19.90",
+       "currency": "USD"
+      },
+      "payment": {
+       "status": "captured",
+       "action_status": "completed",
+       "rail_reference": "test_ch_1"
+      }
+     },
+     "operation_status": "performed",
+     "payment_record": {
+      "status": "captured",
+      "action_status": "completed",
+      "rail_reference": "test_ch_1",
+      "order_ref": "12"
+     },
+     "processor": {
+      "charges": 1,
+      "refunds": [],
+      "voids": []
+     },
+     "woo_orders_for_operation": [
+      {
+       "id": 12,
+       "status": "processing",
+       "total": "19.90",
+       "transaction_id": "test_ch_1",
+       "date_paid": "2026-12-14T14:38:43"
+      }
+     ]
+    },
+    {
+     "seq": 3,
+     "step": "asked again past SETTLE_MS",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #12 is placed and paid: 19.90 USD.",
+      "order": {
+       "id": 12,
+       "status": "processing",
+       "total": "19.90",
+       "currency": "USD"
+      },
+      "payment": {
+       "status": "captured",
+       "action_status": "completed",
+       "rail_reference": "test_ch_1"
+      }
+     },
+     "operation_status": "performed",
+     "payment_record": {
+      "status": "captured",
+      "action_status": "completed",
+      "rail_reference": "test_ch_1",
+      "order_ref": "12"
+     },
+     "processor": {
+      "charges": 1,
+      "refunds": [],
+      "voids": []
+     },
+     "woo_orders_for_operation": [
+      {
+       "id": 12,
+       "status": "processing",
+       "total": "19.90",
+       "transaction_id": "test_ch_1",
+       "date_paid": "2026-12-14T14:38:43"
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "unknown, not 'nothing ordered'",
+     "ok": true
+    },
+    {
+     "name": "no reversal on the unknown",
+     "ok": true
+    },
+    {
+     "name": "retry adopts the one order with its payment",
+     "ok": true
+    },
+    {
+     "name": "never reversed, one charge",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "P2-lost-answer-after-create",
+   "expectation": "made, answer dropped: same as P1",
+   "steps": [
+    {
+     "seq": 1,
+     "step": "approve + pay; creation answer lost",
+     "store_answer": {
+      "isError": true,
+      "text": "The payment was taken, and the store may have created the order: its answer didn't arrive. Scelto is checking with the store; send the same approval again shortly for the result, and don't order or pay again meanwhile. If the store turns out to have no order, the payment is given back.",
+      "error": "outcome_unknown",
+      "outcome": {
+       "status": "unknown",
+       "authoritative": "store.test"
+      },
+      "payment": {
+       "status": "captured",
+       "action_status": "unknown",
+       "rail_reference": "test_ch_1"
+      }
+     },
+     "operation_status": "performing",
+     "payment_record": {
+      "status": "captured",
+      "action_status": "unknown",
+      "rail_reference": "test_ch_1",
+      "order_ref": null
+     },
+     "processor": {
+      "charges": 1,
+      "refunds": [],
+      "voids": []
+     },
+     "woo_orders_for_operation": [
+      {
+       "id": 13,
+       "status": "processing",
+       "total": "19.90",
+       "transaction_id": "test_ch_1",
+       "date_paid": "2026-12-14T14:39:13"
+      }
+     ]
+    },
+    {
+     "seq": 2,
+     "step": "retry",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #13 is placed and paid: 19.90 USD.",
+      "order": {
+       "id": 13,
+       "status": "processing",
+       "total": "19.90",
+       "currency": "USD"
+      },
+      "payment": {
+       "status": "captured",
+       "action_status": "completed",
+       "rail_reference": "test_ch_1"
+      }
+     },
+     "operation_status": "performed",
+     "payment_record": {
+      "status": "captured",
+      "action_status": "completed",
+      "rail_reference": "test_ch_1",
+      "order_ref": "13"
+     },
+     "processor": {
+      "charges": 1,
+      "refunds": [],
+      "voids": []
+     },
+     "woo_orders_for_operation": [
+      {
+       "id": 13,
+       "status": "processing",
+       "total": "19.90",
+       "transaction_id": "test_ch_1",
+       "date_paid": "2026-12-14T14:39:13"
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "adopted, one order, no reversal",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "P3-5xx-no-order",
+   "expectation": "502 and no order: unknown, charge kept until SETTLE_MS; then refunded once, however often asked",
+   "steps": [
+    {
+     "seq": 1,
+     "step": "approve + pay; 502, no order",
+     "store_answer": {
+      "isError": true,
+      "text": "The payment was taken, and the store may have created the order: its answer didn't arrive. Scelto is checking with the store; send the same approval again shortly for the result, and don't order or pay again meanwhile. If the store turns out to have no order, the payment is given back.",
+      "error": "outcome_unknown",
+      "outcome": {
+       "status": "unknown",
+       "authoritative": "store.test"
+      },
+      "payment": {
+       "status": "captured",
+       "action_status": "unknown",
+       "rail_reference": "test_ch_1"
+      }
+     },
+     "operation_status": "performing",
+     "payment_record": {
+      "status": "captured",
+      "action_status": "unknown",
+      "rail_reference": "test_ch_1",
+      "order_ref": null
+     },
+     "processor": {
+      "charges": 1,
+      "refunds": [],
+      "voids": []
+     },
+     "woo_orders_for_operation": []
+    },
+    {
+     "seq": 2,
+     "step": "retry before SETTLE_MS",
+     "store_answer": {
+      "isError": true,
+      "text": "The payment was taken, and the store may have created the order: its answer didn't arrive. Scelto is checking with the store; send the same approval again shortly for the result, and don't order or pay again meanwhile. If the store turns out to have no order, the payment is given back.",
+      "error": "outcome_unknown",
+      "outcome": {
+       "status": "unknown",
+       "authoritative": "store.test"
+      },
+      "payment": {
+       "status": "captured",
+       "action_status": "unknown",
+       "rail_reference": "test_ch_1"
+      }
+     },
+     "operation_status": "performing",
+     "payment_record": {
+      "status": "captured",
+      "action_status": "unknown",
+      "rail_reference": "test_ch_1",
+      "order_ref": null
+     },
+     "processor": {
+      "charges": 1,
+      "refunds": [],
+      "voids": []
+     },
+     "woo_orders_for_operation": []
+    },
+    {
+     "seq": 3,
+     "step": "retry past SETTLE_MS",
+     "store_answer": {
+      "isError": true,
+      "text": "The store didn't create the order (none turned up after its answer was lost), so the payment was refunded. Nothing was ordered.",
+      "error": "action_failed",
+      "payment": {
+       "status": "refunded",
+       "action_status": "failed",
+       "rail_reference": "test_ch_1"
+      }
+     },
+     "operation_status": "proposed",
+     "payment_record": {
+      "status": "refunded",
+      "action_status": "failed",
+      "rail_reference": "test_ch_1",
+      "order_ref": null
+     },
+     "processor": {
+      "charges": 1,
+      "refunds": [
+       "test_ch_1"
+      ],
+      "voids": []
+     },
+     "woo_orders_for_operation": []
+    },
+    {
+     "seq": 4,
+     "step": "asked twice more",
+     "store_answer": {
+      "isError": true,
+      "text": "The store didn't create the order (none turned up after its answer was lost), so the payment was refunded. Nothing was ordered.",
+      "error": "action_failed",
+      "payment": {
+       "status": "refunded",
+       "action_status": "failed",
+       "rail_reference": "test_ch_1"
+      }
+     },
+     "operation_status": "proposed",
+     "payment_record": {
+      "status": "refunded",
+      "action_status": "failed",
+      "rail_reference": "test_ch_1",
+      "order_ref": null
+     },
+     "processor": {
+      "charges": 1,
+      "refunds": [
+       "test_ch_1"
+      ],
+      "voids": []
+     },
+     "woo_orders_for_operation": []
+    }
+   ],
+   "checks": [
+    {
+     "name": "still unknown, no reversal before SETTLE_MS",
+     "ok": true
+    },
+    {
+     "name": "refunded and said so",
+     "ok": true
+    },
+    {
+     "name": "one refund, one charge, no order",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "P4-4xx-no-order",
+   "expectation": "refused (400) and no order: the store is checked, then refunded at once",
+   "steps": [
+    {
+     "seq": 1,
+     "step": "approve + pay; 400, no order",
+     "store_answer": {
+      "isError": true,
+      "text": "The store couldn't create the order, so the payment was refunded. Nothing was ordered.",
+      "error": "action_failed",
+      "payment": {
+       "status": "refunded",
+       "action_status": "failed",
+       "rail_reference": "test_ch_1"
+      }
+     },
+     "operation_status": "proposed",
+     "payment_record": {
+      "status": "refunded",
+      "action_status": "failed",
+      "rail_reference": "test_ch_1",
+      "order_ref": null
+     },
+     "processor": {
+      "charges": 1,
+      "refunds": [
+       "test_ch_1"
+      ],
+      "voids": []
+     },
+     "woo_orders_for_operation": []
+    }
+   ],
+   "checks": [
+    {
+     "name": "refunded, nothing ordered",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "P5-4xx-after-save",
+   "expectation": "WooCommerce saves the order, then answers 400 (as a set_paid failure after the save): adopted, never refunded",
+   "steps": [
+    {
+     "seq": 1,
+     "step": "approve + pay; order saved, then 400",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #14 is placed and paid: 19.90 USD.",
+      "order": {
+       "id": 14,
+       "status": "processing",
+       "total": "19.90",
+       "currency": "USD"
+      },
+      "payment": {
+       "status": "captured",
+       "action_status": "completed",
+       "rail_reference": "test_ch_1"
+      }
+     },
+     "operation_status": "performed",
+     "payment_record": {
+      "status": "captured",
+      "action_status": "completed",
+      "rail_reference": "test_ch_1",
+      "order_ref": "14"
+     },
+     "processor": {
+      "charges": 1,
+      "refunds": [],
+      "voids": []
+     },
+     "woo_orders_for_operation": [
+      {
+       "id": 14,
+       "status": "processing",
+       "total": "19.90",
+       "transaction_id": "test_ch_1",
+       "date_paid": "2026-12-14T14:39:41"
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "adopted with its payment, no refund",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "P6-lookup-down",
+   "expectation": "answer lost and the order list unreachable: never reversed while it can't be read; adopted once readable",
+   "steps": [
+    {
+     "seq": 1,
+     "step": "approve + pay; creation answer lost",
+     "store_answer": {
+      "isError": true,
+      "text": "The payment was taken, and the store may have created the order: its answer didn't arrive. Scelto is checking with the store; send the same approval again shortly for the result, and don't order or pay again meanwhile. If the store turns out to have no order, the payment is given back.",
+      "error": "outcome_unknown",
+      "outcome": {
+       "status": "unknown",
+       "authoritative": "store.test"
+      },
+      "payment": {
+       "status": "captured",
+       "action_status": "unknown",
+       "rail_reference": "test_ch_1"
+      }
+     },
+     "operation_status": "performing",
+     "payment_record": {
+      "status": "captured",
+      "action_status": "unknown",
+      "rail_reference": "test_ch_1",
+      "order_ref": null
+     },
+     "processor": {
+      "charges": 1,
+      "refunds": [],
+      "voids": []
+     },
+     "woo_orders_for_operation": [
+      {
+       "id": 15,
+       "status": "processing",
+       "total": "19.90",
+       "transaction_id": "test_ch_1",
+       "date_paid": "2026-12-14T14:39:49"
+      }
+     ]
+    },
+    {
+     "seq": 2,
+     "step": "retry past SETTLE_MS with the order list down",
+     "store_answer": {
+      "isError": true,
+      "text": "The payment was taken, and the store may have created the order: its answer didn't arrive. Scelto is checking with the store; send the same approval again shortly for the result, and don't order or pay again meanwhile. If the store turns out to have no order, the payment is given back.",
+      "error": "outcome_unknown",
+      "outcome": {
+       "status": "unknown",
+       "authoritative": "store.test"
+      },
+      "payment": {
+       "status": "captured",
+       "action_status": "unknown",
+       "rail_reference": "test_ch_1"
+      }
+     },
+     "operation_status": "performing",
+     "payment_record": {
+      "status": "captured",
+      "action_status": "unknown",
+      "rail_reference": "test_ch_1",
+      "order_ref": null
+     },
+     "processor": {
+      "charges": 1,
+      "refunds": [],
+      "voids": []
+     },
+     "woo_orders_for_operation": [
+      {
+       "id": 15,
+       "status": "processing",
+       "total": "19.90",
+       "transaction_id": "test_ch_1",
+       "date_paid": "2026-12-14T14:39:49"
+      }
+     ]
+    },
+    {
+     "seq": 3,
+     "step": "retry with the order list back",
+     "store_answer": {
+      "isError": false,
+      "text": "Order #15 is placed and paid: 19.90 USD.",
+      "order": {
+       "id": 15,
+       "status": "processing",
+       "total": "19.90",
+       "currency": "USD"
+      },
+      "payment": {
+       "status": "captured",
+       "action_status": "completed",
+       "rail_reference": "test_ch_1"
+      }
+     },
+     "operation_status": "performed",
+     "payment_record": {
+      "status": "captured",
+      "action_status": "completed",
+      "rail_reference": "test_ch_1",
+      "order_ref": "15"
+     },
+     "processor": {
+      "charges": 1,
+      "refunds": [],
+      "voids": []
+     },
+     "woo_orders_for_operation": [
+      {
+       "id": 15,
+       "status": "processing",
+       "total": "19.90",
+       "transaction_id": "test_ch_1",
+       "date_paid": "2026-12-14T14:39:49"
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "unknown, no reversal",
+     "ok": true
+    },
+    {
+     "name": "adopted, no reversal",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "P7-authorised-5xx",
+   "expectation": "an authorisation (on-hold) whose order never appeared: voided after SETTLE_MS, never refunded",
+   "steps": [
+    {
+     "seq": 1,
+     "step": "approve + pay; 502, no order",
+     "store_answer": {
+      "isError": true,
+      "text": "The payment was authorised, and the store may have created the order: its answer didn't arrive. Scelto is checking with the store; send the same approval again shortly for the result, and don't order or pay again meanwhile. If the store turns out to have no order, the payment is given back.",
+      "error": "outcome_unknown",
+      "outcome": {
+       "status": "unknown",
+       "authoritative": "store.test"
+      },
+      "payment": {
+       "status": "authorised",
+       "action_status": "unknown",
+       "rail_reference": "test_ch_1"
+      }
+     },
+     "operation_status": "performing",
+     "payment_record": {
+      "status": "authorised",
+      "action_status": "unknown",
+      "rail_reference": "test_ch_1",
+      "order_ref": null
+     },
+     "processor": {
+      "charges": 1,
+      "refunds": [],
+      "voids": []
+     },
+     "woo_orders_for_operation": []
+    },
+    {
+     "seq": 2,
+     "step": "retry past SETTLE_MS",
+     "store_answer": {
+      "isError": true,
+      "text": "The store didn't create the order (none turned up after its answer was lost), so the payment authorisation was voided. Nothing was charged or ordered.",
+      "error": "action_failed",
+      "payment": {
+       "status": "voided",
+       "action_status": "failed",
+       "rail_reference": "test_ch_1"
+      }
+     },
+     "operation_status": "proposed",
+     "payment_record": {
+      "status": "voided",
+      "action_status": "failed",
+      "rail_reference": "test_ch_1",
+      "order_ref": null
+     },
+     "processor": {
+      "charges": 1,
+      "refunds": [],
+      "voids": [
+       "test_ch_1"
+      ]
+     },
+     "woo_orders_for_operation": []
+    }
+   ],
+   "checks": [
+    {
+     "name": "voided once",
+     "ok": true
+    }
+   ]
+  }
+ ],
+ "store": {
+  "platform": "WooCommerce (local test store, WordPress Playground)",
+  "product": {
+   "id": 10,
+   "price": "15.00"
+  },
+  "shipping": "flat 4.90 US"
+ },
+ "finished_at": "2026-12-14T14:40:02.672Z",
+ "summary": [
+  {
+   "id": "C0-control",
+   "checks": [
+    {
+     "name": "one order, processing, paid with the test charge",
+     "ok": true
+    },
+    {
+     "name": "no reversal",
+     "ok": true
+    }
+   ],
+   "all_ok": true
+  },
+  {
+   "id": "P1-timeout-after-create",
+   "checks": [
+    {
+     "name": "unknown, not 'nothing ordered'",
+     "ok": true
+    },
+    {
+     "name": "no reversal on the unknown",
+     "ok": true
+    },
+    {
+     "name": "retry adopts the one order with its payment",
+     "ok": true
+    },
+    {
+     "name": "never reversed, one charge",
+     "ok": true
+    }
+   ],
+   "all_ok": true
+  },
+  {
+   "id": "P2-lost-answer-after-create",
+   "checks": [
+    {
+     "name": "adopted, one order, no reversal",
+     "ok": true
+    }
+   ],
+   "all_ok": true
+  },
+  {
+   "id": "P3-5xx-no-order",
+   "checks": [
+    {
+     "name": "still unknown, no reversal before SETTLE_MS",
+     "ok": true
+    },
+    {
+     "name": "refunded and said so",
+     "ok": true
+    },
+    {
+     "name": "one refund, one charge, no order",
+     "ok": true
+    }
+   ],
+   "all_ok": true
+  },
+  {
+   "id": "P4-4xx-no-order",
+   "checks": [
+    {
+     "name": "refunded, nothing ordered",
+     "ok": true
+    }
+   ],
+   "all_ok": true
+  },
+  {
+   "id": "P5-4xx-after-save",
+   "checks": [
+    {
+     "name": "adopted with its payment, no refund",
+     "ok": true
+    }
+   ],
+   "all_ok": true
+  },
+  {
+   "id": "P6-lookup-down",
+   "checks": [
+    {
+     "name": "unknown, no reversal",
+     "ok": true
+    },
+    {
+     "name": "adopted, no reversal",
+     "ok": true
+    }
+   ],
+   "all_ok": true
+  },
+  {
+   "id": "P7-authorised-5xx",
+   "checks": [
+    {
+     "name": "voided once",
+     "ok": true
+    }
+   ],
+   "all_ok": true
+  }
+ ]
+}
