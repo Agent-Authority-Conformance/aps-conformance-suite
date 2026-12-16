@@ -1,0 +1,623 @@
+{
+  "candidate": "aeoess-nosai-revocation-evidence",
+  "revision": "0.2",
+  "about": "Pinned case map. No fixture is copied here. Every path is relative to its source repository at the commit below.",
+  "sources": {
+    "altrudev": {
+      "repository": "https://github.com/altrudev/revocation-evidence",
+      "commit": "72ec35b4207719eb6c628b92e34112a842b3f276"
+    },
+    "receiptos": {
+      "repository": "https://github.com/pipavlo82/receiptos-verify",
+      "commit": "26625c62b913e57c58ac8ae980bd91f6d2469aff"
+    },
+    "vate": {
+      "repository": "https://github.com/Poke-nushi/Verifiable-Agent-Trust-Envelope",
+      "commit": "0e40d3e7dcfe21c39d0cdc5c6a05701617c23df9"
+    }
+  },
+  "cases": [
+    {
+      "case": "A",
+      "evaluator_inputs": [
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/fixtures/generated/timelines/A.json",
+          "sha256": "a36ae98f8805fd4133495a2431aaf4917b32cbd473a95da51cf71ce115d9c6b2"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/fixtures/generated/timelines/trust.json",
+          "sha256": "9ab109e55435f32caa5feb9e9b72b5b12acdb3b27fc69b128c809e9c673216ab"
+        }
+      ],
+      "expected": {
+        "source": "altrudev",
+        "path": "nosai/expected/A.expected.json",
+        "sha256": "e2c7a3fa2f19f3723e469b0108d20e1db38609f0582119749e7ea29ca41a8301"
+      },
+      "expected_unchanged_since": "cee4706ee8c09b180f0d479a953ffb9f81248166"
+    },
+    {
+      "case": "B",
+      "evaluator_inputs": [
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/fixtures/generated/timelines/B.json",
+          "sha256": "2d63bc9032c539246f04235e48b1321ca90bff874a7414944855d019c978074d"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/fixtures/generated/timelines/trust.json",
+          "sha256": "9ab109e55435f32caa5feb9e9b72b5b12acdb3b27fc69b128c809e9c673216ab"
+        }
+      ],
+      "expected": {
+        "source": "altrudev",
+        "path": "nosai/expected/B.expected.json",
+        "sha256": "364a3af8ba284383a320a9a371dcff3f49608d3394a56e72c5a92e76b2cd8862"
+      },
+      "expected_unchanged_since": "cee4706ee8c09b180f0d479a953ffb9f81248166"
+    },
+    {
+      "case": "C",
+      "evaluator_inputs": [
+        {
+          "source": "altrudev",
+          "path": "nosai/fixtures/C/keys.json",
+          "sha256": "9811d4e2b597cff898863bef89f6bf9aab698a1a7b3535954272dd956d07374c"
+        },
+        {
+          "source": "altrudev",
+          "path": "nosai/fixtures/C/point-log.jsonl",
+          "sha256": "9d8a401ee348836a135911510fb319af9edabd7e490f85e4e9686500a4ad55c0"
+        },
+        {
+          "source": "altrudev",
+          "path": "nosai/fixtures/C/revocation.json",
+          "sha256": "96364e999eb8a845b7b5375a461fa61e88950ec9005309000775a9cc26c69728"
+        }
+      ],
+      "expected": {
+        "source": "altrudev",
+        "path": "nosai/expected/C.expected.json",
+        "sha256": "240b28b0cd46819163b54824f66838a8a316cd2e6aa6c953c51b7b2727463d19"
+      }
+    },
+    {
+      "case": "C-unordered",
+      "evaluator_inputs": [
+        {
+          "source": "altrudev",
+          "path": "nosai/fixtures/C-unordered/ack.json",
+          "sha256": "a95fb0e4b2f103117584482d31bee293592d1fbf0b9af0c12807699c6d8f8f53"
+        },
+        {
+          "source": "altrudev",
+          "path": "nosai/fixtures/C-unordered/admission.json",
+          "sha256": "0fdc414160b998559b0884413d966242eff0b58e768099f85890b0345842a42d"
+        },
+        {
+          "source": "altrudev",
+          "path": "nosai/fixtures/C-unordered/keys.json",
+          "sha256": "03471f7839b3d727ce081fbd219f6d0ea478e5ddcc51b76e05a77cab747e4ec3"
+        },
+        {
+          "source": "altrudev",
+          "path": "nosai/fixtures/C-unordered/revocation.json",
+          "sha256": "96364e999eb8a845b7b5375a461fa61e88950ec9005309000775a9cc26c69728"
+        }
+      ],
+      "expected": {
+        "source": "altrudev",
+        "path": "nosai/expected/C-unordered.expected.json",
+        "sha256": "14b01978001d5848bb3da9ad7c08f935a6bb8aaf5fbbb9739427bfb664510708"
+      }
+    },
+    {
+      "case": "C-control",
+      "evaluator_inputs": [
+        {
+          "source": "altrudev",
+          "path": "runs/2026-12-15-b/run.json",
+          "sha256": "de21526ab3d5f019bcc1b45795beb2a88ff36f05eb245e498aaf3c56a8fd8606"
+        },
+        {
+          "source": "altrudev",
+          "path": "runs/2026-12-15-b/principal-passkey.txt",
+          "sha256": "f7fb51e60dd3a7ecef8dd39c33ddcae92668481e850b3cfea4a6c1e2491b3913"
+        },
+        {
+          "source": "altrudev",
+          "path": "runs/2026-12-15-b/receipt-public-key.txt",
+          "sha256": "245c1d3c916037e42de482b4370c5a2a56770b245bb08b65e8907c1135ba8c3a"
+        },
+        {
+          "source": "altrudev",
+          "path": "runs/2026-12-15-b/receipts.jsonl",
+          "sha256": "ad8a3a912912d9f40c396ea1eb3f94438a2f2cd2128b7749797799787ab4a4d1"
+        },
+        {
+          "source": "altrudev",
+          "path": "runs/2026-12-15-b/witness.json",
+          "sha256": "5ee3e0e59ffeafa22d32a4b6a8fb329a28dafd2a0b0dae4a53834b97197f2b56"
+        }
+      ],
+      "expected": {
+        "source": "altrudev",
+        "path": "nosai/expected/C-control.expected.json",
+        "sha256": "fa65c0a94a5f6b5a4f2b5613ec2c8cedddce8a71a4b6dbb04c3697f15bb22567"
+      }
+    },
+    {
+      "case": "D",
+      "evaluator_inputs": [
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/fixtures/generated/timelines/D.json",
+          "sha256": "c51c353a8c3d1175ce190f7c6479189aefc6f79ae78d4d2bac2cfab7f98d3c44"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/fixtures/generated/timelines/trust.json",
+          "sha256": "9ab109e55435f32caa5feb9e9b72b5b12acdb3b27fc69b128c809e9c673216ab"
+        }
+      ],
+      "expected": {
+        "source": "altrudev",
+        "path": "nosai/expected/D.expected.json",
+        "sha256": "b343c8e0fbc52d8a3f8714866ded0fc405b0baf160fd5d8ecd3a0123a58c7ec4"
+      },
+      "expected_unchanged_since": "cee4706ee8c09b180f0d479a953ffb9f81248166"
+    },
+    {
+      "case": "E1",
+      "evaluator_inputs": [
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E1/input.json",
+          "sha256": "308446d759209f2336350cfe3fc289e047d66e15233f8ab717f623ec31ac9ea2"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E1/lookups/different.jwk.json",
+          "sha256": "481898e2658b02f0f5b7b82f60961c49ccfff73acb9fc513e954999ca8e5a292"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E1/lookups/encryption.jwk.json",
+          "sha256": "f8a24956539b4a197af22e5b1a8520952e2c66615559e5d6b07f55e38bb7f010"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E1/lookups/runtime.spki.pem",
+          "sha256": "842ad6d8b8eb2d47bc38fe6ca792d9ab39145b40f8f61652f8a83d9503c3dd31"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E1/lookups/same.jwk.json",
+          "sha256": "06cf6c17e5a118e3a91b564dead409e6c651406316442bcf76c1427cc7056bd3"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E1/lookups/thumbprint.json",
+          "sha256": "f92e0df327c3fc4963cb475ceeafee10cc4e38c9d73862596b78bc3f6000bd99"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E1/originals/status-3.jws",
+          "sha256": "5f236107cd5e4e47091be5904d10d94f8ed775acb15956bdac32caf10a7d4c41"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E1/originals/status-8.jws",
+          "sha256": "4d76248a4bd0f5f5838835809b41b0d87aae6154b134d5390c076244b9f66b18"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E1/receiver/selection.json",
+          "sha256": "8519115ae5f91d96393880528cf05f925dc8649021da850ec71315dca4471f28"
+        }
+      ],
+      "expected": {
+        "source": "altrudev",
+        "path": "nosai/expected/E1.expected.json",
+        "sha256": "97e838f4e48520a4c1eaab2118428e8149a567e3515fb3ed9df822bba275d9bb"
+      },
+      "reviewer_only": [
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/reviewer/E1/manifest.json",
+          "sha256": "308446d759209f2336350cfe3fc289e047d66e15233f8ab717f623ec31ac9ea2"
+        }
+      ],
+      "expected_unchanged_since": "cee4706ee8c09b180f0d479a953ffb9f81248166"
+    },
+    {
+      "case": "E2-consecutive",
+      "evaluator_inputs": [
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E2-consecutive/input.json",
+          "sha256": "b4e6417c8e7a664a82701d7576c3d0161c12ca52903a7343ce9194a84821f18c"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E2-consecutive/lookups/different.jwk.json",
+          "sha256": "481898e2658b02f0f5b7b82f60961c49ccfff73acb9fc513e954999ca8e5a292"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E2-consecutive/lookups/encryption.jwk.json",
+          "sha256": "f8a24956539b4a197af22e5b1a8520952e2c66615559e5d6b07f55e38bb7f010"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E2-consecutive/lookups/runtime.spki.pem",
+          "sha256": "842ad6d8b8eb2d47bc38fe6ca792d9ab39145b40f8f61652f8a83d9503c3dd31"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E2-consecutive/lookups/same.jwk.json",
+          "sha256": "06cf6c17e5a118e3a91b564dead409e6c651406316442bcf76c1427cc7056bd3"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E2-consecutive/lookups/thumbprint.json",
+          "sha256": "f92e0df327c3fc4963cb475ceeafee10cc4e38c9d73862596b78bc3f6000bd99"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E2-consecutive/originals/status-3.jws",
+          "sha256": "5f236107cd5e4e47091be5904d10d94f8ed775acb15956bdac32caf10a7d4c41"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E2-consecutive/originals/status-8.jws",
+          "sha256": "4d76248a4bd0f5f5838835809b41b0d87aae6154b134d5390c076244b9f66b18"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E2-consecutive/receiver/selection.json",
+          "sha256": "8519115ae5f91d96393880528cf05f925dc8649021da850ec71315dca4471f28"
+        }
+      ],
+      "expected": {
+        "source": "altrudev",
+        "path": "nosai/expected/E2-consecutive.expected.json",
+        "sha256": "50ee385a2b9fa2a77aae45dcc4b98ce265997518324f51fbb2ac91230f59867d"
+      },
+      "expected_unchanged_since": "cee4706ee8c09b180f0d479a953ffb9f81248166"
+    },
+    {
+      "case": "E2-sparse",
+      "evaluator_inputs": [
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E2-sparse/input.json",
+          "sha256": "b4e6417c8e7a664a82701d7576c3d0161c12ca52903a7343ce9194a84821f18c"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E2-sparse/lookups/different.jwk.json",
+          "sha256": "481898e2658b02f0f5b7b82f60961c49ccfff73acb9fc513e954999ca8e5a292"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E2-sparse/lookups/encryption.jwk.json",
+          "sha256": "f8a24956539b4a197af22e5b1a8520952e2c66615559e5d6b07f55e38bb7f010"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E2-sparse/lookups/runtime.spki.pem",
+          "sha256": "842ad6d8b8eb2d47bc38fe6ca792d9ab39145b40f8f61652f8a83d9503c3dd31"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E2-sparse/lookups/same.jwk.json",
+          "sha256": "06cf6c17e5a118e3a91b564dead409e6c651406316442bcf76c1427cc7056bd3"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E2-sparse/lookups/thumbprint.json",
+          "sha256": "f92e0df327c3fc4963cb475ceeafee10cc4e38c9d73862596b78bc3f6000bd99"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E2-sparse/originals/status-3.jws",
+          "sha256": "5f236107cd5e4e47091be5904d10d94f8ed775acb15956bdac32caf10a7d4c41"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E2-sparse/originals/status-8.jws",
+          "sha256": "4d76248a4bd0f5f5838835809b41b0d87aae6154b134d5390c076244b9f66b18"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E2-sparse/receiver/selection.json",
+          "sha256": "8519115ae5f91d96393880528cf05f925dc8649021da850ec71315dca4471f28"
+        }
+      ],
+      "expected": {
+        "source": "altrudev",
+        "path": "nosai/expected/E2-sparse.expected.json",
+        "sha256": "af43a4f0171e210ca150f35492b0cf564e7857da3e14e4cd094148d5cc95a7f8"
+      },
+      "expected_unchanged_since": "cee4706ee8c09b180f0d479a953ffb9f81248166"
+    },
+    {
+      "case": "E3-notice3-only",
+      "evaluator_inputs": [
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E3-notice3-only/input.json",
+          "sha256": "a5d4c7496354ec1de76bd12e9e4738161fad982ba7591813cc389ec32b794363"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E3-notice3-only/lookups/different.jwk.json",
+          "sha256": "481898e2658b02f0f5b7b82f60961c49ccfff73acb9fc513e954999ca8e5a292"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E3-notice3-only/lookups/encryption.jwk.json",
+          "sha256": "f8a24956539b4a197af22e5b1a8520952e2c66615559e5d6b07f55e38bb7f010"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E3-notice3-only/lookups/runtime.spki.pem",
+          "sha256": "842ad6d8b8eb2d47bc38fe6ca792d9ab39145b40f8f61652f8a83d9503c3dd31"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E3-notice3-only/lookups/same.jwk.json",
+          "sha256": "06cf6c17e5a118e3a91b564dead409e6c651406316442bcf76c1427cc7056bd3"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E3-notice3-only/lookups/thumbprint.json",
+          "sha256": "f92e0df327c3fc4963cb475ceeafee10cc4e38c9d73862596b78bc3f6000bd99"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E3-notice3-only/originals/status-3.jws",
+          "sha256": "84ba7193e1d8a273700f3378aa09a42b8a46ace5368d5b58094db47a95da67c5"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E3-notice3-only/originals/status-5.jws",
+          "sha256": "71bd4fab659b2af7d49babff1aaa59214581ed5d14ca723a15d44b024c4d9973"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E3-notice3-only/originals/status-8.jws",
+          "sha256": "cf99a8d27ed5187449ab28568092e03b88bcf8aff7746d574af44dc89b66d392"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E3-notice3-only/receiver/selection.json",
+          "sha256": "3f1e022e10372a6fdb2422c9e5e7d40c8907c51abd7b73b72a8250d68d5f5240"
+        }
+      ],
+      "expected": {
+        "source": "altrudev",
+        "path": "nosai/expected/E3-notice3-only.expected.json",
+        "sha256": "1187ab2c8759cf092656bafcabb4541190cc88fb5cd99eb22dfae7166ebec930"
+      },
+      "reviewer_only": [
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/reviewer/E3-notice3-only/notice3.jws",
+          "sha256": "cf99a8d27ed5187449ab28568092e03b88bcf8aff7746d574af44dc89b66d392"
+        }
+      ],
+      "expected_unchanged_since": "cee4706ee8c09b180f0d479a953ffb9f81248166"
+    },
+    {
+      "case": "E3-manifest-retained",
+      "evaluator_inputs": [
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E3-manifest-retained/input.json",
+          "sha256": "a5d4c7496354ec1de76bd12e9e4738161fad982ba7591813cc389ec32b794363"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E3-manifest-retained/lookups/different.jwk.json",
+          "sha256": "481898e2658b02f0f5b7b82f60961c49ccfff73acb9fc513e954999ca8e5a292"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E3-manifest-retained/lookups/encryption.jwk.json",
+          "sha256": "f8a24956539b4a197af22e5b1a8520952e2c66615559e5d6b07f55e38bb7f010"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E3-manifest-retained/lookups/runtime.spki.pem",
+          "sha256": "842ad6d8b8eb2d47bc38fe6ca792d9ab39145b40f8f61652f8a83d9503c3dd31"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E3-manifest-retained/lookups/same.jwk.json",
+          "sha256": "06cf6c17e5a118e3a91b564dead409e6c651406316442bcf76c1427cc7056bd3"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E3-manifest-retained/lookups/thumbprint.json",
+          "sha256": "f92e0df327c3fc4963cb475ceeafee10cc4e38c9d73862596b78bc3f6000bd99"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E3-manifest-retained/originals/status-3.jws",
+          "sha256": "84ba7193e1d8a273700f3378aa09a42b8a46ace5368d5b58094db47a95da67c5"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E3-manifest-retained/originals/status-5.jws",
+          "sha256": "71bd4fab659b2af7d49babff1aaa59214581ed5d14ca723a15d44b024c4d9973"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E3-manifest-retained/originals/status-8.jws",
+          "sha256": "cf99a8d27ed5187449ab28568092e03b88bcf8aff7746d574af44dc89b66d392"
+        },
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E3-manifest-retained/receiver/selection.json",
+          "sha256": "3f1e022e10372a6fdb2422c9e5e7d40c8907c51abd7b73b72a8250d68d5f5240"
+        }
+      ],
+      "expected": {
+        "source": "altrudev",
+        "path": "nosai/expected/E3-manifest-retained.expected.json",
+        "sha256": "5ef82695309a3fd8003501926b4cabcabfa4a979da81120582f48a6c9362c67d"
+      },
+      "reviewer_only": [
+        {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/reviewer/E3-manifest-retained/manifest.json",
+          "sha256": "36d8b0942c68227e9a2e33a0d237d6c1ff752a21a840b0695dcdd3a4528f7090"
+        }
+      ],
+      "expected_unchanged_since": "cee4706ee8c09b180f0d479a953ffb9f81248166"
+    },
+    {
+      "case": "F",
+      "evaluator_inputs": [
+        {
+          "source": "altrudev",
+          "path": "runs/2026-12-15-a/run.json",
+          "sha256": "dd49647989a64b34fdbce46adf6c535109c0b090a1c69fee4023be147232f914"
+        },
+        {
+          "source": "altrudev",
+          "path": "runs/2026-12-15-a/principal-passkey.txt",
+          "sha256": "f7fb51e60dd3a7ecef8dd39c33ddcae92668481e850b3cfea4a6c1e2491b3913"
+        },
+        {
+          "source": "altrudev",
+          "path": "runs/2026-12-15-a/receipt-public-key.txt",
+          "sha256": "245c1d3c916037e42de482b4370c5a2a56770b245bb08b65e8907c1135ba8c3a"
+        },
+        {
+          "source": "altrudev",
+          "path": "runs/2026-12-15-a/receipts.jsonl",
+          "sha256": "35903ff80fa89d45130aeba6abe2b134c0e179e9b893c1c6ef2fa17fe111eace"
+        },
+        {
+          "source": "altrudev",
+          "path": "runs/2026-12-15-a/witness.json",
+          "sha256": "5ee3e0e59ffeafa22d32a4b6a8fb329a28dafd2a0b0dae4a53834b97197f2b56"
+        }
+      ],
+      "expected": {
+        "source": "altrudev",
+        "path": "nosai/expected/F.expected.json",
+        "sha256": "33fcd1e2f47c7695a80c9b06f7b2e0f28638fdefd621fb4cab990f7f33406132"
+      }
+    },
+    {
+      "case": "F2",
+      "evaluator_inputs": [
+        {
+          "source": "altrudev",
+          "path": "nosai/fixtures/F2/gate-excerpt.jsonl",
+          "sha256": "21e3ff7124d9b836ef439c699c3fe321f6527415b39f74d6eed47a7a6a077f51"
+        },
+        {
+          "source": "altrudev",
+          "path": "nosai/fixtures/F2/gate-public-key.txt",
+          "sha256": "b7a192871c08b85ada50585d2b5b783e8ac68dd359e43f51f763d484c3074a75"
+        },
+        {
+          "source": "altrudev",
+          "path": "runs/2026-12-15-a/run.json",
+          "sha256": "dd49647989a64b34fdbce46adf6c535109c0b090a1c69fee4023be147232f914"
+        },
+        {
+          "source": "altrudev",
+          "path": "runs/2026-12-15-a/principal-passkey.txt",
+          "sha256": "f7fb51e60dd3a7ecef8dd39c33ddcae92668481e850b3cfea4a6c1e2491b3913"
+        },
+        {
+          "source": "altrudev",
+          "path": "runs/2026-12-15-a/receipt-public-key.txt",
+          "sha256": "245c1d3c916037e42de482b4370c5a2a56770b245bb08b65e8907c1135ba8c3a"
+        },
+        {
+          "source": "altrudev",
+          "path": "runs/2026-12-15-a/receipts.jsonl",
+          "sha256": "35903ff80fa89d45130aeba6abe2b134c0e179e9b893c1c6ef2fa17fe111eace"
+        },
+        {
+          "source": "altrudev",
+          "path": "runs/2026-12-15-a/witness.json",
+          "sha256": "5ee3e0e59ffeafa22d32a4b6a8fb329a28dafd2a0b0dae4a53834b97197f2b56"
+        }
+      ],
+      "expected": {
+        "source": "altrudev",
+        "path": "nosai/expected/F2.expected.json",
+        "sha256": "816343bbe1814053f2c598e0a61b60894f2ebfce85f5ffbb3eafb4bd08d04987"
+      }
+    }
+  ],
+  "follow_up": {
+    "name": "E3-follow-up",
+    "base_case": "E3-manifest-retained",
+    "base_case_unchanged": true,
+    "status": "proposed in the thread, results reported by its participants, not run by the submitter",
+    "steps": [
+      {
+        "step": 1,
+        "change": "none",
+        "evaluator_result": "none_observed",
+        "reviewer_check": {
+          "retained_manifest": {
+            "source": "receiptos",
+            "path": "research/nosai-revocation-v1/observed/reviewer/E3-manifest-retained/manifest.json",
+            "sha256": "36d8b0942c68227e9a2e33a0d237d6c1ff752a21a840b0695dcdd3a4528f7090"
+          },
+          "notice": 2,
+          "retained_sha256": "c8c1a51f04c4035366612b557a00e8621eb1ed3dd361f23072a987bc8e2dacb5",
+          "supplied_sha256": "71bd4fab659b2af7d49babff1aaa59214581ed5d14ca723a15d44b024c4d9973",
+          "result": "digest_mismatch"
+        },
+        "interval_revocation_status": "unknown"
+      },
+      {
+        "step": 2,
+        "change": "the retained manifest becomes input.json, notices unchanged",
+        "input_manifest": {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/reviewer/E3-manifest-retained/manifest.json",
+          "sha256": "36d8b0942c68227e9a2e33a0d237d6c1ff752a21a840b0695dcdd3a4528f7090"
+        },
+        "evaluator_result": "invalid_input_or_history"
+      },
+      {
+        "step": 3,
+        "change": "step 2, with supplied notice 2 replaced by the original signed notice 2",
+        "replacement": {
+          "source": "receiptos",
+          "path": "research/nosai-revocation-v1/observed/inputs/E3-control/originals/status-5.jws",
+          "sha256": "c8c1a51f04c4035366612b557a00e8621eb1ed3dd361f23072a987bc8e2dacb5"
+        },
+        "evaluator_result": "key_revoked",
+        "also_check": [
+          {
+            "field": "first_revocation_sha256",
+            "where": "the observation for notice 3",
+            "equals": "c8c1a51f04c4035366612b557a00e8621eb1ed3dd361f23072a987bc8e2dacb5"
+          },
+          {
+            "field": "first_revocation_sha256",
+            "where": "the same-spki result",
+            "equals": "c8c1a51f04c4035366612b557a00e8621eb1ed3dd361f23072a987bc8e2dacb5"
+          }
+        ],
+        "note": "notice 3 still states active"
+      }
+    ]
+  }
+}
