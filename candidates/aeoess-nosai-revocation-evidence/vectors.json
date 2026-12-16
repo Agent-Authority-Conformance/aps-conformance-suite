@@ -1,11 +1,11 @@
 {
   "candidate": "aeoess-nosai-revocation-evidence",
-  "revision": "0.1",
+  "revision": "0.2",
   "about": "Pinned case map. No fixture is copied here. Every path is relative to its source repository at the commit below.",
   "sources": {
     "altrudev": {
       "repository": "https://github.com/altrudev/revocation-evidence",
-      "commit": "fc5e3009f5f9d4bb0e54e7f42a7b3b56431b18de"
+      "commit": "72ec35b4207719eb6c628b92e34112a842b3f276"
     },
     "receiptos": {
       "repository": "https://github.com/pipavlo82/receiptos-verify",
@@ -111,7 +111,7 @@
       "expected": {
         "source": "altrudev",
         "path": "nosai/expected/C-unordered.expected.json",
-        "sha256": "c11fd682d20c630ee2c3f35273b6a74e0f1e2d7466c74f8ad6a398c6d3f091be"
+        "sha256": "14b01978001d5848bb3da9ad7c08f935a6bb8aaf5fbbb9739427bfb664510708"
       }
     },
     {
@@ -146,7 +146,7 @@
       "expected": {
         "source": "altrudev",
         "path": "nosai/expected/C-control.expected.json",
-        "sha256": "703ae8dfaba9bf047be54213aa1427a6abcbd9dd6a1e8309f38a1b8c42f23b7d"
+        "sha256": "fa65c0a94a5f6b5a4f2b5613ec2c8cedddce8a71a4b6dbb04c3697f15bb22567"
       }
     },
     {

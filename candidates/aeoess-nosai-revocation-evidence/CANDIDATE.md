@@ -20,7 +20,7 @@ The expected results in `altrudev/revocation-evidence` at the commit below. They
 
 | source | commit | license |
 |---|---|---|
-| [altrudev/revocation-evidence](https://github.com/altrudev/revocation-evidence/tree/fc5e3009f5f9d4bb0e54e7f42a7b3b56431b18de/nosai) | `fc5e3009f5f9d4bb0e54e7f42a7b3b56431b18de` | MIT |
+| [altrudev/revocation-evidence](https://github.com/altrudev/revocation-evidence/tree/72ec35b4207719eb6c628b92e34112a842b3f276/nosai) | `72ec35b4207719eb6c628b92e34112a842b3f276` | MIT |
 | [pipavlo82/receiptos-verify](https://github.com/pipavlo82/receiptos-verify/tree/26625c62b913e57c58ac8ae980bd91f6d2469aff/research/nosai-revocation-v1) | `26625c62b913e57c58ac8ae980bd91f6d2469aff` | Apache-2.0 |
 | [Poke-nushi/Verifiable-Agent-Trust-Envelope](https://github.com/Poke-nushi/Verifiable-Agent-Trust-Envelope/tree/0e40d3e7dcfe21c39d0cdc5c6a05701617c23df9) | `0e40d3e7dcfe21c39d0cdc5c6a05701617c23df9` | Apache-2.0 |
 
@@ -46,7 +46,7 @@ This file and `vectors.json` are Apache-2.0. The linked files keep their own lic
 | F | Two effects after the revocation through a second approver | Does a complete log at one approver hide them? |
 | F2 | The gate's own receipts for the same run | When was the work behind F admitted? |
 
-**E3 follow-up.** It starts from `E3-manifest-retained`, which stays unchanged. Step 1 runs it as supplied. Step 2 uses the retained manifest as the input. Step 3 also restores the original signed notice 2. Step 3 checks that `first_revocation_sha256` equals the retained digest of notice 2 in both places where the reader reports it.
+**E3 follow-up.** It starts from `E3-manifest-retained`, which stays unchanged. Step 1 runs it as supplied. Step 2 uses the retained manifest as the input. Step 3 also restores the original signed notice 2. Step 3 checks that `first_revocation_sha256` equals the retained digest of notice 2 in the observation for notice 3 and in the `same-spki` lookup result.
 
 ## How to run
 
@@ -61,12 +61,12 @@ Fetch the files named in `vectors.json` at their commits and compare each SHA-25
 - Author-produced, Mode B, 2026-12-16, the F2 gate excerpt only, meaning signatures, chain and final hash. Same runner and same condition ([comment](https://github.com/NOSAI-Federation/community/discussions/2#discussioncomment-20442087)).
 - No APS implementation has been run on these cases.
 
-## Open questions
+## Changes after review
 
-1. `C-unordered.expected.json` gives `in_flight: no`. The submitter's reading is `unknown`, because the supplied records do not order the events.
-2. `C-control.expected.json` gives `revocation_enforced: established`. The submitter's reading limits that to the two refusals by the Umbrella approver, because the gate itself did not enforce the revocation.
+Valentyn Rukhaylo changed two expected results after the review of revision 0.1. The pin moved from `fc5e3009` to `72ec35b4`. The other files are unchanged between the two commits ([comment](https://github.com/NOSAI-Federation/community/discussions/2#discussioncomment-20449882)).
 
-Both were raised in the discussion and are unchanged at the pinned commit. The expected files are recorded as published.
+1. `C-unordered.expected.json` now gives `in_flight: unknown`. It gave `no`. The supplied records do not order the admission against the revocation or the acknowledgment.
+2. `C-control.expected.json` now separates two findings. `refused_by_approver` is established by Umbrella's signed log. `enforced_by_gate` is not established, because a second approver was still on the gate and Umbrella answered first. Revision 0.1 pinned a file that gave `revocation_enforced: established`.
 
 ## Known limitations
 
