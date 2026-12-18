@@ -1,0 +1,8 @@
+{
+  "cv": "Fictional candidate 01. Skills: weaving, pottery.",
+  "grant": {"provider": "A", "remaining": 1},
+  "cases": [
+    {"request": "A", "decision": "allow", "calls": {"A": 1, "B": 0}},
+    {"request": "B", "decision": "deny", "calls": {"A": 0, "B": 0}}
+  ]
+}
