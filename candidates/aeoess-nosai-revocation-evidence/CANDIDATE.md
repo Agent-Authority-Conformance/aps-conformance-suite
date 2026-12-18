@@ -68,6 +68,17 @@ Valentyn Rukhaylo changed two expected results after the review of revision 0.1.
 1. `C-unordered.expected.json` now gives `in_flight: unknown`. It gave `no`. The supplied records do not order the admission against the revocation or the acknowledgment.
 2. `C-control.expected.json` now separates two findings. `refused_by_approver` is established by Umbrella's signed log. `enforced_by_gate` is not established, because a second approver was still on the gate and Umbrella answered first. Revision 0.1 pinned a file that gave `revocation_enforced: established`.
 
+## Open: source reassessment of 17 December
+
+On 17 December Valentyn Rukhaylo revised his published interpretation of both recorded runs ([REAL-RUN.md at `52333fbe`](https://github.com/altrudev/revocation-evidence/blob/52333fbeb54764ff754ea36eaaede190a083df1e/REAL-RUN.md)). In each run the revocation time was recorded only by the phone that signed it, without an independent witness to that time. The revised run files give `revocation_issued: NOT_ESTABLISHED (time_not_witnessed)` for both runs. For the run behind F and F2 they also give `no_effect_after_revocation: NOT_ESTABLISHED (effect_not_orderable)`.
+
+The case files pinned here at `72ec35b` predate that reassessment and remain unchanged at the source's current head, `4051c93`:
+
+- F and F2 retain `revocation_issued: established` and `no_effect_after_revocation: contradicted`. F2 also retains its earlier `post_revocation_admission_without_notice` classification and its `must_not` assertion that both calls were admitted after revocation.
+- C-control retains `revocation_issued: established`.
+
+This note records the discrepancy without changing the candidate's pinned fixtures or expected results. The affected historical expectations must not be presented as agreement with the source's revised interpretation. Once the source case files are updated, the next candidate revision will pin them and document the changed expectations. The original files remain in the candidate's history.
+
 ## Known limitations
 
 - A, B, D, C, C-unordered and the E cases are synthetic and use test keys. C-control, F and F2 come from two recorded runs of one setup.
