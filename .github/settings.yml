@@ -1,0 +1,11 @@
+# Read by the Settings app (https://github.com/repository-settings/app), which
+# applies this file whenever it changes on the default branch.
+#
+# The security settings (secret scanning, push protection, Dependabot alerts
+# and Dependabot security updates) are inherited from .github/settings.yml in
+# the organization's .github repository. A change made there reaches this
+# repository the next time this file changes, so touch this file after one.
+#
+# Add a section below only for something specific to this repository. Access
+# is managed by CLOWarden, so do not add collaborators or teams here.
+_extends: .github
