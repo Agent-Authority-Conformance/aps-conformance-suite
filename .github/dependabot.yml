@@ -4,11 +4,33 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+      github-actions-version:
+        applies-to: version-updates
+        patterns:
+          - "*"
 
   - package-ecosystem: npm
     directory: "/"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+      npm-version:
+        applies-to: version-updates
+        patterns:
+          - "*"
     ignore:
       # The conformance target is not a dependency to keep current. Which
       # revision of agent-passport-system this corpus is checked against is a
@@ -26,3 +48,14 @@ updates:
     directory: "/fixtures/canonical-bytes/crossrun/rust-jcs-admit"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      cargo-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+      cargo-version:
+        applies-to: version-updates
+        patterns:
+          - "*"
