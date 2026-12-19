@@ -49,7 +49,7 @@ jobs:
       UPSTREAM_BRANCH: main
       FILES: "aps-byte-match-receipt.json ctef-byte-match-receipt.json ctef-vectors.json"
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Compare upstream against the most recent record
         id: diff
