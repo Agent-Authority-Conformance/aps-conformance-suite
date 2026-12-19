@@ -1,0 +1,139 @@
+{
+ "profile": "aps-action-ref-v2-input-validation",
+ "clause": "REQ-4.1-3",
+ "note": "草案 §4.1 REQ-4.1-3 的六个子句各成一组：未知成员、重复成员、非 I-JSON 值、非规范 scope 数组、非法时间戳、非法十六进制字段；全部落在八成员 aps-action-ref-v2 对象上。判定次序为本件声明（重复名→未知→非 I-JSON→时间戳→十六进制→scope），不是草案规定。对象本身的成员清单取自对方 docs/ID-COVERAGE.md 对 48 个 v2 输入对象的描述。",
+ "cases": [
+  {
+   "id": "v2-object-well-formed",
+   "input": "{\"agent_id\":\"did:key:z6MkExampleAgent\",\"action_type\":\"repo:merge\",\"target\":\"https://example.org/repo/pull/1\",\"payload_ref\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issued_at\":\"2026-11-29T00:00:00.000Z\",\"nonce\":\"0123456789abcdef0123456789abcdef\",\"scope_required\":[\"repo:read\"],\"profile\":\"aps-action-ref-v2\"}",
+   "expect": "ACCEPT",
+   "why": "基线：八成员齐全、时间戳三小数位大写 Z、两个十六进制字段长度与小写正确、scope 已排序且 NFC"
+  },
+  {
+   "id": "unknown-member",
+   "input": "{\"agent_id\":\"did:key:z6MkExampleAgent\",\"action_type\":\"repo:merge\",\"target\":\"https://example.org/repo/pull/1\",\"payload_ref\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issued_at\":\"2026-11-29T00:00:00.000Z\",\"nonce\":\"0123456789abcdef0123456789abcdef\",\"scope_required\":[\"repo:read\"],\"profile\":\"aps-action-ref-v2\",\"scope\":[\"repo:read\"]}",
+   "expect": "REJECT",
+   "why": "多一个成员名即拒；这是 4.1-3 的第一句，与“值不合法”分开计"
+  },
+  {
+   "id": "unknown-member-typo",
+   "input": "{\"agent_id\":\"did:key:z6MkExampleAgent\",\"action_type\":\"repo:merge\",\"target\":\"https://example.org/repo/pull/1\",\"payload_ref\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issued_at\":\"2026-11-29T00:00:00.000Z\",\"nonce\":\"0123456789abcdef0123456789abcdef\",\"scope_required\":[\"repo:read\"],\"profile\":\"aps-action-ref-v2\",\"nonce_\":\"0123456789abcdef0123456789abcdef\"}",
+   "expect": "REJECT",
+   "why": "名字拼错同样是未知成员——宽松实现会把它当成可忽略的附加字段"
+  },
+  {
+   "id": "duplicate-member-raw",
+   "input": "{\"agent_id\":\"did:key:z6MkExampleAgent\",\"agent_id\":\"did:key:z6MkOther\",\"action_type\":\"repo:merge\",\"target\":\"https://example.org/repo/pull/1\",\"payload_ref\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issued_at\":\"2026-11-29T00:00:00.000Z\",\"nonce\":\"0123456789abcdef0123456789abcdef\",\"scope_required\":[\"repo:read\"],\"profile\":\"aps-action-ref-v2\"}",
+   "expect": "REJECT",
+   "why": "重复名只在文本层可见，转成普通 map 后就消失了；这条要求必须在解析前判"
+  },
+  {
+   "id": "non-ijson-int",
+   "input": "{\"agent_id\":9007199254740993,\"action_type\":\"repo:merge\",\"target\":\"https://example.org/repo/pull/1\",\"payload_ref\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issued_at\":\"2026-11-29T00:00:00.000Z\",\"nonce\":\"0123456789abcdef0123456789abcdef\",\"scope_required\":[\"repo:read\"],\"profile\":\"aps-action-ref-v2\"}",
+   "expect": "REJECT",
+   "why": "2^53-1 以外的整数在双精度里不可表示，取整等于改数据；判“非 I-JSON 值”"
+  },
+  {
+   "id": "timestamp-lowercase-z",
+   "input": "{\"agent_id\":\"did:key:z6MkExampleAgent\",\"action_type\":\"repo:merge\",\"target\":\"https://example.org/repo/pull/1\",\"payload_ref\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issued_at\":\"2026-11-29T00:00:00.000z\",\"nonce\":\"0123456789abcdef0123456789abcdef\",\"scope_required\":[\"repo:read\"],\"profile\":\"aps-action-ref-v2\"}",
+   "expect": "REJECT",
+   "why": "小写 z 是常见放宽，草案形状要求大写"
+  },
+  {
+   "id": "timestamp-lowercase-t",
+   "input": "{\"agent_id\":\"did:key:z6MkExampleAgent\",\"action_type\":\"repo:merge\",\"target\":\"https://example.org/repo/pull/1\",\"payload_ref\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issued_at\":\"2026-11-29t00:00:00.000Z\",\"nonce\":\"0123456789abcdef0123456789abcdef\",\"scope_required\":[\"repo:read\"],\"profile\":\"aps-action-ref-v2\"}",
+   "expect": "REJECT",
+   "why": "小写 t 同属形状不符"
+  },
+  {
+   "id": "timestamp-offset",
+   "input": "{\"agent_id\":\"did:key:z6MkExampleAgent\",\"action_type\":\"repo:merge\",\"target\":\"https://example.org/repo/pull/1\",\"payload_ref\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issued_at\":\"2026-11-29T08:00:00.000+08:00\",\"nonce\":\"0123456789abcdef0123456789abcdef\",\"scope_required\":[\"repo:read\"],\"profile\":\"aps-action-ref-v2\"}",
+   "expect": "REJECT",
+   "why": "带偏移即非该形状；换算成 UTC 再接受属于“重规整化”"
+  },
+  {
+   "id": "timestamp-second-precision",
+   "input": "{\"agent_id\":\"did:key:z6MkExampleAgent\",\"action_type\":\"repo:merge\",\"target\":\"https://example.org/repo/pull/1\",\"payload_ref\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issued_at\":\"2026-11-29T00:00:00Z\",\"nonce\":\"0123456789abcdef0123456789abcdef\",\"scope_required\":[\"repo:read\"],\"profile\":\"aps-action-ref-v2\"}",
+   "expect": "REJECT",
+   "why": "少小数位；补 .000 再接受是另一种重规整化"
+  },
+  {
+   "id": "timestamp-six-fraction",
+   "input": "{\"agent_id\":\"did:key:z6MkExampleAgent\",\"action_type\":\"repo:merge\",\"target\":\"https://example.org/repo/pull/1\",\"payload_ref\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issued_at\":\"2026-11-29T00:00:00.000000Z\",\"nonce\":\"0123456789abcdef0123456789abcdef\",\"scope_required\":[\"repo:read\"],\"profile\":\"aps-action-ref-v2\"}",
+   "expect": "REJECT",
+   "why": "多小数位；截断到三位会改变原文"
+  },
+  {
+   "id": "hex-payload-uppercase",
+   "input": "{\"agent_id\":\"did:key:z6MkExampleAgent\",\"action_type\":\"repo:merge\",\"target\":\"https://example.org/repo/pull/1\",\"payload_ref\":\"0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\",\"issued_at\":\"2026-11-29T00:00:00.000Z\",\"nonce\":\"0123456789abcdef0123456789abcdef\",\"scope_required\":[\"repo:read\"],\"profile\":\"aps-action-ref-v2\"}",
+   "expect": "REJECT",
+   "why": "大写十六进制；不拒就会让同一摘要出现两种字节串"
+  },
+  {
+   "id": "hex-payload-short",
+   "input": "{\"agent_id\":\"did:key:z6MkExampleAgent\",\"action_type\":\"repo:merge\",\"target\":\"https://example.org/repo/pull/1\",\"payload_ref\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde\",\"issued_at\":\"2026-11-29T00:00:00.000Z\",\"nonce\":\"0123456789abcdef0123456789abcdef\",\"scope_required\":[\"repo:read\"],\"profile\":\"aps-action-ref-v2\"}",
+   "expect": "REJECT",
+   "why": "位数不足，长度本身是判据之一"
+  },
+  {
+   "id": "hex-nonce-uppercase",
+   "input": "{\"agent_id\":\"did:key:z6MkExampleAgent\",\"action_type\":\"repo:merge\",\"target\":\"https://example.org/repo/pull/1\",\"payload_ref\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issued_at\":\"2026-11-29T00:00:00.000Z\",\"nonce\":\"0123456789ABCDEF0123456789ABCDEF\",\"scope_required\":[\"repo:read\"],\"profile\":\"aps-action-ref-v2\"}",
+   "expect": "REJECT",
+   "why": "nonce 同规格，32 位小写"
+  },
+  {
+   "id": "hex-nonce-nonhex",
+   "input": "{\"agent_id\":\"did:key:z6MkExampleAgent\",\"action_type\":\"repo:merge\",\"target\":\"https://example.org/repo/pull/1\",\"payload_ref\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issued_at\":\"2026-11-29T00:00:00.000Z\",\"nonce\":\"0123456789abcdef0123456789abcdeg\",\"scope_required\":[\"repo:read\"],\"profile\":\"aps-action-ref-v2\"}",
+   "expect": "REJECT",
+   "why": "非十六进制字符，长度对但内容不对"
+  },
+  {
+   "id": "scope-not-array",
+   "input": "{\"agent_id\":\"did:key:z6MkExampleAgent\",\"action_type\":\"repo:merge\",\"target\":\"https://example.org/repo/pull/1\",\"payload_ref\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issued_at\":\"2026-11-29T00:00:00.000Z\",\"nonce\":\"0123456789abcdef0123456789abcdef\",\"scope_required\":\"repo:read\",\"profile\":\"aps-action-ref-v2\"}",
+   "expect": "REJECT",
+   "why": "单字符串不是数组；宽松实现会包成一项"
+  },
+  {
+   "id": "scope-non-string",
+   "input": "{\"agent_id\":\"did:key:z6MkExampleAgent\",\"action_type\":\"repo:merge\",\"target\":\"https://example.org/repo/pull/1\",\"payload_ref\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issued_at\":\"2026-11-29T00:00:00.000Z\",\"nonce\":\"0123456789abcdef0123456789abcdef\",\"scope_required\":[1],\"profile\":\"aps-action-ref-v2\"}",
+   "expect": "REJECT",
+   "why": "数组元素必须是字符串"
+  },
+  {
+   "id": "scope-unsorted",
+   "input": "{\"agent_id\":\"did:key:z6MkExampleAgent\",\"action_type\":\"repo:merge\",\"target\":\"https://example.org/repo/pull/1\",\"payload_ref\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issued_at\":\"2026-11-29T00:00:00.000Z\",\"nonce\":\"0123456789abcdef0123456789abcdef\",\"scope_required\":[\"repo:write\",\"repo:read\"],\"profile\":\"aps-action-ref-v2\"}",
+   "expect": "REJECT",
+   "why": "按 UTF-8 字节序未排序；排序与否决定规范化字节串"
+  },
+  {
+   "id": "scope-duplicate",
+   "input": "{\"agent_id\":\"did:key:z6MkExampleAgent\",\"action_type\":\"repo:merge\",\"target\":\"https://example.org/repo/pull/1\",\"payload_ref\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issued_at\":\"2026-11-29T00:00:00.000Z\",\"nonce\":\"0123456789abcdef0123456789abcdef\",\"scope_required\":[\"repo:read\",\"repo:read\"],\"profile\":\"aps-action-ref-v2\"}",
+   "expect": "REJECT",
+   "why": "同一项重复出现，长度会泄漏进摘要"
+  },
+  {
+   "id": "scope-not-nfc",
+   "input": "{\"agent_id\":\"did:key:z6MkExampleAgent\",\"action_type\":\"repo:merge\",\"target\":\"https://example.org/repo/pull/1\",\"payload_ref\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issued_at\":\"2026-11-29T00:00:00.000Z\",\"nonce\":\"0123456789abcdef0123456789abcdef\",\"scope_required\":[\"é\"],\"profile\":\"aps-action-ref-v2\"}",
+   "expect": "REJECT",
+   "why": "e + 组合记号是 NFD；不归一就会与 é 产出两种字节串"
+  },
+  {
+   "id": "scope-astral-sorted",
+   "input": "{\"agent_id\":\"did:key:z6MkExampleAgent\",\"action_type\":\"repo:merge\",\"target\":\"https://example.org/repo/pull/1\",\"payload_ref\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issued_at\":\"2026-11-29T00:00:00.000Z\",\"nonce\":\"0123456789abcdef0123456789abcdef\",\"scope_required\":[\"repo:read\",\"😀\"],\"profile\":\"aps-action-ref-v2\"}",
+   "expect": "ACCEPT",
+   "why": "正对照：星平面字符按 UTF-8 字节排在 ASCII 之后，这种排序是对的，别被“看着不像字母”判掉"
+  },
+  {
+   "id": "scope-two-sorted",
+   "input": "{\"agent_id\":\"did:key:z6MkExampleAgent\",\"action_type\":\"repo:merge\",\"target\":\"https://example.org/repo/pull/1\",\"payload_ref\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issued_at\":\"2026-11-29T00:00:00.000Z\",\"nonce\":\"0123456789abcdef0123456789abcdef\",\"scope_required\":[\"a:x\",\"b:y\"],\"profile\":\"aps-action-ref-v2\"}",
+   "expect": "ACCEPT",
+   "why": "正对照：多项且有序"
+  },
+  {
+   "id": "not-json",
+   "input": "not json at all",
+   "expect": "REJECT",
+   "why": "连 JSON 都不是；作为解析层兜底，避免把“解析失败”误记成某个子句"
+  }
+ ]
+}
