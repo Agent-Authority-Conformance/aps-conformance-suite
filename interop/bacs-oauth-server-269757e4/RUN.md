@@ -11,14 +11,14 @@
 | field | value |
 |---|---|
 | who ran it | Ilja Radusch (bacs-oauth-server maintainer) |
-| date | not stated in the report, which was posted 2026-12-16 (UTC) |
+| date | 2026-12-16 (UTC), for both runs, as the runner confirmed on [#296](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/pull/296) |
 | run mode | Mode A, reproduction: each candidate's own `check.py` run on outcomes this implementation issued. The report marks which cases were observed and which are code-derived. |
 | implementation name | bacs-oauth-server |
 | implementation repo and commit | private repository, commit `269757e4` (short form, as reported). The report states the same server behaviour as `a729c1f9` on every path it covers. |
 | corpus reference | https://github.com/Agent-Authority-Conformance/aps-conformance-suite @ d5c0738b8854db1732cd6091cf35c6eee915a2d6: `candidates/aeoess-oauth-actor-profile-editors-copy` and `candidates/aeoess-oauth-actor-profile-required-delegation` (revision 3). The report also gives a summary for `candidates/aeoess-oauth-actor-profile`. |
 | per-vector result | in the report below, as the runner's tables |
 | verbatim command and output | not supplied in the report. The tables are the runner's summary. |
-| environment | not stated in the report |
+| environment | a local server on a throwaway database, overlay clients for the floor and a shared registration, DPoP on every token request of the capture (the report's Run paragraph, confirmed by the runner on [#296](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/pull/296)). Language, runtime and operating system versions are not stated. |
 | author-produced or independent | author-produced: run by the maintainer of the implementation under test, against his own server. Not independent. |
 | suspected defective vectors | none named. The report explains that the three `AC-05-req` cases of the editor's-copy candidate assume an authorization code was issued, while this server refuses before issuing one, and that the required-delegation candidate covers that behaviour. |
 
