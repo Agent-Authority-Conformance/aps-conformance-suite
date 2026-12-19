@@ -230,6 +230,7 @@ own mode, authorship and pins; open it to read them.
 | `interop/attenu-guard-0.6.1` | [`SOURCE.md`](interop/attenu-guard-0.6.1/SOURCE.md) |
 | `interop/attenu-guard-0.8.0` | [`SOURCE.md`](interop/attenu-guard-0.8.0/SOURCE.md) |
 | `interop/authelia-oauth2-provider-0.4.3-pk` | [`RUN.md`](interop/authelia-oauth2-provider-0.4.3-pk/RUN.md) |
+| `interop/bacs-oauth-server-269757e4` | [`RUN.md`](interop/bacs-oauth-server-269757e4/RUN.md) |
 | `interop/bacs-oauth-server-8c61947c` | [`RUN.md`](interop/bacs-oauth-server-8c61947c/RUN.md) |
 | `interop/bernstein-trace-v0.2-32bfc80` | [`README.md`](interop/bernstein-trace-v0.2-32bfc80/README.md) |
 | `interop/ca2a-validity-window-d3db81c` | [`RUN.md`](interop/ca2a-validity-window-d3db81c/RUN.md) |
