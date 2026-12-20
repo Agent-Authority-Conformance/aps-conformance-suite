@@ -1,0 +1,19 @@
+502,504c502,505
+<     # Step 2a, every presented scope_boundary is readable: the leaf and every
+<     # document in /vaidChain. A chain document whose boundary is not yet
+<     # shape-valid is left to step 3, where authenticate_v4 reports it unparseable.
+---
+>     # Step 2a, the leaf's scope_boundary is readable (extension sec. 5 2a at
+>     # vaid 5426d98: leaf only). Chain documents are checked at 3a, each only
+>     # after its own authenticity and expiry are settled (scope.md S.10, per
+>     # document order).
+508,511d508
+<     for d in (chain or []):
+<         b = d.get("scope_boundary")
+<         if boundary_shape_ok_v4(b) and not boundary_evaluable_v4(b):
+<             return Verdict("fail", "unknown_scope_kind", "2a", f"chain document {d.get('vaid_id')!r}", steps)
+539a537,540
+>         # Step 3a, this ancestor's boundary is readable, reached only after its
+>         # own signature and expiry cleared above.
+>         if not boundary_evaluable_v4(p["scope_boundary"]):
+>             return Verdict("fail", "unknown_scope_kind", "3a", f"ancestor {p['vaid_id']}", steps)

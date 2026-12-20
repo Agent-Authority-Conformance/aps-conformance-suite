@@ -1,0 +1,5 @@
+OK  control: vector 01 unchanged                                   old=(pass,None,step None) new=(pass,None,step None)
+OK  ancestor authentic, unknown kind (3a)                          old=(fail,unknown_scope_kind,step 2a) new=(fail,unknown_scope_kind,step 3a)
+OK  ancestor inauthentic AND unknown kind (Q2, vaid 5426d98 3a)    old=(fail,unknown_scope_kind,step 2a) new=(fail,inauthentic,step 3)
+OK  presented document outside the lineage, unknown kind (3a scope) old=(fail,unknown_scope_kind,step 2a) new=(pass,None,step None)
+PASS
