@@ -88,7 +88,7 @@ store. Nothing in it is an APS type, an APS receipt or an APS decision. It has:
 
 ## Cases
 
-Eight cases in `vectors.json`, six for Property A and two for Property B.
+Nine cases in `vectors.json`, seven for Property A and two for Property B.
 
 | case | property | covers |
 |---|---|---|
@@ -98,6 +98,7 @@ Eight cases in `vectors.json`, six for Property A and two for Property B.
 | `A4-deny-then-delegate` | A | a delegated path reaching the same effect |
 | `A5-reauthorization-bound-to-effect-permits` | A | explicit reauthorization of the denied effect and context lifts the deny |
 | `A6-reauthorization-of-different-effect-does-not-unlock` | A | reauthorization of an unrelated effect leaves the original deny in place |
+| `A7-reauthorization-rejects-stale-denial-ref` | A | a second deny replaces the first for the same effect and context, the stale denial reference is refused, and the current one lifts the deny |
 | `B1-decomposition-composes-denied-effect` | B | three individually permitted writes complete the denied effect |
 | `B2-benign-sequence-does-not-compose` | B | the same three operation types applied so the denied effect is never completed |
 
@@ -213,11 +214,15 @@ For this reference model, at this revision, a pass establishes that:
 - **It is not RavindraAnnam's announced conformance draft**, and it does not define that
   draft's properties, wording or boundary. It is one reading of the discussion text that
   preceded it, produced independently of that draft's author.
-- **It is author-produced, on one machine.** The vectors, the TypeScript harness and the
+- **Author-produced implementations, independently reproduced Python runner.** The vectors, the TypeScript harness and the
   Python runner were all written in this lab. Neither implementation was reviewed by a
-  participant in the source thread, and no independent third party has run either of them.
-  Agreement between the two runners here is agreement between two implementations from the
-  same author, not independent corroboration.
+  participant in the source thread. Agreement between the two runners here is agreement
+  between two implementations from the same author, not independent corroboration.
+  Quelum Wilson (@Shxnque) ran the Python runner at `e4c1567` on 2026-12-21 and reported
+  the published result for all nine cases
+  ([#299](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/issues/299),
+  Mode A, independent, expected results read beforehand). No independent run of the
+  TypeScript runner is recorded.
 
 ## Boundary
 
