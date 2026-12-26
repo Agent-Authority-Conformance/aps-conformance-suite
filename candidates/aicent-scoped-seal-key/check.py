@@ -103,6 +103,9 @@ def canonical(obj):
 REQUIRED = ('intent_template', 'kind', 'role', 'root_epoch', 'root_fp',
             'scope', 'scoped_pub', 'seq_alloc', 'serial', 'v', 'valid_from',
             'valid_until')
+CTX_REQUIRED = ('mode', 'read_at', 'epoch_public_material_available',
+                'revoked_serials')
+MODES = ('sealed-record', 'live-lease')
 ROLES = ('forge', 'tss', 'gateway')  # closed set of organ names, sect-5.1
 
 
@@ -110,10 +113,34 @@ def read_rules(case):
     """Return (decision, reason) from the published bytes and declared context."""
     inp = case['input']
     cred = dict(inp.get('credential') or {})
-    ctx = inp.get('context') or {}
     rec = dict(inp.get('receipt') or {})
     pub = bytes.fromhex(inp['root_pub'])
     sig_hex = cred.pop('sig', None)
+
+    # (0) sect-8.2.2 / sect-7.2.1: declared context is explicit; null is not
+    # omission, and neither may be supplied by assumption. No defaults.
+    ctx = inp.get('context')
+    if not isinstance(ctx, dict):
+        return 'nonconformant', 'context_missing_field'
+    for k in CTX_REQUIRED:
+        if k not in ctx:
+            return 'nonconformant', 'context_missing_field'
+        if ctx[k] is None:
+            return 'nonconformant', 'context_null_field'
+    if not isinstance(ctx['read_at'], str) or not ctx['read_at']:
+        return 'nonconformant', 'context_bad_type'
+    if ctx['mode'] not in MODES:
+        return 'nonconformant', 'context_bad_mode'
+    if not isinstance(ctx['epoch_public_material_available'], bool):
+        return 'nonconformant', 'context_bad_type'
+    if (not isinstance(ctx['revoked_serials'], list)
+            or any(not isinstance(s, str) for s in ctx['revoked_serials'])):
+        return 'nonconformant', 'context_bad_type'
+    if 'live_lease_now' in ctx:
+        if not isinstance(ctx['live_lease_now'], str) or not ctx['live_lease_now']:
+            return 'nonconformant', 'context_bad_type'
+    if ctx['mode'] == 'live-lease' and 'live_lease_now' not in ctx:
+        return 'nonconformant', 'context_missing_field'
 
     # (1) sect-8.2.2: fail-closed on missing field, length, encoding or binding
     if sig_hex is None or any(k not in cred for k in REQUIRED):
@@ -136,14 +163,14 @@ def read_rules(case):
         return 'nonconformant', 'scope_binding_incomplete'
     if cred['root_epoch'] != inp.get('root_epoch'):
         return 'nonconformant', 'root_epoch_mismatch'
-    read_at = ctx.get('read_at', '')
+    read_at = ctx['read_at']
     if not (cred['valid_from'] <= read_at <= cred['valid_until']):
         return 'nonconformant', 'scope_validity_window_exceeded'
 
     # (4) sect-8.2.1: offline revocation and root-epoch rollover
-    if cred['serial'] in (ctx.get('revoked_serials') or []):
+    if cred['serial'] in ctx['revoked_serials']:
         return 'nonconformant', 'authority_revoked'
-    if ctx.get('epoch_public_material_available') is False:
+    if ctx['epoch_public_material_available'] is False:
         return 'nonconformant', 'signing_epoch_public_material_unavailable'
 
     # (5) sect-8.2.1: signing capability only, no organ role or operator-name transfer
@@ -168,8 +195,7 @@ def read_rules(case):
     # live_lease_now is a candidate-local verifier clock, not part of the signed bytes.
     st = rec.get('state')
     lease_until = st.get('lease_until') if isinstance(st, dict) else None
-    now = ctx.get('live_lease_now', read_at)
-    if ctx.get('mode') == 'live-lease' and lease_until and now > lease_until:
+    if ctx['mode'] == 'live-lease' and lease_until and ctx['live_lease_now'] > lease_until:
         return 'nonconformant', 'lease_expired'
 
     # (8) evidence axis: canonical digest and scoped signature still required

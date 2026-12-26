@@ -1,12 +1,34 @@
 {
  "label": "aicent-scoped-seal-key",
- "revision": 1,
+ "revision": 2,
  "text_status": "the source is a published Internet-Draft, not agreed text of any working group: draft-li-rttp-iqa-addressing-04 is Informational and published for the public record",
  "representation": "candidate-local representation of a signed Organ Authorization credential and its sealed receipt; not a normative octet layout, not lab corpus vocabulary, and no field is added to the lab schema or taxonomy",
  "sources": {
   "spec": "draft-li-rttp-iqa-addressing-04, posted 2026-12-20, https://www.ietf.org/archive/id/draft-li-rttp-iqa-addressing-04.txt, sha256 c2df169d67bf7a0688c5fbd1a2fac852511639f33d2e52b3863536792d678992 of the retrieved TXT copy; sections 5.1, 6.5, 8.1, 8.2.1 and 8.2.2",
   "credentials": "Aicent-Stack/azuli materials/ at commit c939bfb347a9be59e76c630f8e7898cc65c3f686: root_pub.hex, index.json and five public v:3 Organ Authorization credentials (no private keys)",
-  "receipts": "published V3 sample receipts in the five scenario packages at https://iqa.org/downloads/#scenarios, five public sample-receipt.json files"
+  "receipts": "published V3 sample receipts in the five scenario packages at https://iqa.org/downloads/#scenarios, five public sample-receipt.json files",
+  "sample_receipts": {
+   "cmtn": {
+    "sha256": "4a58865d38f2f714340d048f76020f9d43818cb5c379c747514e5687fe1058ea",
+    "package": "scenario-cmtn-credential-v3-20261224.tar.gz"
+   },
+   "gtiot": {
+    "sha256": "584cdffd18d27416adbc98eb98915db74bff761f3a87370b0f11b155b88a1826",
+    "package": "scenario-gtiot-credential-v3-20261224.tar.gz"
+   },
+   "rpki": {
+    "sha256": "8331a9f82167b65c1c9098fa37ffe961d9b66616779ceb5dc53b10186ce8a1ee",
+    "package": "scenario-rpki-credential-v3-20261224.tar.gz"
+   },
+   "tanzuji": {
+    "sha256": "ba1800c7e2df1cd6fc69597233819ee7855c53a6fc0750025cbbab3a4bfec8f7",
+    "package": "scenario-tanzuji-credential-v3-20261224.tar.gz"
+   },
+   "tanzuji-org": {
+    "sha256": "71fff5670a9acdc75bdc5a034eeb02cbba959fe6d4e04aaeaef77ff7a5070c0b",
+    "package": "scenario-tanzuji-org-credential-v3-20261224.tar.gz"
+   }
+  }
  },
  "verdicts": [
   "conformant",
@@ -1524,6 +1546,584 @@
    "expect": {
     "decision": "nonconformant",
     "reason": "record_sig_bad"
+   }
+  },
+  {
+   "id": "SS-N19",
+   "rule": "R-OFFLINE-REVOCATION",
+   "basis": [
+    "sect-8.2.2",
+    "sect-7.2.1",
+    "sect-8.2.1",
+    "sect-8.1"
+   ],
+   "edit": "SS-N11 with declared context key revoked_serials omitted; absence is not a supplied value and MUST NOT be assumed",
+   "input": {
+    "root_pub": "80d93f1f86f0c5ce2d96cb6b8de758db749fcc3eaea5e6fab74b09a10507fd08",
+    "root_epoch": "2026-12",
+    "credential": {
+     "intent_template": "rttp://*.gtiot.iqa",
+     "kind": "organ-authorization-credential",
+     "role": "forge",
+     "root_epoch": "2026-12",
+     "root_fp": "f8374788dde0036a",
+     "scope": "gtiot/*",
+     "scoped_pub": "b2b26f47688939b0a2d8becbd0342940356ca8c3cfa075d91cfc1798b6fd12a1",
+     "seq_alloc": [
+      1,
+      10000
+     ],
+     "serial": "gtiot-2026-12-24-v3-01",
+     "sig": "f7924c15fe7f464880f7b5d7128195fd3ebb71dc172b01adfc22d73e3aca401ab9b9baa5e343c78f013ca492e8ade2d34b46e0b9096cde40113c3a4f6cd51f0a",
+     "v": 3,
+     "valid_from": "2026-12-24T00:00:00Z",
+     "valid_until": "2027-06-24T00:00:00Z"
+    },
+    "receipt": {
+     "address": "iqa://7318c74bf1c9ae2eea1e0b9f4f1b80fb.forge.iqa",
+     "canonical_digest": "d2d978fc20ed159c64ec79beba237232dea54961ffb613b9a15ac0b50e12c782",
+     "cred_serial": "gtiot-2026-12-24-v3-01",
+     "declared_at": "2026-12-24T07:55:00Z",
+     "identity_code": "BOT-2026-DE-0007",
+     "intent_uri": "rttp://BOT-2026-DE-0007.gtiot.iqa",
+     "kind": "robot-identity-state-record",
+     "nonce": "v3-pkg-gtiot",
+     "root_epoch": "2026-12",
+     "route_shard": "7318c74bf1c9ae2eea1e0b9f4f1b80fb",
+     "scoped_fp": "d776d287178e28c5",
+     "seal_seq": 7,
+     "sig": "da3cbcf89e3f685438fe266aced7c2c1a2d7ae1fedd6b22e7c2a85bff4e92a9a0f2c2bcc43ad19c6378c8a307e6ab91031dfffa8e5818d5bd19e57dd9a7dca01",
+     "state": {
+      "auth": "granted",
+      "fw": "2.0.1",
+      "last_action": "boot",
+      "lease_until": "2027-06-24T00:00:00Z"
+     },
+     "subject": "gtiot/demo"
+    },
+    "context": {
+     "read_at": "2026-12-25T00:00:00Z",
+     "mode": "sealed-record",
+     "epoch_public_material_available": true
+    }
+   },
+   "expect": {
+    "decision": "nonconformant",
+    "reason": "context_missing_field"
+   }
+  },
+  {
+   "id": "SS-N20",
+   "rule": "R-OFFLINE-REVOCATION",
+   "basis": [
+    "sect-8.2.2",
+    "sect-7.2.1",
+    "sect-8.2.1"
+   ],
+   "edit": "SS-N12 with declared context key epoch_public_material_available omitted; no implicit boolean default",
+   "input": {
+    "root_pub": "80d93f1f86f0c5ce2d96cb6b8de758db749fcc3eaea5e6fab74b09a10507fd08",
+    "root_epoch": "2026-12",
+    "credential": {
+     "intent_template": "rttp://*.gtiot.iqa",
+     "kind": "organ-authorization-credential",
+     "role": "forge",
+     "root_epoch": "2026-12",
+     "root_fp": "f8374788dde0036a",
+     "scope": "gtiot/*",
+     "scoped_pub": "b2b26f47688939b0a2d8becbd0342940356ca8c3cfa075d91cfc1798b6fd12a1",
+     "seq_alloc": [
+      1,
+      10000
+     ],
+     "serial": "gtiot-2026-12-24-v3-01",
+     "sig": "f7924c15fe7f464880f7b5d7128195fd3ebb71dc172b01adfc22d73e3aca401ab9b9baa5e343c78f013ca492e8ade2d34b46e0b9096cde40113c3a4f6cd51f0a",
+     "v": 3,
+     "valid_from": "2026-12-24T00:00:00Z",
+     "valid_until": "2027-06-24T00:00:00Z"
+    },
+    "receipt": {
+     "address": "iqa://7318c74bf1c9ae2eea1e0b9f4f1b80fb.forge.iqa",
+     "canonical_digest": "d2d978fc20ed159c64ec79beba237232dea54961ffb613b9a15ac0b50e12c782",
+     "cred_serial": "gtiot-2026-12-24-v3-01",
+     "declared_at": "2026-12-24T07:55:00Z",
+     "identity_code": "BOT-2026-DE-0007",
+     "intent_uri": "rttp://BOT-2026-DE-0007.gtiot.iqa",
+     "kind": "robot-identity-state-record",
+     "nonce": "v3-pkg-gtiot",
+     "root_epoch": "2026-12",
+     "route_shard": "7318c74bf1c9ae2eea1e0b9f4f1b80fb",
+     "scoped_fp": "d776d287178e28c5",
+     "seal_seq": 7,
+     "sig": "da3cbcf89e3f685438fe266aced7c2c1a2d7ae1fedd6b22e7c2a85bff4e92a9a0f2c2bcc43ad19c6378c8a307e6ab91031dfffa8e5818d5bd19e57dd9a7dca01",
+     "state": {
+      "auth": "granted",
+      "fw": "2.0.1",
+      "last_action": "boot",
+      "lease_until": "2027-06-24T00:00:00Z"
+     },
+     "subject": "gtiot/demo"
+    },
+    "context": {
+     "read_at": "2026-12-25T00:00:00Z",
+     "mode": "sealed-record",
+     "revoked_serials": []
+    }
+   },
+   "expect": {
+    "decision": "nonconformant",
+    "reason": "context_missing_field"
+   }
+  },
+  {
+   "id": "SS-N21",
+   "rule": "R-SEALED-RECORD",
+   "basis": [
+    "sect-8.2.2",
+    "sect-7.2.1",
+    "sect-6.5"
+   ],
+   "edit": "SS-P06 with declared context key mode omitted; mode has no default branch",
+   "input": {
+    "root_pub": "80d93f1f86f0c5ce2d96cb6b8de758db749fcc3eaea5e6fab74b09a10507fd08",
+    "root_epoch": "2026-12",
+    "credential": {
+     "intent_template": "rttp://*.gtiot.iqa",
+     "kind": "organ-authorization-credential",
+     "role": "forge",
+     "root_epoch": "2026-12",
+     "root_fp": "f8374788dde0036a",
+     "scope": "gtiot/*",
+     "scoped_pub": "b2b26f47688939b0a2d8becbd0342940356ca8c3cfa075d91cfc1798b6fd12a1",
+     "seq_alloc": [
+      1,
+      10000
+     ],
+     "serial": "gtiot-2026-12-24-v3-01",
+     "sig": "f7924c15fe7f464880f7b5d7128195fd3ebb71dc172b01adfc22d73e3aca401ab9b9baa5e343c78f013ca492e8ade2d34b46e0b9096cde40113c3a4f6cd51f0a",
+     "v": 3,
+     "valid_from": "2026-12-24T00:00:00Z",
+     "valid_until": "2027-06-24T00:00:00Z"
+    },
+    "receipt": {
+     "address": "iqa://7318c74bf1c9ae2eea1e0b9f4f1b80fb.forge.iqa",
+     "canonical_digest": "d2d978fc20ed159c64ec79beba237232dea54961ffb613b9a15ac0b50e12c782",
+     "cred_serial": "gtiot-2026-12-24-v3-01",
+     "declared_at": "2026-12-24T07:55:00Z",
+     "identity_code": "BOT-2026-DE-0007",
+     "intent_uri": "rttp://BOT-2026-DE-0007.gtiot.iqa",
+     "kind": "robot-identity-state-record",
+     "nonce": "v3-pkg-gtiot",
+     "root_epoch": "2026-12",
+     "route_shard": "7318c74bf1c9ae2eea1e0b9f4f1b80fb",
+     "scoped_fp": "d776d287178e28c5",
+     "seal_seq": 7,
+     "sig": "da3cbcf89e3f685438fe266aced7c2c1a2d7ae1fedd6b22e7c2a85bff4e92a9a0f2c2bcc43ad19c6378c8a307e6ab91031dfffa8e5818d5bd19e57dd9a7dca01",
+     "state": {
+      "auth": "granted",
+      "fw": "2.0.1",
+      "last_action": "boot",
+      "lease_until": "2027-06-24T00:00:00Z"
+     },
+     "subject": "gtiot/demo"
+    },
+    "context": {
+     "read_at": "2026-12-25T00:00:00Z",
+     "epoch_public_material_available": true,
+     "revoked_serials": [],
+     "live_lease_now": "2027-06-25T00:00:00Z"
+    }
+   },
+   "expect": {
+    "decision": "nonconformant",
+    "reason": "context_missing_field"
+   }
+  },
+  {
+   "id": "SS-N22",
+   "rule": "R-SCOPE-BIND",
+   "basis": [
+    "sect-8.2.2",
+    "sect-7.2.1",
+    "sect-8.2.1",
+    "sect-6.5"
+   ],
+   "edit": "SS-P01 with declared context key read_at omitted",
+   "input": {
+    "root_pub": "80d93f1f86f0c5ce2d96cb6b8de758db749fcc3eaea5e6fab74b09a10507fd08",
+    "root_epoch": "2026-12",
+    "credential": {
+     "intent_template": "rttp://*.gtiot.iqa",
+     "kind": "organ-authorization-credential",
+     "role": "forge",
+     "root_epoch": "2026-12",
+     "root_fp": "f8374788dde0036a",
+     "scope": "gtiot/*",
+     "scoped_pub": "b2b26f47688939b0a2d8becbd0342940356ca8c3cfa075d91cfc1798b6fd12a1",
+     "seq_alloc": [
+      1,
+      10000
+     ],
+     "serial": "gtiot-2026-12-24-v3-01",
+     "sig": "f7924c15fe7f464880f7b5d7128195fd3ebb71dc172b01adfc22d73e3aca401ab9b9baa5e343c78f013ca492e8ade2d34b46e0b9096cde40113c3a4f6cd51f0a",
+     "v": 3,
+     "valid_from": "2026-12-24T00:00:00Z",
+     "valid_until": "2027-06-24T00:00:00Z"
+    },
+    "receipt": {
+     "address": "iqa://7318c74bf1c9ae2eea1e0b9f4f1b80fb.forge.iqa",
+     "canonical_digest": "d2d978fc20ed159c64ec79beba237232dea54961ffb613b9a15ac0b50e12c782",
+     "cred_serial": "gtiot-2026-12-24-v3-01",
+     "declared_at": "2026-12-24T07:55:00Z",
+     "identity_code": "BOT-2026-DE-0007",
+     "intent_uri": "rttp://BOT-2026-DE-0007.gtiot.iqa",
+     "kind": "robot-identity-state-record",
+     "nonce": "v3-pkg-gtiot",
+     "root_epoch": "2026-12",
+     "route_shard": "7318c74bf1c9ae2eea1e0b9f4f1b80fb",
+     "scoped_fp": "d776d287178e28c5",
+     "seal_seq": 7,
+     "sig": "da3cbcf89e3f685438fe266aced7c2c1a2d7ae1fedd6b22e7c2a85bff4e92a9a0f2c2bcc43ad19c6378c8a307e6ab91031dfffa8e5818d5bd19e57dd9a7dca01",
+     "state": {
+      "auth": "granted",
+      "fw": "2.0.1",
+      "last_action": "boot",
+      "lease_until": "2027-06-24T00:00:00Z"
+     },
+     "subject": "gtiot/demo"
+    },
+    "context": {
+     "mode": "sealed-record",
+     "epoch_public_material_available": true,
+     "revoked_serials": []
+    }
+   },
+   "expect": {
+    "decision": "nonconformant",
+    "reason": "context_missing_field"
+   }
+  },
+  {
+   "id": "SS-N23",
+   "rule": "R-SCOPE-BIND",
+   "basis": [
+    "sect-8.2.2",
+    "sect-7.2.1",
+    "sect-8.2.1",
+    "sect-6.5"
+   ],
+   "edit": "SS-P01 with root_epoch omitted from input; no assumed epoch",
+   "input": {
+    "root_pub": "80d93f1f86f0c5ce2d96cb6b8de758db749fcc3eaea5e6fab74b09a10507fd08",
+    "credential": {
+     "intent_template": "rttp://*.gtiot.iqa",
+     "kind": "organ-authorization-credential",
+     "role": "forge",
+     "root_epoch": "2026-12",
+     "root_fp": "f8374788dde0036a",
+     "scope": "gtiot/*",
+     "scoped_pub": "b2b26f47688939b0a2d8becbd0342940356ca8c3cfa075d91cfc1798b6fd12a1",
+     "seq_alloc": [
+      1,
+      10000
+     ],
+     "serial": "gtiot-2026-12-24-v3-01",
+     "sig": "f7924c15fe7f464880f7b5d7128195fd3ebb71dc172b01adfc22d73e3aca401ab9b9baa5e343c78f013ca492e8ade2d34b46e0b9096cde40113c3a4f6cd51f0a",
+     "v": 3,
+     "valid_from": "2026-12-24T00:00:00Z",
+     "valid_until": "2027-06-24T00:00:00Z"
+    },
+    "receipt": {
+     "address": "iqa://7318c74bf1c9ae2eea1e0b9f4f1b80fb.forge.iqa",
+     "canonical_digest": "d2d978fc20ed159c64ec79beba237232dea54961ffb613b9a15ac0b50e12c782",
+     "cred_serial": "gtiot-2026-12-24-v3-01",
+     "declared_at": "2026-12-24T07:55:00Z",
+     "identity_code": "BOT-2026-DE-0007",
+     "intent_uri": "rttp://BOT-2026-DE-0007.gtiot.iqa",
+     "kind": "robot-identity-state-record",
+     "nonce": "v3-pkg-gtiot",
+     "root_epoch": "2026-12",
+     "route_shard": "7318c74bf1c9ae2eea1e0b9f4f1b80fb",
+     "scoped_fp": "d776d287178e28c5",
+     "seal_seq": 7,
+     "sig": "da3cbcf89e3f685438fe266aced7c2c1a2d7ae1fedd6b22e7c2a85bff4e92a9a0f2c2bcc43ad19c6378c8a307e6ab91031dfffa8e5818d5bd19e57dd9a7dca01",
+     "state": {
+      "auth": "granted",
+      "fw": "2.0.1",
+      "last_action": "boot",
+      "lease_until": "2027-06-24T00:00:00Z"
+     },
+     "subject": "gtiot/demo"
+    },
+    "context": {
+     "read_at": "2026-12-25T00:00:00Z",
+     "mode": "sealed-record",
+     "epoch_public_material_available": true,
+     "revoked_serials": []
+    }
+   },
+   "expect": {
+    "decision": "nonconformant",
+    "reason": "root_epoch_mismatch"
+   }
+  },
+  {
+   "id": "SS-N24",
+   "rule": "R-CRED-ROOT-SIG",
+   "basis": [
+    "sect-8.2.2",
+    "sect-7.2.1",
+    "sect-8.2.1",
+    "sect-6.5"
+   ],
+   "edit": "SS-P01 with revoked_serials explicitly null; null is not the same as omission and both are refused",
+   "input": {
+    "root_pub": "80d93f1f86f0c5ce2d96cb6b8de758db749fcc3eaea5e6fab74b09a10507fd08",
+    "root_epoch": "2026-12",
+    "credential": {
+     "intent_template": "rttp://*.gtiot.iqa",
+     "kind": "organ-authorization-credential",
+     "role": "forge",
+     "root_epoch": "2026-12",
+     "root_fp": "f8374788dde0036a",
+     "scope": "gtiot/*",
+     "scoped_pub": "b2b26f47688939b0a2d8becbd0342940356ca8c3cfa075d91cfc1798b6fd12a1",
+     "seq_alloc": [
+      1,
+      10000
+     ],
+     "serial": "gtiot-2026-12-24-v3-01",
+     "sig": "f7924c15fe7f464880f7b5d7128195fd3ebb71dc172b01adfc22d73e3aca401ab9b9baa5e343c78f013ca492e8ade2d34b46e0b9096cde40113c3a4f6cd51f0a",
+     "v": 3,
+     "valid_from": "2026-12-24T00:00:00Z",
+     "valid_until": "2027-06-24T00:00:00Z"
+    },
+    "receipt": {
+     "address": "iqa://7318c74bf1c9ae2eea1e0b9f4f1b80fb.forge.iqa",
+     "canonical_digest": "d2d978fc20ed159c64ec79beba237232dea54961ffb613b9a15ac0b50e12c782",
+     "cred_serial": "gtiot-2026-12-24-v3-01",
+     "declared_at": "2026-12-24T07:55:00Z",
+     "identity_code": "BOT-2026-DE-0007",
+     "intent_uri": "rttp://BOT-2026-DE-0007.gtiot.iqa",
+     "kind": "robot-identity-state-record",
+     "nonce": "v3-pkg-gtiot",
+     "root_epoch": "2026-12",
+     "route_shard": "7318c74bf1c9ae2eea1e0b9f4f1b80fb",
+     "scoped_fp": "d776d287178e28c5",
+     "seal_seq": 7,
+     "sig": "da3cbcf89e3f685438fe266aced7c2c1a2d7ae1fedd6b22e7c2a85bff4e92a9a0f2c2bcc43ad19c6378c8a307e6ab91031dfffa8e5818d5bd19e57dd9a7dca01",
+     "state": {
+      "auth": "granted",
+      "fw": "2.0.1",
+      "last_action": "boot",
+      "lease_until": "2027-06-24T00:00:00Z"
+     },
+     "subject": "gtiot/demo"
+    },
+    "context": {
+     "read_at": "2026-12-25T00:00:00Z",
+     "mode": "sealed-record",
+     "epoch_public_material_available": true,
+     "revoked_serials": null
+    }
+   },
+   "expect": {
+    "decision": "nonconformant",
+    "reason": "context_null_field"
+   }
+  },
+  {
+   "id": "SS-N25",
+   "rule": "R-OFFLINE-REVOCATION",
+   "basis": [
+    "sect-8.2.2",
+    "sect-7.2.1",
+    "sect-8.2.1"
+   ],
+   "edit": "SS-N12 with epoch_public_material_available as the string \"false\" instead of a boolean",
+   "input": {
+    "root_pub": "80d93f1f86f0c5ce2d96cb6b8de758db749fcc3eaea5e6fab74b09a10507fd08",
+    "root_epoch": "2026-12",
+    "credential": {
+     "intent_template": "rttp://*.gtiot.iqa",
+     "kind": "organ-authorization-credential",
+     "role": "forge",
+     "root_epoch": "2026-12",
+     "root_fp": "f8374788dde0036a",
+     "scope": "gtiot/*",
+     "scoped_pub": "b2b26f47688939b0a2d8becbd0342940356ca8c3cfa075d91cfc1798b6fd12a1",
+     "seq_alloc": [
+      1,
+      10000
+     ],
+     "serial": "gtiot-2026-12-24-v3-01",
+     "sig": "f7924c15fe7f464880f7b5d7128195fd3ebb71dc172b01adfc22d73e3aca401ab9b9baa5e343c78f013ca492e8ade2d34b46e0b9096cde40113c3a4f6cd51f0a",
+     "v": 3,
+     "valid_from": "2026-12-24T00:00:00Z",
+     "valid_until": "2027-06-24T00:00:00Z"
+    },
+    "receipt": {
+     "address": "iqa://7318c74bf1c9ae2eea1e0b9f4f1b80fb.forge.iqa",
+     "canonical_digest": "d2d978fc20ed159c64ec79beba237232dea54961ffb613b9a15ac0b50e12c782",
+     "cred_serial": "gtiot-2026-12-24-v3-01",
+     "declared_at": "2026-12-24T07:55:00Z",
+     "identity_code": "BOT-2026-DE-0007",
+     "intent_uri": "rttp://BOT-2026-DE-0007.gtiot.iqa",
+     "kind": "robot-identity-state-record",
+     "nonce": "v3-pkg-gtiot",
+     "root_epoch": "2026-12",
+     "route_shard": "7318c74bf1c9ae2eea1e0b9f4f1b80fb",
+     "scoped_fp": "d776d287178e28c5",
+     "seal_seq": 7,
+     "sig": "da3cbcf89e3f685438fe266aced7c2c1a2d7ae1fedd6b22e7c2a85bff4e92a9a0f2c2bcc43ad19c6378c8a307e6ab91031dfffa8e5818d5bd19e57dd9a7dca01",
+     "state": {
+      "auth": "granted",
+      "fw": "2.0.1",
+      "last_action": "boot",
+      "lease_until": "2027-06-24T00:00:00Z"
+     },
+     "subject": "gtiot/demo"
+    },
+    "context": {
+     "read_at": "2026-12-25T00:00:00Z",
+     "mode": "sealed-record",
+     "epoch_public_material_available": "false",
+     "revoked_serials": []
+    }
+   },
+   "expect": {
+    "decision": "nonconformant",
+    "reason": "context_bad_type"
+   }
+  },
+  {
+   "id": "SS-N26",
+   "rule": "R-SEALED-RECORD",
+   "basis": [
+    "sect-8.2.2",
+    "sect-7.2.1",
+    "sect-8.2.1",
+    "sect-6.5"
+   ],
+   "edit": "SS-P01 with mode outside the closed set {sealed-record, live-lease}",
+   "input": {
+    "root_pub": "80d93f1f86f0c5ce2d96cb6b8de758db749fcc3eaea5e6fab74b09a10507fd08",
+    "root_epoch": "2026-12",
+    "credential": {
+     "intent_template": "rttp://*.gtiot.iqa",
+     "kind": "organ-authorization-credential",
+     "role": "forge",
+     "root_epoch": "2026-12",
+     "root_fp": "f8374788dde0036a",
+     "scope": "gtiot/*",
+     "scoped_pub": "b2b26f47688939b0a2d8becbd0342940356ca8c3cfa075d91cfc1798b6fd12a1",
+     "seq_alloc": [
+      1,
+      10000
+     ],
+     "serial": "gtiot-2026-12-24-v3-01",
+     "sig": "f7924c15fe7f464880f7b5d7128195fd3ebb71dc172b01adfc22d73e3aca401ab9b9baa5e343c78f013ca492e8ade2d34b46e0b9096cde40113c3a4f6cd51f0a",
+     "v": 3,
+     "valid_from": "2026-12-24T00:00:00Z",
+     "valid_until": "2027-06-24T00:00:00Z"
+    },
+    "receipt": {
+     "address": "iqa://7318c74bf1c9ae2eea1e0b9f4f1b80fb.forge.iqa",
+     "canonical_digest": "d2d978fc20ed159c64ec79beba237232dea54961ffb613b9a15ac0b50e12c782",
+     "cred_serial": "gtiot-2026-12-24-v3-01",
+     "declared_at": "2026-12-24T07:55:00Z",
+     "identity_code": "BOT-2026-DE-0007",
+     "intent_uri": "rttp://BOT-2026-DE-0007.gtiot.iqa",
+     "kind": "robot-identity-state-record",
+     "nonce": "v3-pkg-gtiot",
+     "root_epoch": "2026-12",
+     "route_shard": "7318c74bf1c9ae2eea1e0b9f4f1b80fb",
+     "scoped_fp": "d776d287178e28c5",
+     "seal_seq": 7,
+     "sig": "da3cbcf89e3f685438fe266aced7c2c1a2d7ae1fedd6b22e7c2a85bff4e92a9a0f2c2bcc43ad19c6378c8a307e6ab91031dfffa8e5818d5bd19e57dd9a7dca01",
+     "state": {
+      "auth": "granted",
+      "fw": "2.0.1",
+      "last_action": "boot",
+      "lease_until": "2027-06-24T00:00:00Z"
+     },
+     "subject": "gtiot/demo"
+    },
+    "context": {
+     "read_at": "2026-12-25T00:00:00Z",
+     "mode": "any",
+     "epoch_public_material_available": true,
+     "revoked_serials": []
+    }
+   },
+   "expect": {
+    "decision": "nonconformant",
+    "reason": "context_bad_mode"
+   }
+  },
+  {
+   "id": "SS-N27",
+   "rule": "R-SEALED-RECORD",
+   "basis": [
+    "sect-8.2.2",
+    "sect-7.2.1",
+    "sect-6.5",
+    "sect-7.2"
+   ],
+   "edit": "SS-N15 in live-lease mode with live_lease_now omitted",
+   "input": {
+    "root_pub": "80d93f1f86f0c5ce2d96cb6b8de758db749fcc3eaea5e6fab74b09a10507fd08",
+    "root_epoch": "2026-12",
+    "credential": {
+     "intent_template": "rttp://*.gtiot.iqa",
+     "kind": "organ-authorization-credential",
+     "role": "forge",
+     "root_epoch": "2026-12",
+     "root_fp": "f8374788dde0036a",
+     "scope": "gtiot/*",
+     "scoped_pub": "b2b26f47688939b0a2d8becbd0342940356ca8c3cfa075d91cfc1798b6fd12a1",
+     "seq_alloc": [
+      1,
+      10000
+     ],
+     "serial": "gtiot-2026-12-24-v3-01",
+     "sig": "f7924c15fe7f464880f7b5d7128195fd3ebb71dc172b01adfc22d73e3aca401ab9b9baa5e343c78f013ca492e8ade2d34b46e0b9096cde40113c3a4f6cd51f0a",
+     "v": 3,
+     "valid_from": "2026-12-24T00:00:00Z",
+     "valid_until": "2027-06-24T00:00:00Z"
+    },
+    "receipt": {
+     "address": "iqa://7318c74bf1c9ae2eea1e0b9f4f1b80fb.forge.iqa",
+     "canonical_digest": "d2d978fc20ed159c64ec79beba237232dea54961ffb613b9a15ac0b50e12c782",
+     "cred_serial": "gtiot-2026-12-24-v3-01",
+     "declared_at": "2026-12-24T07:55:00Z",
+     "identity_code": "BOT-2026-DE-0007",
+     "intent_uri": "rttp://BOT-2026-DE-0007.gtiot.iqa",
+     "kind": "robot-identity-state-record",
+     "nonce": "v3-pkg-gtiot",
+     "root_epoch": "2026-12",
+     "route_shard": "7318c74bf1c9ae2eea1e0b9f4f1b80fb",
+     "scoped_fp": "d776d287178e28c5",
+     "seal_seq": 7,
+     "sig": "da3cbcf89e3f685438fe266aced7c2c1a2d7ae1fedd6b22e7c2a85bff4e92a9a0f2c2bcc43ad19c6378c8a307e6ab91031dfffa8e5818d5bd19e57dd9a7dca01",
+     "state": {
+      "auth": "granted",
+      "fw": "2.0.1",
+      "last_action": "boot",
+      "lease_until": "2027-06-24T00:00:00Z"
+     },
+     "subject": "gtiot/demo"
+    },
+    "context": {
+     "read_at": "2026-12-25T00:00:00Z",
+     "mode": "live-lease",
+     "epoch_public_material_available": true,
+     "revoked_serials": []
+    }
+   },
+   "expect": {
+    "decision": "nonconformant",
+    "reason": "context_missing_field"
    }
   }
  ]

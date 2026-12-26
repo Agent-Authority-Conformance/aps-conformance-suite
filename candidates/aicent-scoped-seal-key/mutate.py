@@ -53,6 +53,18 @@ def weaken(case, name):
         if ctx.get('mode') == 'sealed-record' and got[1] in ('canonical_digest_bad', 'record_sig_bad'):
             return ('conformant', 'frame_accepted')
         return got
+    if name == 'R-OFFLINE-REVOCATION: supply omitted context fields by assumption':
+        # Previous selective-default behavior: three context keys defaulted
+        # while read_at and root_epoch refused. Killed by SS-N19/N20/N21.
+        old = dict(case)
+        ci = dict(case['input'])
+        cc = dict(ci.get('context') or {})
+        cc.setdefault('revoked_serials', [])
+        cc.setdefault('epoch_public_material_available', True)
+        cc.setdefault('mode', 'sealed-record')
+        ci['context'] = cc
+        old['input'] = ci
+        return check.read_rules(old)
     raise ValueError(name)
 
 
@@ -70,6 +82,7 @@ MUTANTS = [
     'R-SIGNING-CAPABILITY-ONLY: allow role or operator transfer',
     'R-SEALED-RECORD: apply live-lease step (2) to sealed records',
     'R-SEALED-RECORD: skip evidence axis for sealed records',
+    'R-OFFLINE-REVOCATION: supply omitted context fields by assumption',
 ]
 
 
