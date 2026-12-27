@@ -65,6 +65,17 @@ def weaken(case, name):
         ci['context'] = cc
         old['input'] = ci
         return check.read_rules(old)
+    if name == 'R-ROOT-RETAIN: supply omitted boolean context flags by assumption':
+        # Previous .get()-default-to-False behavior for the three authority flags.
+        # Killed by SS-N28, SS-N31 and SS-N34.
+        old = dict(case)
+        ci = dict(case['input'])
+        cc = dict(ci.get('context') or {})
+        for f in check.CTX_BOOL[1:]:
+            cc.setdefault(f, False)
+        ci['context'] = cc
+        old['input'] = ci
+        return check.read_rules(old)
     raise ValueError(name)
 
 
@@ -83,6 +94,7 @@ MUTANTS = [
     'R-SEALED-RECORD: apply live-lease step (2) to sealed records',
     'R-SEALED-RECORD: skip evidence axis for sealed records',
     'R-OFFLINE-REVOCATION: supply omitted context fields by assumption',
+    'R-ROOT-RETAIN: supply omitted boolean context flags by assumption',
 ]
 
 

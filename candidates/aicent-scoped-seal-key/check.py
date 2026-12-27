@@ -104,7 +104,10 @@ REQUIRED = ('intent_template', 'kind', 'role', 'root_epoch', 'root_fp',
             'scope', 'scoped_pub', 'seq_alloc', 'serial', 'v', 'valid_from',
             'valid_until')
 CTX_REQUIRED = ('mode', 'read_at', 'epoch_public_material_available',
-                'revoked_serials')
+                'revoked_serials', 'root_private_key_delegated',
+                'refusal_vocabulary_overridden', 'role_transfer_claimed')
+CTX_BOOL = ('epoch_public_material_available', 'root_private_key_delegated',
+            'refusal_vocabulary_overridden', 'role_transfer_claimed')
 MODES = ('sealed-record', 'live-lease')
 ROLES = ('forge', 'tss', 'gateway')  # closed set of organ names, sect-5.1
 
@@ -127,12 +130,13 @@ def read_rules(case):
             return 'nonconformant', 'context_missing_field'
         if ctx[k] is None:
             return 'nonconformant', 'context_null_field'
+    for k in CTX_BOOL:
+        if not isinstance(ctx[k], bool):
+            return 'nonconformant', 'context_bad_type'
     if not isinstance(ctx['read_at'], str) or not ctx['read_at']:
         return 'nonconformant', 'context_bad_type'
     if ctx['mode'] not in MODES:
         return 'nonconformant', 'context_bad_mode'
-    if not isinstance(ctx['epoch_public_material_available'], bool):
-        return 'nonconformant', 'context_bad_type'
     if (not isinstance(ctx['revoked_serials'], list)
             or any(not isinstance(s, str) for s in ctx['revoked_serials'])):
         return 'nonconformant', 'context_bad_type'
@@ -155,7 +159,7 @@ def read_rules(case):
         return 'nonconformant', 'credential_root_sig_bad'
 
     # (2) sect-8.2.1: root retains private key, revocation and closed refusal vocabulary
-    if ctx.get('root_private_key_delegated') or ctx.get('refusal_vocabulary_overridden'):
+    if ctx['root_private_key_delegated'] or ctx['refusal_vocabulary_overridden']:
         return 'nonconformant', 'root_authority_delegated'
 
     # (3) sect-8.2.1: signed scope binds role, subject class/prefix, validity window, root-epoch serial
@@ -174,7 +178,7 @@ def read_rules(case):
         return 'nonconformant', 'signing_epoch_public_material_unavailable'
 
     # (5) sect-8.2.1: signing capability only, no organ role or operator-name transfer
-    if ctx.get('role_transfer_claimed'):
+    if ctx['role_transfer_claimed']:
         return 'nonconformant', 'role_transfer_claimed'
 
     # (6) sect-8.2.1: scope must cover the subject and intent template
