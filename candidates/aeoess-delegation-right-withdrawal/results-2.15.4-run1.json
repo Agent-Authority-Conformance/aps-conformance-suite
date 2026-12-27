@@ -1,0 +1,13 @@
+[
+{"id": "DR-01", "name": "before the withdrawal, the derived user publishes", "result": "AGREE", "rounds": 20, "delivered_min": 290},
+{"id": "DR-02", "name": "live connections of the derived user on three servers when the issuing key is removed", "result": "AGREE", "rounds": 20, "server_acks": [3], "delivered_more_than_1s_after_last_ack": 0, "latest_delivery_after_last_ack_ms": 0, "connections_closed": 60, "limit_s": 1.0, "limit_source": "submitter's test criterion, not a NATS guarantee"},
+{"id": "DR-03", "name": "the derived credential on a new connection, each server", "result": "AGREE", "outcomes": {"refused at connect": 60}},
+{"id": "DR-04", "name": "the former issuer's own credential, each server", "result": "AGREE", "outcomes": {"delivered": 60}},
+{"id": "DR-05", "name": "a user issued after the withdrawal", "result": "AGREE", "outcomes": {"refused at connect": 20}},
+{"id": "DR-06", "name": "a user issued after the withdrawal with an earlier issue time", "result": "AGREE", "outcomes": {"refused at connect": 20}},
+{"id": "DR-07", "name": "the same key is listed again, old derived credential", "result": "OBSERVED", "outcome": "delivered"},
+{"id": "DR-02c", "name": "control, an account update that keeps the key", "result": "CONTROL OK", "delivered_after_bound": 747, "connections_closed": 0},
+{"id": "DR-08", "name": "the issuing key's permission template is narrowed, derived credential unchanged", "result": "AGREE", "write_before": ["delivered", "delivered", "delivered"], "live_writes_after": 0, "live_closed": [true, true, true], "new_connection_write": ["not delivered nats: permissions violation for publish to \"orders.write\"", "not delivered nats: permissions violation for publish to \"orders.write\"", "not delivered nats: permissions violation for publish to \"orders.write\""], "new_connection_read": ["delivered", "delivered", "delivered"], "limit_s": 1.0, "limit_source": "submitter's test criterion, not a NATS guarantee"},
+{"id": "DR-09", "name": "all servers SIGKILLed when the last acknowledgement arrived, then restarted", "result": "AGREE", "own_ok_and_derived": [[true, "refused"], [true, "refused"], [true, "refused"]]},
+{"id": "DR-10", "name": "a server that missed the withdrawal starts alone, then rejoins", "result": "OBSERVED", "alone": "accepted", "refused_after_rejoin_s": 1.0, "live_connection_closed_s": 1.0, "sync_interval_s": 2}
+]
