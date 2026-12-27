@@ -1,0 +1,67 @@
+{
+ "status": "candidate",
+ "revision": "1",
+ "target": "AIMM Pillar 2 L4, two withdrawal lines, exercised on NATS account signing keys",
+ "cases": [
+  {
+   "id": "DR-01",
+   "given": "D has its own credential and a signing key that lets it issue users. A user issued with that key publishes.",
+   "expected": "delivered",
+   "basis": "nats.docs signing_keys.md at f115becf: \"When a JWT is validated, if the signing key is missing, the operation is rejected.\""
+  },
+  {
+   "id": "DR-02",
+   "given": "The signing key is removed from the account while that user is connected to three servers and publishing.",
+   "expected": "nothing sent after the last server acknowledgement is delivered more than 1 s later, and every connection is closed",
+   "basis": "lab mapping owasp-aimm-pillar-2.md at 7070259, Remaining gaps: \"Use of a derived grant after the delegator's right to delegate is removed, beyond the propagation limit (L4), while the delegator's own scope stays usable.\" The 1 s limit is the submitter's test criterion, not a NATS guarantee."
+  },
+  {
+   "id": "DR-03",
+   "given": "The user connects again with the same credential.",
+   "expected": "refused",
+   "basis": "nats.docs signing_keys.md at f115becf: \"When a JWT is validated, if the signing key is missing, the operation is rejected.\""
+  },
+  {
+   "id": "DR-04",
+   "given": "D uses its own credential.",
+   "expected": "delivered",
+   "basis": "lab mapping owasp-aimm-pillar-2.md at 7070259, Remaining gaps: \"Use of a derived grant after the delegator's right to delegate is removed, beyond the propagation limit (L4), while the delegator's own scope stays usable.\""
+  },
+  {
+   "id": "DR-05",
+   "given": "D issues a new user with the removed key.",
+   "expected": "refused",
+   "basis": "nats.docs signing_keys.md at f115becf: \"When a JWT is validated, if the signing key is missing, the operation is rejected.\""
+  },
+  {
+   "id": "DR-06",
+   "given": "As DR-05, with an issue time one hour in the past.",
+   "expected": "refused",
+   "basis": "nats.docs signing_keys.md at f115becf: \"When a JWT is validated, if the signing key is missing, the operation is rejected.\""
+  },
+  {
+   "id": "DR-07",
+   "given": "The same key is listed in the account again.",
+   "expected": null,
+   "basis": "No rule found. Observation."
+  },
+  {
+   "id": "DR-08",
+   "given": "The permission template of a scoped signing key is narrowed. The user's own credential doesn't change.",
+   "expected": "the removed permission stops within 1 s on live and new connections, the remaining one works",
+   "basis": "lab mapping owasp-aimm-pillar-2.md at 7070259, Remaining gaps: \"Dependent derived authority used after its upstream authority stops covering the operation, beyond the propagation limit (L4).\" nats.docs signing_keys.md at f115becf: \"the server will immediately update permissions for users signed with that key.\" The 1 s limit is the submitter's test criterion, not a NATS guarantee."
+  },
+  {
+   "id": "DR-09",
+   "given": "All three servers are killed with SIGKILL after the last acknowledgement, then restarted.",
+   "expected": "refused at each server",
+   "basis": "lab mapping owasp-aimm-pillar-2.md at 7070259, Remaining gaps: \"Use of a derived grant after the delegator's right to delegate is removed, beyond the propagation limit (L4), while the delegator's own scope stays usable.\""
+  },
+  {
+   "id": "DR-10",
+   "given": "One server is down during the withdrawal. It starts alone, then the others return.",
+   "expected": null,
+   "basis": "nats.docs resolver.md at f115becf calls the exchange \"eventually consistent\" and gives no limit. Observation."
+  }
+ ]
+}
