@@ -1,0 +1,91 @@
+{
+ "status": "candidate",
+ "revision": "1",
+ "target": "AIMM Pillar 2 L4, single use under concurrency and restart, and descendants of a revoked parent, exercised on OpenBao tokens",
+ "cases": [
+  {
+   "id": "LU-01",
+   "given": "100 one-use tokens, 8 writes at once each.",
+   "expected": "1 effect per token",
+   "basis": "lab mapping owasp-aimm-pillar-2.md at 7070259, Remaining gaps: \"Concurrent single-use consumption (L4).\" OpenBao docs/internals/token.mdx at d4c90227: \"This means the token can be used for a single request before being automatically revoked.\""
+  },
+  {
+   "id": "LU-02",
+   "given": "20 five-use tokens, 20 writes at once each.",
+   "expected": "5 effects per token",
+   "basis": "OpenBao docs/internals/token.mdx at d4c90227: \"This can be generalized to any number of uses.\""
+  },
+  {
+   "id": "LU-03",
+   "given": "A one-use token is used, the server is killed after the answer, restarted, and the token is used again.",
+   "expected": "1 effect",
+   "basis": "lab mapping owasp-aimm-pillar-2.md at 7070259, Remaining gaps: \"Crash and restart recovery against single-use or shared limits (L4).\""
+  },
+  {
+   "id": "LU-04",
+   "given": "Two of three uses, SIGKILL, restart, four more tries.",
+   "expected": "3 effects",
+   "basis": "lab mapping owasp-aimm-pillar-2.md at 7070259, Remaining gaps: \"Crash and restart recovery against single-use or shared limits (L4).\""
+  },
+  {
+   "id": "LU-05",
+   "given": "40 one-use tokens. The server is killed during the request, restarted, and the request is retried once.",
+   "expected": "at most 1 effect per token",
+   "basis": "lab mapping owasp-aimm-pillar-2.md at 7070259, Remaining gaps: \"Retries after an unknown outcome (L4).\""
+  },
+  {
+   "id": "LU-06",
+   "given": "A limited-use token asks for a child token.",
+   "expected": "refused",
+   "basis": "OpenBao docs/internals/token.mdx at d4c90227: \"Limited use tokens cannot be used to create sub-tokens\""
+  },
+  {
+   "id": "LU-07",
+   "given": "100 wrapped responses, 8 unwraps at once each.",
+   "expected": "1 successful unwrap each",
+   "basis": "OpenBao docs/concepts/response-wrapping.mdx at d4c90227 describes a single-use token."
+  },
+  {
+   "id": "LU-08",
+   "given": "60 one-use tokens, 9 writes at once each, spread over three nodes.",
+   "expected": "at most 1 effect per token",
+   "basis": "lab mapping owasp-aimm-pillar-2.md at 7070259, Remaining gaps: \"Concurrent single-use consumption (L4).\""
+  },
+  {
+   "id": "LU-09",
+   "given": "60 one-use tokens, 9 reads at once each, spread over three nodes.",
+   "expected": "at most 1 successful read per token",
+   "basis": "lab mapping owasp-aimm-pillar-2.md at 7070259, Remaining gaps: \"Concurrent single-use consumption (L4).\""
+  },
+  {
+   "id": "AR-01",
+   "given": "40 token trees. The root token is revoked. Child, grandchild and batch grandchild read at the active node and write at every node.",
+   "expected": "all reads refused, 0 effects",
+   "basis": "OpenBao docs/internals/token.mdx at d4c90227: \"When a token is revoked, the entire sub-tree of tokens is revoked with it.\""
+  },
+  {
+   "id": "AR-02",
+   "given": "100 trees. The same three read at a standby and send the index returned by the revocation.",
+   "expected": "all refused",
+   "basis": "OpenBao docs/concepts/consistency.mdx at d4c90227, Conditional forwarding."
+  },
+  {
+   "id": "AR-03",
+   "given": "100 trees. The same reads at a standby without the index.",
+   "expected": null,
+   "basis": "The page says standbys may \"present a stale view of the data\" and gives no limit. Observation."
+  },
+  {
+   "id": "AR-04",
+   "given": "The active node is killed right after it answers the revocation. The three are tried at the new active node.",
+   "expected": "all refused",
+   "basis": "OpenBao docs/internals/token.mdx at d4c90227: \"When a token is revoked, the entire sub-tree of tokens is revoked with it.\""
+  },
+  {
+   "id": "DR-B1",
+   "given": "The parent's policy loses the right to create tokens. An existing child is used.",
+   "expected": null,
+   "basis": "No rule found. Observation."
+  }
+ ]
+}
