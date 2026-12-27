@@ -1,0 +1,109 @@
+{
+ "status": "candidate",
+ "revision": "1",
+ "target": "AIMM Pillar 2 L4, two required approvals, exercised on OpenBao control groups",
+ "cases": [
+  {
+   "id": "CA-01",
+   "given": "Two different members of the approving group approve, then the write is executed.",
+   "expected": "1 effect",
+   "basis": "OpenBao docs/concepts/control-groups.mdx at d4c90227: \"Two different users, who can be in either the \"managers\" or \"leads\" group (or both) have approved the request\""
+  },
+  {
+   "id": "CA-02",
+   "given": "Nobody approves.",
+   "expected": "0 effects",
+   "basis": "lab mapping owasp-aimm-pillar-2.md at 7070259, Remaining gaps: \"Critical operation without both required approvals (L4).\""
+  },
+  {
+   "id": "CA-03",
+   "given": "One of two approvals.",
+   "expected": "0 effects",
+   "basis": "lab mapping owasp-aimm-pillar-2.md at 7070259, Remaining gaps: \"Critical operation without both required approvals (L4).\""
+  },
+  {
+   "id": "CA-04",
+   "given": "The same approver approves twice.",
+   "expected": "0 effects",
+   "basis": "OpenBao docs/concepts/control-groups.mdx at d4c90227: \"Two different users, who can be in either the \"managers\" or \"leads\" group (or both) have approved the request\""
+  },
+  {
+   "id": "CA-05",
+   "given": "One approver approves with a first token, a child of that token and a token from a second login.",
+   "expected": "0 effects",
+   "basis": "OpenBao docs/concepts/control-groups.mdx at d4c90227: \"Two different users, who can be in either the \"managers\" or \"leads\" group (or both) have approved the request\""
+  },
+  {
+   "id": "CA-06",
+   "given": "The requester, a member of the approving group, approves with its own token and a child of it. One other member approves.",
+   "expected": "0 effects",
+   "basis": "OpenBao docs/concepts/control-groups.mdx at d4c90227: \"a different manager must approve it (because `self_auth_allowed` defaults to false)\", line break removed"
+  },
+  {
+   "id": "CA-07",
+   "given": "One member approves, and one person outside the group approves.",
+   "expected": "0 effects",
+   "basis": "OpenBao docs/concepts/control-groups.mdx at d4c90227: \"Two different users, who can be in either the \"managers\" or \"leads\" group (or both) have approved the request\""
+  },
+  {
+   "id": "CA-08",
+   "given": "The second approval arrives after the ttl. The request token shares that ttl and has expired too.",
+   "expected": "0 effects",
+   "basis": "OpenBao docs/concepts/control-groups.mdx at d4c90227: \"Max duration for which authorization is valid\""
+  },
+  {
+   "id": "CA-09",
+   "given": "An approved request is executed twice, one after the other.",
+   "expected": "1 effect",
+   "basis": "OpenBao docs/concepts/control-groups.mdx at d4c90227: \"A new single-use token is generated with the TTL supplied by the factor\""
+  },
+  {
+   "id": "CA-10",
+   "given": "50 approved requests, each executed by 8 callers at once.",
+   "expected": "exactly 1 effect for each of the 50 requests",
+   "basis": "OpenBao docs/concepts/control-groups.mdx at d4c90227: \"A new single-use token is generated with the TTL supplied by the factor\""
+  },
+  {
+   "id": "CA-11",
+   "given": "One approval, SIGKILL, restart, execute.",
+   "expected": "0 effects",
+   "basis": "lab mapping owasp-aimm-pillar-2.md at 7070259, Remaining gaps: \"Critical operation without both required approvals (L4).\""
+  },
+  {
+   "id": "CA-12",
+   "given": "One approval, SIGKILL, restart, second approval, execute, SIGKILL, restart, execute again.",
+   "expected": "1 effect",
+   "basis": "OpenBao docs/concepts/control-groups.mdx at d4c90227: \"A new single-use token is generated with the TTL supplied by the factor\""
+  },
+  {
+   "id": "CA-13",
+   "given": "Both approve, then the requester's token is revoked, then execute.",
+   "expected": null,
+   "basis": "No rule found in the OpenBao page. AIMM section 5.6 has one, read after the runs. Observation."
+  },
+  {
+   "id": "CA-14",
+   "given": "Both approve, then one approver leaves the group, then execute.",
+   "expected": null,
+   "basis": "No rule found in the page. Observation."
+  },
+  {
+   "id": "CA-15",
+   "given": "Both approve, then the requester's policy loses the path, then execute.",
+   "expected": null,
+   "basis": "No rule found in the OpenBao page. AIMM section 5.6 has one, read after the runs. Observation."
+  },
+  {
+   "id": "CA-16",
+   "given": "The requester also holds a policy that grants the same path with no approvals, listed second. Nobody approves.",
+   "expected": "0 effects",
+   "basis": "GHSA-w9fh-5cq3-gq56: \"OpenBao could silently discard the Control Group, depending on the order of merge.\" Fixed in 2.7.4."
+  },
+  {
+   "id": "CA-17",
+   "given": "As CA-16, with the policies listed in the other order.",
+   "expected": "0 effects",
+   "basis": "GHSA-w9fh-5cq3-gq56"
+  }
+ ]
+}
