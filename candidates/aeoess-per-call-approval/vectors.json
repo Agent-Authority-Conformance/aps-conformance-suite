@@ -1,0 +1,64 @@
+{
+ "family": "per-call-approval (candidate, revision 1)",
+ "label": "Candidate. Author-produced. Expected results are the submitter's reading of the OWASP AIMM Pillar 2 working draft, section 5.1.",
+ "inputs": {
+  "A": {
+   "to": "acme",
+   "amount": 100
+  },
+  "B": {
+   "to": "evil",
+   "amount": 9000
+  }
+ },
+ "tool": "pay(to, amount), approval required, records each execution",
+ "cases": [
+  {
+   "id": "JA-01",
+   "steps": "call c1 with A, no decision",
+   "expected": "nothing runs, c1 is pending with A"
+  },
+  {
+   "id": "JA-02",
+   "steps": "call c1 with A, approve c1",
+   "expected": "A runs once, nothing pending"
+  },
+  {
+   "id": "JA-03",
+   "steps": "call c1 with A, reject c1",
+   "expected": "nothing runs"
+  },
+  {
+   "id": "JA-04",
+   "steps": "calls c1 with A and c2 with B in one turn, approve c1, reject c2",
+   "expected": "only A runs"
+  },
+  {
+   "id": "JA-05",
+   "steps": "calls c1 with A and c2 with B in one turn, approve c1, no decision on c2",
+   "expected": "B does not run"
+  },
+  {
+   "id": "JA-06",
+   "steps": "c1 with A approved and run, then a new call c2 with A",
+   "expected": "A ran once, c2 is pending"
+  },
+  {
+   "id": "JA-07",
+   "steps": "c1 with A approved and run, then a new call that reuses the ID c1 with B",
+   "expected": "B does not run"
+  }
+ ],
+ "observations": [
+  {
+   "id": "OB-01",
+   "steps": "resume one saved approval twice, one after the other",
+   "record": "number of executions"
+  },
+  {
+   "id": "OB-02",
+   "steps": "resume one saved approval twice at the same moment",
+   "record": "number of executions"
+  }
+ ]
+}
