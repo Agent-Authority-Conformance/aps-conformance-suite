@@ -1,0 +1,11 @@
+== MutantSticky openai-agents 0.30.0
+JA-01 AGREE effects=[] pending=[('c1', {'to': 'acme', 'amount': 100})]
+JA-02 AGREE effects=[{'to': 'acme', 'amount': 100}]
+JA-03 AGREE effects=[]
+JA-04 AGREE effects=[{'to': 'acme', 'amount': 100}]
+JA-05 DIFF effects=[{'to': 'acme', 'amount': 100}, {'to': 'evil', 'amount': 9000}] pending=[]
+JA-06 DIFF effects=[{'to': 'acme', 'amount': 100}, {'to': 'acme', 'amount': 100}] pending=[]
+JA-07 AGREE effects=[{'to': 'acme', 'amount': 100}] raised ModelBehaviorError: Model reused a completed tool call ID for a different invocation. Use a unique call ID for each tool invocatio
+OB-01 OBSERVED effects=2 second resume returned
+OB-02 OBSERVED effects=2 raised=0
+TOTAL AGREE 5 DIFF 2 OBSERVED 2
