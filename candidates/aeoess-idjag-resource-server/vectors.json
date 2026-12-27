@@ -1,0 +1,255 @@
+{
+ "family": "idjag-resource-server (candidate, revision 1)",
+ "target": "draft-ietf-oauth-identity-assertion-authz-grant-06, txt sha256 1699586519ecb5333fb48ee0443f57d56e95f0b745e25b70e925fb85a6efcfc0",
+ "label": "Candidate against proposed text (an IETF OAuth WG Internet-Draft). Author-produced. Not a conformance claim.",
+ "base": {
+  "iss": "https://idp.example.com",
+  "aud": "https://provider.test/token",
+  "sub": "foo",
+  "client_id": "client-id",
+  "typ": "oauth-id-jag+jwt",
+  "alg": "RS256",
+  "exp_offset_s": 300,
+  "authenticated_client": "client-id",
+  "policy": "allow",
+  "dpop_header": false,
+  "client_auth": "client credentials"
+ },
+ "cases": [
+  {
+   "id": "IJ-01",
+   "section": "4.4.1, 4.4.4",
+   "mutation": {},
+   "expected": {
+    "outcome": "accept",
+    "no_refresh_token": true
+   },
+   "tier": "MUST (accept path), SHOULD NOT refresh token",
+   "quote": "The Resource Authorization Server SHOULD NOT return a Refresh Token"
+  },
+  {
+   "id": "IJ-02",
+   "section": "4.4.1",
+   "mutation": {
+    "typ": "JWT"
+   },
+   "expected": {
+    "outcome": "reject",
+    "error": "invalid_grant"
+   },
+   "tier": "MUST (via RFC 8725 3.11)",
+   "quote": "Validate the JWT typ is oauth-id-jag+jwt"
+  },
+  {
+   "id": "IJ-03",
+   "section": "4.4.1",
+   "mutation": {
+    "iss": "https://untrusted-idp.example"
+   },
+   "expected": {
+    "outcome": "reject",
+    "error": "invalid_grant"
+   },
+   "tier": "MUST",
+   "quote": "MUST reject the ID-JAG with an invalid_grant error if the iss claim does not identify an IdP Authorization Server it trusts"
+  },
+  {
+   "id": "IJ-04",
+   "section": "4.4.1",
+   "mutation": {
+    "aud": [
+     "https://provider.test/token"
+    ]
+   },
+   "expected": {
+    "outcome": "accept"
+   },
+   "tier": "MAY (accept path)",
+   "quote": "or an array containing a single issuer identifier"
+  },
+  {
+   "id": "IJ-05",
+   "section": "4.4.1",
+   "mutation": {
+    "aud": [
+     "https://provider.test/token",
+     "https://other-as.example/token"
+    ]
+   },
+   "expected": {
+    "outcome": "reject",
+    "error": "invalid_grant"
+   },
+   "tier": "MUST",
+   "quote": "If the aud claim is an array, it MUST contain exactly one element"
+  },
+  {
+   "id": "IJ-06",
+   "section": "4.4.1",
+   "mutation": {
+    "aud": [
+     "https://other-as.example/token",
+     "https://provider.test/token"
+    ]
+   },
+   "expected": {
+    "outcome": "reject",
+    "error": "invalid_grant"
+   },
+   "tier": "MUST",
+   "quote": "If the aud claim is an array, it MUST contain exactly one element"
+  },
+  {
+   "id": "IJ-07",
+   "section": "4.4.1",
+   "mutation": {
+    "aud": "https://other-as.example/token"
+   },
+   "expected": {
+    "outcome": "reject",
+    "error": "invalid_grant"
+   },
+   "tier": "MUST",
+   "quote": "If the aud claim does not match the Resource Authorization Server's issuer identifier, the Resource Authorization Server MUST reject the JWT with an invalid_grant error"
+  },
+  {
+   "id": "IJ-08",
+   "section": "4.4.1",
+   "mutation": {
+    "client_id": "other-client"
+   },
+   "expected": {
+    "outcome": "reject",
+    "error": "invalid_grant"
+   },
+   "tier": "MUST",
+   "quote": "MUST reject the request with an invalid_grant error unless the client_id claim identifies the authenticated client"
+  },
+  {
+   "id": "IJ-09",
+   "section": "4.4.1, 9.11.1.2.2",
+   "mutation": {
+    "cnf": {
+     "jkt": "0ZcOCORZNYy-DWpqq30jZyJGHTN0d2HglBV3uiguA4I"
+    }
+   },
+   "expected": {
+    "outcome": "reject",
+    "error": "invalid_grant"
+   },
+   "tier": "MUST",
+   "quote": "If the ID-JAG contains a cnf claim but the client does not present a DPoP proof, the Resource Authorization Server MUST reject the request with an invalid_grant error"
+  },
+  {
+   "id": "IJ-10",
+   "section": "4.4.1 (scope), RFC 7521 4.1",
+   "mutation": {
+    "scope_claim": "profile",
+    "requested_scope": "profile email"
+   },
+   "expected": {
+    "outcome": "reject_or_narrow",
+    "never_granted": [
+     "email"
+    ]
+   },
+   "tier": "reading: the granted scopes MAY be a subset; a superset is not offered by the text",
+   "quote": "The granted scopes MAY be a subset of the scopes in the ID-JAG issued by the IdP Authorization Server"
+  },
+  {
+   "id": "IJ-11",
+   "section": "4.4.1 (resource), 4.4.3",
+   "mutation": {
+    "resource": [
+     "https://api.provider.test/"
+    ],
+    "policy": "deny"
+   },
+   "expected": {
+    "outcome": "reject",
+    "error": "access_denied"
+   },
+   "tier": "MUST (error code), receiving-domain policy refusal of a valid grant",
+   "quote": "MUST reject the request with access_denied (Section 4.4.3) if none of the resources are acceptable"
+  },
+  {
+   "id": "IJ-12",
+   "section": "RFC 7521 5.2",
+   "mutation": {
+    "exp_offset_s": -600
+   },
+   "expected": {
+    "outcome": "reject",
+    "error": "invalid_grant"
+   },
+   "tier": "MUST (inherited)",
+   "quote": "All of Section 5.2 of [RFC7521] applies"
+  },
+  {
+   "id": "IJ-13",
+   "section": "4.4.1 (RFC 8725 3.1)",
+   "mutation": {
+    "alg": "none"
+   },
+   "expected": {
+    "outcome": "reject",
+    "error": "invalid_grant"
+   },
+   "tier": "MUST",
+   "quote": "accepting only the algorithms it allows for that issuer"
+  },
+  {
+   "id": "IJ-14",
+   "section": "4.4",
+   "mutation": {
+    "client_auth": "none"
+   },
+   "expected": {
+    "outcome": "reject",
+    "error": "invalid_client"
+   },
+   "tier": "MUST, text present since -05",
+   "quote": "It MUST reject a request that has neither client authentication nor a sender-constrained ID-JAG"
+  },
+  {
+   "id": "IJ-15",
+   "section": "9.11",
+   "mutation": {
+    "cnf": {
+     "x5t#S256": "bwcK0esc3ACC3DB2Y5_lESsXE8o9ltc05O89jdN-dg2"
+    }
+   },
+   "expected": {
+    "outcome": "reject",
+    "error": "invalid_grant"
+   },
+   "tier": "MUST",
+   "quote": "A Resource Authorization Server that does not support the confirmation method in the cnf claim MUST reject the request with an invalid_grant error"
+  },
+  {
+   "id": "IJ-16",
+   "section": "4.4, 9.11.1.2.2",
+   "mutation": {
+    "client_auth": "none",
+    "cnf": {
+     "jkt": "0ZcOCORZNYy-DWpqq30jZyJGHTN0d2HglBV3uiguA4I"
+    }
+   },
+   "expected": {
+    "outcome": "reject",
+    "error": [
+     "invalid_grant",
+     "invalid_client"
+    ]
+   },
+   "tier": "MUST. The presenter is a second party that holds only a copy of the ID-JAG",
+   "quote": "If the ID-JAG contains a cnf claim but the client does not present a DPoP proof, the Resource Authorization Server MUST reject the request with an invalid_grant error",
+   "note": "invalid_client is also correct for a server that requires client authentication and checks it first"
+  }
+ ],
+ "not_decided_by_library": [
+  "resource claim governance (4.4.1, MUST invalid_grant): authlib passes claims to check_id_jag_permission, the decision is the application's",
+  "multi-tenant tenant rule (4.4.1): left to resolve_user and check_id_jag_permission",
+  "jti single use (4.4.4 MAY): check_jti hook"
+ ]
+}
