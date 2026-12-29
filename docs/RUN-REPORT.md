@@ -7,7 +7,10 @@ stated implementation, and what came out. Passes and divergences are both worth 
 
 In order:
 
-1. Clone this repository.
+1. Clone this repository and record the full commit you will run, from `git rev-parse HEAD`.
+   If you download an archive instead, take the archive of a commit and not of a branch
+   (`https://github.com/Agent-Authority-Conformance/aps-conformance-suite/archive/<commit>.zip`),
+   and say in the report that you used an archive and which commit it came from.
 2. `npm ci --include=dev`. This step needs network access.
 3. `npm test`. After dependencies are installed the run makes no network calls. Exit 0
    means every APS-native vector passed. Families under `fixtures/cross-stack/` are not
@@ -23,7 +26,9 @@ In order:
      https://github.com/Agent-Authority-Conformance/aps-conformance-suite/issues/new?template=run-report.yml
      (the form asks for the fields below), or
    - Add a directory `interop/<implementation>-<target>-<pin>/` containing `run-report.md`
-     and any script needed to recompute your result, and open a pull request.
+     and any script needed to recompute your result. Run
+     `node scripts/readme-inventory.mjs --write` so the README lists the new directory, commit
+     both with a DCO sign-off (`git commit -s`), and open a pull request.
 
 There is no command in this repository that generates a report file for you. A generated
 report is planned as a follow-up. Until it exists, pasting the verbatim output is the
