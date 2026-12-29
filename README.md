@@ -218,6 +218,7 @@ own mode, authorship and pins; open it to read them.
 | `interop/aae-a2a-client-08f41146` | [`RUN.md`](interop/aae-a2a-client-08f41146/RUN.md) |
 | `interop/aae-envelope` | [`README.md`](interop/aae-envelope/README.md) |
 | `interop/agent-passport-v2-readers-407ca2d5` | [`RUN.md`](interop/agent-passport-v2-readers-407ca2d5/RUN.md) |
+| `interop/aicent-scoped-seal-key-c0fe53c8-minikwave` | [`run-report.md`](interop/aicent-scoped-seal-key-c0fe53c8-minikwave/run-report.md) |
 | `interop/amep-aps-chain-d9ede57` | [`run-report.md`](interop/amep-aps-chain-d9ede57/run-report.md) |
 | `interop/amep-aps-chain-d9ede57-reproduction-aeoess` | [`README.md`](interop/amep-aps-chain-d9ede57-reproduction-aeoess/README.md) |
 | `interop/amep-aps-key-rotation-a282797` | [`run-report.md`](interop/amep-aps-key-rotation-a282797/run-report.md) |
