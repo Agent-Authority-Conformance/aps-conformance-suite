@@ -191,10 +191,17 @@ export const CHANGED_TIMESTAMP_PEP: Pep = {
 
 /** One declared current-policy rule: deny while the member has this value. */
 export interface PolicyRule {
-  member: string
+  /** Context member the rule reads. Absent when the PDP runs the check itself. */
+  member?: string
+  /** Name of a check the PDP runs itself (R8c to R8h). Absent when the rule reads the Context. */
+  pdp_check?: string
   deny_when_equals: unknown
   reason: string
 }
+
+/** What the PDP's own check returned at the moment of the decision. */
+export type PdpCheck = { status: 'unavailable' } | { status: 'available'; value: unknown }
+export type PdpChecks = Record<string, PdpCheck>
 
 export interface Decision {
   decision: 'allow' | 'deny'
@@ -204,23 +211,56 @@ export interface Decision {
 
 export interface Decider {
   readonly name: string
-  decide(approvalOutcome: string, approvalNextAction: string | null, context: AuthzenContext, rules: readonly PolicyRule[]): Decision
+  decide(approvalOutcome: string, approvalNextAction: string | null, context: AuthzenContext, rules: readonly PolicyRule[], checks?: PdpChecks): Decision
 }
 
-/** Reference: the approval must apply, and every declared rule is evaluated on the request's current Context. */
-export const REFERENCE_DECIDER: Decider = {
-  name: 'reference-decider',
-  decide(approvalOutcome, approvalNextAction, context, rules) {
-    if (approvalOutcome !== 'approval_applies') return { decision: 'deny', reason: approvalOutcome, next_action: approvalNextAction }
-    for (const r of rules) {
-      // A rule whose member is missing cannot be evaluated, so the decision is deny.
-      if (!(r.member in context) || structurallyEqual(context[r.member], r.deny_when_equals)) {
-        return { decision: 'deny', reason: r.reason, next_action: 'none' }
+/**
+ * What to answer when a check the PDP runs itself is unavailable. The profile
+ * registers no reason code for this and `reason` is optional (617), so the
+ * reference sends none. 614 defines `retry` as re-evaluating the same request.
+ */
+const OUTAGE_RETRY: Decision = { decision: 'deny', reason: null, next_action: 'retry' }
+
+/** `onOutage` null means the check is skipped. Only the negative controls change it or stop at the first outage. */
+function makeDecider(name: string, onOutage: Decision | null, stopAtOutage = false): Decider {
+  return {
+    name,
+    decide(approvalOutcome, approvalNextAction, context, rules, checks = {}) {
+      if (approvalOutcome !== 'approval_applies') return { decision: 'deny', reason: approvalOutcome, next_action: approvalNextAction }
+      let outage: Decision | null = null
+      for (const r of rules) {
+        if (r.pdp_check !== undefined) {
+          const check = checks[r.pdp_check]
+          // An established denial from another rule wins over an outage, so keep going.
+          if (check === undefined || check.status === 'unavailable') {
+            if (stopAtOutage && onOutage !== null) return onOutage
+            outage = onOutage
+            continue
+          }
+          if (structurallyEqual(check.value, r.deny_when_equals)) return { decision: 'deny', reason: r.reason, next_action: 'none' }
+          continue
+        }
+        // A rule whose Context member is missing cannot be evaluated, so the decision is deny.
+        if (r.member === undefined || !(r.member in context) || structurallyEqual(context[r.member], r.deny_when_equals)) {
+          return { decision: 'deny', reason: r.reason, next_action: 'none' }
+        }
       }
-    }
-    return { decision: 'allow', reason: null, next_action: null }
-  },
+      return outage ?? { decision: 'allow', reason: null, next_action: null }
+    },
+  }
 }
+
+/** Reference: the approval must apply, and every declared rule is evaluated on current state. */
+export const REFERENCE_DECIDER: Decider = makeDecider('reference-decider', OUTAGE_RETRY)
+
+/** Negative control: treats an unavailable check as a final policy denial. */
+export const OUTAGE_IS_FINAL_DECIDER: Decider = makeDecider('outage-is-final-decider', { decision: 'deny', reason: 'policy_denied', next_action: 'none' })
+
+/** Negative control: skips a check it cannot run. */
+export const OUTAGE_IS_ALLOWED_DECIDER: Decider = makeDecider('outage-is-allowed-decider', null)
+
+/** Negative control: answers at the first unavailable check, so a later confirmed denial is missed. */
+export const FIRST_OUTAGE_DECIDER: Decider = makeDecider('first-outage-decider', OUTAGE_RETRY, true)
 
 /** Negative control: allows whenever the approval applies and never evaluates current policy. */
 export const APPROVAL_ONLY_DECIDER: Decider = {
