@@ -67,3 +67,13 @@ files listed above remain as published.
 The upstream copy at argentum-core `examples/conformance/recompute-drift-v1/` now holds the
 positives 0001, 0004 and 0005 and the nine drift negatives. PR #153 removed `0002-unicode-fields`
 there (merged 2026-11-01, d39821e).
+
+## 2026-12-30: stage label of `neg-b01-epoch-integer`
+
+Revision 2 labels this case `grammar_reject`. The timestamp format is part of the profile's domain definition, so an
+integer timestamp is outside the domain, like the inputs of the two `dom-` cases. The label should be `domain_reject`.
+The case is rejected before hashing under either label, so no acceptance result changes.
+
+Revision 2's files stay as published, because recorded runs cite their digests. The next revision will carry the
+corrected label. Laurent Lemonnier reported the difference in
+[his run](../../../interop/lemonnier-action-ref-v1-negatives-r2-89e5a64/RUN.md).
