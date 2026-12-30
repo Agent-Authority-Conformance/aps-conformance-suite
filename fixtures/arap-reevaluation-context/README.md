@@ -73,6 +73,10 @@ that comparison too.
 | R7 | ordinary rules | the same conditional member, bound | `out_of_scope` |
 | R8 | ordinary rules | bound `beneficiary` and `amount` match, unbound `fraud_status` changed from `clear` to `alert` | `approval_applies`, decision `deny` (`policy_denied`) |
 | R8b | ordinary rules | the same approval and request with `fraud_status` `clear` | `approval_applies`, decision `allow` |
+| R8c | ordinary rules | the PDP's own fraud check is temporarily unavailable | `approval_applies`, decision `deny`, no reason code, next action `retry` |
+| R8d | ordinary rules | the same request later, the check returns `clear` | `approval_applies`, decision `allow` |
+| R8e | ordinary rules | the same request later, the check returns `alert` | `approval_applies`, decision `deny` (`policy_denied`), next action `none` |
+| R8f | ordinary rules | the check returns `clear` only after the approval expired | `approval_expired`, decision `deny` |
 
 R1 to R7 test whether the approval matches the request. They declare no policy
 and expect no decision. R8 and R8b add one thing: a case can declare a current
@@ -80,6 +84,16 @@ policy rule of the deployment, and then the expected result has two parts, the
 approval outcome and the decision. The fraud rule is an example of a
 deployment's own policy. ARAP does not define it. The vector for R8 was
 proposed by lumirosh in openid/authzen issue #787.
+
+R8c to R8f separate a check that denies from a check that could not run. Here
+the PDP reads the fraud status itself, so it is not a Context member. That
+placement matters: if the PEP supplied the member and could not reach its
+input, 826 says it cannot build the request and stops, which is R5. The
+profile registers no reason code for an unavailable check, and `reason` is
+optional (617), so R8c expects none and tests `next_action: retry` (614).
+`retry` means re-evaluating the same request while the approval is valid. It
+does not retry the payment or extend the approval. The first step was proposed
+by suirindo and the two-step form by lumirosh in openid/authzen issue #787.
 
 R6 and R7 exercise the reason the pull request puts the obligation on the
 construction path rather than on an inventory of the original members. An
@@ -95,26 +109,29 @@ Each must fail exactly its declared set, checked in both directions.
   It fails R2, R5b and R7, each of which reaches the PDP with a bound member
   missing.
 - **approval-only PEP**: swapped into every ordinary-rules case. It fails all
-  eight. In R3 and R7 the PDP returns `out_of_scope` either way, so the PDP
+  twelve. In R3 and R7 the PDP returns `out_of_scope` either way, so the PDP
   outcome alone would not catch it. The member-set comparison does.
 - **PEPs that drop or alter the approval**: four of them, one leaving the
   approval out, one changing its id, one rewriting `approved_until` in a copy,
   and one rewriting `approved_at` in place on the object it was handed. 822
   says the approval goes in unchanged. The runner keeps a pristine copy of the
   approval, compares the emitted approval with it, and passes the emitted
-  approval to the PDP. Each fails the seven ordinary-rules cases that send a
+  approval to the PDP. Each fails the eleven ordinary-rules cases that send a
   request. Here the PDP resolves the approval by id from trusted state, so only
   the unchanged-approval check catches the two timestamp rewrites.
 - **alternating PEP**: its first request carries a member no ordinary rule
   produces, and its later requests are clean. The member is unbound, so the
-  PDP outcome does not change. It fails the same seven cases because the runner
+  PDP outcome does not change. It fails the same eleven cases because the runner
   calls the PEP once and runs the member-set test on the request it emitted.
 
 - **deciders that skip the policy or deny everything**: an approval-only
   decider allows whenever the approval applies and never evaluates the
-  declared rule. It fails R8. An always-deny decider gives the expected answer
-  for R8 without evaluating anything, and fails R8b. They run only on the
-  cases that expect a decision.
+  declared rule. It fails R8, R8c and R8e. An always-deny decider gives the
+  expected answer for R8 and R8e without evaluating anything, and fails R8b,
+  R8c, R8d and R8f. They run only on the cases that expect a decision.
+- **deciders that mishandle an unavailable check**: one reports the outage as
+  a final `policy_denied`, the other skips the check and allows. Each fails
+  R8c only.
 
 Each run works on its own copies of the case's rules, inputs, approval and
 ledger record. The ordinary construction the member-set test compares against

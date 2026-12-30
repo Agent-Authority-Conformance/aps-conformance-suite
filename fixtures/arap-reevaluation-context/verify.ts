@@ -5,12 +5,12 @@
 // Each case builds a re-evaluation request with the PEP the case names, checks
 // the member-set comparison against an ordinary evaluation of the same
 // operation, and, where a request is sent, runs the reference PDP verifier
-// from fixtures/arap-binding. Nine negative controls must fail exactly their
+// from fixtures/arap-binding. Eleven negative controls must fail exactly their
 // declared sets, in both directions: a PDP that skips absent bound members,
 // the approval-only PEP swapped into every ordinary-rules case, four PEPs that
 // drop or alter the approval, a PEP whose first request differs from its
-// later ones, and two deciders (R8, R8b) that skip the declared policy or deny
-// everything. Each run works on its own copies of the fixture. The ordinary
+// later ones, and four deciders that skip the declared policy, deny everything,
+// or mishandle a check that could not run (R8 to R8f). Each run works on its own copies of the fixture. The ordinary
 // construction is built before the PEP runs, the PEP is called once, and the
 // member-set test and the PDP both see that one emitted request. The emitted
 // approval is compared with a pristine copy of the one the PEP was given (822)
@@ -42,6 +42,8 @@ import {
   DROP_APPROVAL_PEP,
   IN_PLACE_APPROVAL_PEP,
   ORDINARY_RULES_PEP,
+  OUTAGE_IS_ALLOWED_DECIDER,
+  OUTAGE_IS_FINAL_DECIDER,
   REFERENCE_DECIDER,
   buildOrdinaryContext,
   makeAlternatingPep,
@@ -51,6 +53,7 @@ import {
   type ContextRule,
   type Decider,
   type Inputs,
+  type PdpChecks,
   type Pep,
   type PolicyRule,
 } from './harness.js'
@@ -62,7 +65,7 @@ interface Expected {
   member_sets_match: boolean
   time?: string
   unreachable?: string
-  /** Present only on cases that declare a current policy (R8, R8b). */
+  /** Present only on cases that declare a current policy (R8 to R8f). */
   decision?: 'allow' | 'deny'
   decision_reason?: string | null
   decision_next_action?: string | null
@@ -78,6 +81,8 @@ interface Case {
   now: string
   /** Declared current-policy rules of the deployment. Absent on the matching-only cases. */
   policy?: PolicyRule[]
+  /** What the PDP's own checks returned at `now` (R8c to R8f). */
+  pdp_checks?: PdpChecks
   expected: Expected
 }
 interface Vectors {
@@ -128,7 +133,7 @@ function run(c: Case, pep: Pep, verifier: (c: Case) => ApprovalVerifier, decider
   // the decision. The decider sees the request's own Context, not the approved one.
   let decided = ''
   if (c.expected.decision !== undefined) {
-    const d = decider.decide(r.outcome, r.nextAction ?? null, ctx, structuredClone(c.policy ?? []))
+    const d = decider.decide(r.outcome, r.nextAction ?? null, ctx, structuredClone(c.policy ?? []), structuredClone(c.pdp_checks ?? {}))
     decided = `, decision ${d.decision}${d.reason ? ' (' + d.reason + ')' : ''}`
     if (d.decision !== c.expected.decision) problems.push(`decision ${d.decision}, expected ${c.expected.decision}`)
     if (d.reason !== (c.expected.decision_reason ?? null)) problems.push(`decision reason ${String(d.reason)}`)
@@ -179,7 +184,7 @@ checkControl('alternating-extra-member', alternating, vectors.negative_controls.
 
 // Control 5: deciders that skip the declared policy or deny everything, on every case that expects a decision.
 const deciding = vectors.cases.filter(c => c.expected.decision !== undefined)
-for (const [decider, key] of [[APPROVAL_ONLY_DECIDER, 'approval_only_decider'], [ALWAYS_DENY_DECIDER, 'always_deny_decider']] as const) {
+for (const [decider, key] of [[APPROVAL_ONLY_DECIDER, 'approval_only_decider'], [ALWAYS_DENY_DECIDER, 'always_deny_decider'], [OUTAGE_IS_FINAL_DECIDER, 'outage_is_final_decider'], [OUTAGE_IS_ALLOWED_DECIDER, 'outage_is_allowed_decider']] as const) {
   const r = deciding.map(c => ({ id: c.id, ...run(c, PEPS[c.pep], correct, decider) }))
   checkControl(decider.name, r, vectors.negative_controls[key].declared_to_fail)
 }
