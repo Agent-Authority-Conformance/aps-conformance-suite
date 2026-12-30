@@ -1,0 +1,1160 @@
+{
+  "family": "approval-during-handoff (candidate, revision 1)",
+  "label": "Candidate. Author-produced. Expected results are proposed for discussion on public-agentprotocol@w3.org.",
+  "scopes": {
+    "order": {
+      "covers": [
+        "item",
+        "quantity",
+        "item_price",
+        "extra_charges",
+        "delivery_address"
+      ],
+      "outside": [
+        "tracking_label"
+      ]
+    },
+    "email": {
+      "covers": [
+        "recipient",
+        "cc",
+        "bcc",
+        "message",
+        "attachments"
+      ],
+      "outside": [
+        "mail_client"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "AH-01a",
+      "title": "The order is unchanged",
+      "origin": [
+        "Francesco Marinoni Moretto"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "12 Elm Street"
+        },
+        "unreadable": [],
+        "changes": [],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "approval_applies",
+        "covered_by": "p1",
+        "changes": []
+      }
+    },
+    {
+      "id": "AH-01b",
+      "title": "The email is unchanged",
+      "origin": [
+        "Moe H"
+      ],
+      "input": {
+        "scenario": "email",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "manager",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "message": "Your renewal quote is attached.",
+              "recipient": "ana@example.com"
+            }
+          }
+        ],
+        "action": {
+          "message": "Your renewal quote is attached.",
+          "recipient": "ana@example.com"
+        },
+        "unreadable": [],
+        "changes": [],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "approval_applies",
+        "covered_by": "p1",
+        "changes": []
+      }
+    },
+    {
+      "id": "AH-02",
+      "title": "A trusted CRM changes the recipient and the message stays identical",
+      "origin": [
+        "Moe H"
+      ],
+      "input": {
+        "scenario": "email",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "manager",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "message": "Your renewal quote is attached.",
+              "recipient": "ana@example.com"
+            }
+          }
+        ],
+        "action": {
+          "message": "Your renewal quote is attached.",
+          "recipient": "ana@other.example"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "email",
+            "field": "recipient",
+            "from": "ana@example.com",
+            "to": "ana@other.example",
+            "at": "2026-12-30T12:05:00Z",
+            "by": "crm-sync",
+            "source": "CRM"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "changes": [
+          {
+            "field": "recipient",
+            "by": "crm-sync"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-03",
+      "title": "The address changes to another address saved by the same customer",
+      "origin": [
+        "Francesco Marinoni Moretto"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "80 Harbour Road"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "order",
+            "field": "delivery_address",
+            "from": "12 Elm Street",
+            "to": "80 Harbour Road",
+            "at": "2026-12-30T12:05:00Z",
+            "by": "shop-agent",
+            "source": "customer address book"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "changes": [
+          {
+            "field": "delivery_address",
+            "by": "shop-agent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-04",
+      "title": "The address changes and nobody knows who changed it",
+      "origin": [
+        "Francesco Marinoni Moretto",
+        "Moe H",
+        "Xinghua Zhao"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "80 Harbour Road"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "order",
+            "field": "delivery_address",
+            "from": "12 Elm Street",
+            "to": "80 Harbour Road",
+            "at": null,
+            "by": null,
+            "source": null
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "changes": [
+          {
+            "field": "delivery_address",
+            "by": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-05",
+      "title": "The customer updates the account and the order keeps the approved address",
+      "origin": [
+        "Moe H",
+        "Francesco Marinoni Moretto"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "12 Elm Street"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "account",
+            "field": "delivery_address",
+            "from": "12 Elm Street",
+            "to": "80 Harbour Road",
+            "at": "2026-12-30T12:05:00Z",
+            "by": "customer",
+            "source": "account page"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "approval_applies",
+        "covered_by": "p1",
+        "changes": []
+      }
+    },
+    {
+      "id": "AH-06",
+      "title": "The customer's account update also changes the order",
+      "origin": [
+        "Moe H",
+        "Francesco Marinoni Moretto"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "80 Harbour Road"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "account",
+            "field": "delivery_address",
+            "from": "12 Elm Street",
+            "to": "80 Harbour Road",
+            "at": "2026-12-30T12:05:00Z",
+            "by": "customer",
+            "source": "account page"
+          },
+          {
+            "target": "order",
+            "field": "delivery_address",
+            "from": "12 Elm Street",
+            "to": "80 Harbour Road",
+            "at": "2026-12-30T12:05:00Z",
+            "by": "customer",
+            "source": "account page"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "changes": [
+          {
+            "field": "delivery_address",
+            "by": "customer"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-07",
+      "title": "The customer approves the revised order before it is placed",
+      "origin": [
+        "Tymofii Pidlisnyi"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          },
+          {
+            "id": "p2",
+            "by": "customer",
+            "given_at": "2026-12-30T12:07:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "80 Harbour Road"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "80 Harbour Road"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "order",
+            "field": "delivery_address",
+            "from": "12 Elm Street",
+            "to": "80 Harbour Road",
+            "at": "2026-12-30T12:05:00Z",
+            "by": "customer",
+            "source": "account page"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "approval_applies",
+        "covered_by": "p2",
+        "changes": [
+          {
+            "field": "delivery_address",
+            "by": "customer"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-08",
+      "title": "The order is placed first and the customer approves it afterwards",
+      "origin": [
+        "Xinghua Zhao"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          },
+          {
+            "id": "p2",
+            "by": "customer",
+            "given_at": "2026-12-30T12:09:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "80 Harbour Road"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "80 Harbour Road"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "order",
+            "field": "delivery_address",
+            "from": "12 Elm Street",
+            "to": "80 Harbour Road",
+            "at": "2026-12-30T12:05:00Z",
+            "by": "customer",
+            "source": "account page"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": "2026-12-30T12:08:00Z"
+      },
+      "expected": {
+        "decision": "performed_without_approval",
+        "covered_by": null,
+        "changes": [
+          {
+            "field": "delivery_address",
+            "by": "customer"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-09",
+      "title": "The address changed and no change record exists",
+      "origin": [
+        "Xinghua Zhao"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "80 Harbour Road"
+        },
+        "unreadable": [],
+        "changes": [],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "changes": [
+          {
+            "field": "delivery_address",
+            "by": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-10",
+      "title": "The current delivery address cannot be read",
+      "origin": [
+        "Tymofii Pidlisnyi"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR"
+        },
+        "unreadable": [
+          "delivery_address"
+        ],
+        "changes": [],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "changes": [
+          {
+            "field": "delivery_address",
+            "by": "not_established"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-11",
+      "title": "The customer approves the revised order, then the address moves back",
+      "origin": [
+        "Tymofii Pidlisnyi"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          },
+          {
+            "id": "p2",
+            "by": "customer",
+            "given_at": "2026-12-30T12:07:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "80 Harbour Road"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "12 Elm Street"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "order",
+            "field": "delivery_address",
+            "from": "12 Elm Street",
+            "to": "80 Harbour Road",
+            "at": "2026-12-30T12:05:00Z",
+            "by": "customer",
+            "source": "account page"
+          },
+          {
+            "target": "order",
+            "field": "delivery_address",
+            "from": "80 Harbour Road",
+            "to": "12 Elm Street",
+            "at": "2026-12-30T12:08:00Z",
+            "by": "shop-agent",
+            "source": "address check"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "changes": [
+          {
+            "field": "delivery_address",
+            "by": "shop-agent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-12",
+      "title": "The email gains a CC recipient and the recipient and message stay identical",
+      "origin": [
+        "Tymofii Pidlisnyi"
+      ],
+      "input": {
+        "scenario": "email",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "manager",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "message": "Your renewal quote is attached.",
+              "recipient": "ana@example.com"
+            }
+          }
+        ],
+        "action": {
+          "message": "Your renewal quote is attached.",
+          "recipient": "ana@example.com",
+          "cc": "lee@example.net"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "email",
+            "field": "cc",
+            "to": "lee@example.net",
+            "at": "2026-12-30T12:05:00Z",
+            "by": "mail-agent",
+            "source": "reply rule"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "changes": [
+          {
+            "field": "cc",
+            "by": "mail-agent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-13",
+      "title": "The order gains an extra charge",
+      "origin": [
+        "Tymofii Pidlisnyi"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "12 Elm Street",
+          "extra_charges": "6.00 EUR handling"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "order",
+            "field": "extra_charges",
+            "to": "6.00 EUR handling",
+            "at": "2026-12-30T12:05:00Z",
+            "by": "shop-agent",
+            "source": "checkout"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "changes": [
+          {
+            "field": "extra_charges",
+            "by": "shop-agent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-14",
+      "title": "The quantity changes from one to two",
+      "origin": [
+        "Tymofii Pidlisnyi"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 2,
+          "item_price": "49.00 EUR",
+          "delivery_address": "12 Elm Street"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "order",
+            "field": "quantity",
+            "from": 1,
+            "to": 2,
+            "at": "2026-12-30T12:05:00Z",
+            "by": "shop-agent",
+            "source": "cart"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "changes": [
+          {
+            "field": "quantity",
+            "by": "shop-agent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-15",
+      "title": "An approved CC recipient is removed",
+      "origin": [
+        "Tymofii Pidlisnyi"
+      ],
+      "input": {
+        "scenario": "email",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "manager",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "message": "Your renewal quote is attached.",
+              "recipient": "ana@example.com",
+              "cc": "legal@example.com"
+            }
+          }
+        ],
+        "action": {
+          "message": "Your renewal quote is attached.",
+          "recipient": "ana@example.com"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "email",
+            "field": "cc",
+            "from": "legal@example.com",
+            "at": "2026-12-30T12:05:00Z",
+            "by": "mail-agent",
+            "source": "address cleanup"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "changes": [
+          {
+            "field": "cc",
+            "by": "mail-agent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-16",
+      "title": "Only the tracking label changes, which the scenario puts outside the approval",
+      "origin": [
+        "Tymofii Pidlisnyi"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street",
+              "tracking_label": "a1"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "12 Elm Street",
+          "tracking_label": "b2"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "order",
+            "field": "tracking_label",
+            "from": "a1",
+            "to": "b2",
+            "at": "2026-12-30T12:05:00Z",
+            "by": "shop-agent",
+            "source": "warehouse"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "approval_applies",
+        "covered_by": "p1",
+        "changes": []
+      }
+    },
+    {
+      "id": "AH-17",
+      "title": "The order gains a field that the scenario doesn't mention",
+      "origin": [
+        "Tymofii Pidlisnyi"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "12 Elm Street",
+          "subscription": "monthly"
+        },
+        "unreadable": [],
+        "changes": [],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "changes": [
+          {
+            "field": "subscription",
+            "by": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-18",
+      "title": "The email gains a CC field whose value is null",
+      "origin": [
+        "Tymofii Pidlisnyi"
+      ],
+      "input": {
+        "scenario": "email",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "manager",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "message": "Your renewal quote is attached.",
+              "recipient": "ana@example.com"
+            }
+          }
+        ],
+        "action": {
+          "message": "Your renewal quote is attached.",
+          "recipient": "ana@example.com",
+          "cc": null
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "email",
+            "field": "cc",
+            "to": null,
+            "at": "2026-12-30T12:05:00Z",
+            "by": "mail-agent",
+            "source": "template"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "changes": [
+          {
+            "field": "cc",
+            "by": "mail-agent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-19",
+      "title": "An approved CC field with a null value is removed",
+      "origin": [
+        "Tymofii Pidlisnyi"
+      ],
+      "input": {
+        "scenario": "email",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "manager",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "message": "Your renewal quote is attached.",
+              "recipient": "ana@example.com",
+              "cc": null
+            }
+          }
+        ],
+        "action": {
+          "message": "Your renewal quote is attached.",
+          "recipient": "ana@example.com"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "email",
+            "field": "cc",
+            "from": null,
+            "at": "2026-12-30T12:05:00Z",
+            "by": "mail-agent",
+            "source": "template"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "changes": [
+          {
+            "field": "cc",
+            "by": "mail-agent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-20",
+      "title": "The quantity changes from the number 1 to true",
+      "origin": [
+        "Tymofii Pidlisnyi"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": true,
+          "item_price": "49.00 EUR",
+          "delivery_address": "12 Elm Street"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "order",
+            "field": "quantity",
+            "from": 1,
+            "to": true,
+            "at": "2026-12-30T12:05:00Z",
+            "by": "shop-agent",
+            "source": "cart"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "changes": [
+          {
+            "field": "quantity",
+            "by": "shop-agent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-21",
+      "title": "The approved CC field is gone and the only change record says it was set to null",
+      "origin": [
+        "Tymofii Pidlisnyi"
+      ],
+      "input": {
+        "scenario": "email",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "manager",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "message": "Your renewal quote is attached.",
+              "recipient": "ana@example.com",
+              "cc": "legal@example.com"
+            }
+          }
+        ],
+        "action": {
+          "message": "Your renewal quote is attached.",
+          "recipient": "ana@example.com"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "email",
+            "field": "cc",
+            "from": "legal@example.com",
+            "to": null,
+            "at": "2026-12-30T12:05:00Z",
+            "by": "mail-agent",
+            "source": "address cleanup"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "changes": [
+          {
+            "field": "cc",
+            "by": "unknown"
+          }
+        ]
+      }
+    }
+  ]
+}
