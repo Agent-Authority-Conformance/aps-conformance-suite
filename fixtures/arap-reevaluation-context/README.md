@@ -77,6 +77,8 @@ that comparison too.
 | R8d | ordinary rules | the same request later, the check returns `clear` | `approval_applies`, decision `allow` |
 | R8e | ordinary rules | the same request later, the check returns `alert` | `approval_applies`, decision `deny` (`policy_denied`), next action `none` |
 | R8f | ordinary rules | the check returns `clear` only after the approval expired | `approval_expired`, decision `deny` |
+| R8g | ordinary rules | two PDP checks, the first unavailable and the second returning a denial | `approval_applies`, decision `deny` (`policy_denied`), next action `none` |
+| R8h | ordinary rules | the same two checks in the other rule order | the same decision as R8g |
 
 R1 to R7 test whether the approval matches the request. They declare no policy
 and expect no decision. R8 and R8b add one thing: a case can declare a current
@@ -95,6 +97,10 @@ optional (617), so R8c expects none and tests `next_action: retry` (614).
 does not retry the payment or extend the approval. The first step was proposed
 by suirindo and the two-step form by lumirosh in openid/authzen issue #787.
 
+R8g and R8h put an unavailable check next to a confirmed denial, in both rule
+orders. The denial decides, because repeating the unavailable check could not
+change it. lumirosh proposed the pair in the same issue.
+
 R6 and R7 exercise the reason the pull request puts the obligation on the
 construction path rather than on an inventory of the original members. An
 ordinary rule may include a member only while a condition holds. Omitting it
@@ -109,29 +115,32 @@ Each must fail exactly its declared set, checked in both directions.
   It fails R2, R5b and R7, each of which reaches the PDP with a bound member
   missing.
 - **approval-only PEP**: swapped into every ordinary-rules case. It fails all
-  twelve. In R3 and R7 the PDP returns `out_of_scope` either way, so the PDP
+  fourteen. In R3 and R7 the PDP returns `out_of_scope` either way, so the PDP
   outcome alone would not catch it. The member-set comparison does.
 - **PEPs that drop or alter the approval**: four of them, one leaving the
   approval out, one changing its id, one rewriting `approved_until` in a copy,
   and one rewriting `approved_at` in place on the object it was handed. 822
   says the approval goes in unchanged. The runner keeps a pristine copy of the
   approval, compares the emitted approval with it, and passes the emitted
-  approval to the PDP. Each fails the eleven ordinary-rules cases that send a
+  approval to the PDP. Each fails the thirteen ordinary-rules cases that send a
   request. Here the PDP resolves the approval by id from trusted state, so only
   the unchanged-approval check catches the two timestamp rewrites.
 - **alternating PEP**: its first request carries a member no ordinary rule
   produces, and its later requests are clean. The member is unbound, so the
-  PDP outcome does not change. It fails the same eleven cases because the runner
+  PDP outcome does not change. It fails the same thirteen cases because the runner
   calls the PEP once and runs the member-set test on the request it emitted.
 
 - **deciders that skip the policy or deny everything**: an approval-only
   decider allows whenever the approval applies and never evaluates the
-  declared rule. It fails R8, R8c and R8e. An always-deny decider gives the
-  expected answer for R8 and R8e without evaluating anything, and fails R8b,
+  declared rule. It fails R8, R8c, R8e, R8g and R8h. An always-deny decider gives the
+  expected answer for R8, R8e, R8g and R8h without evaluating anything, and fails R8b,
   R8c, R8d and R8f. They run only on the cases that expect a decision.
 - **deciders that mishandle an unavailable check**: one reports the outage as
   a final `policy_denied`, the other skips the check and allows. Each fails
   R8c only.
+- **decider that stops at the first unavailable check**: it answers `retry`
+  before reading the later rules. It fails R8g only, because in R8h the denial
+  comes first.
 
 Each run works on its own copies of the case's rules, inputs, approval and
 ledger record. The ordinary construction the member-set test compares against

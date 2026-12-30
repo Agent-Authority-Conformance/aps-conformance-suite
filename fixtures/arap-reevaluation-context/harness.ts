@@ -193,7 +193,7 @@ export const CHANGED_TIMESTAMP_PEP: Pep = {
 export interface PolicyRule {
   /** Context member the rule reads. Absent when the PDP runs the check itself. */
   member?: string
-  /** Name of a check the PDP runs itself (R8c to R8f). Absent when the rule reads the Context. */
+  /** Name of a check the PDP runs itself (R8c to R8h). Absent when the rule reads the Context. */
   pdp_check?: string
   deny_when_equals: unknown
   reason: string
@@ -221,8 +221,8 @@ export interface Decider {
  */
 const OUTAGE_RETRY: Decision = { decision: 'deny', reason: null, next_action: 'retry' }
 
-/** `onOutage` null means the check is skipped. Only the negative controls change it. */
-function makeDecider(name: string, onOutage: Decision | null): Decider {
+/** `onOutage` null means the check is skipped. Only the negative controls change it or stop at the first outage. */
+function makeDecider(name: string, onOutage: Decision | null, stopAtOutage = false): Decider {
   return {
     name,
     decide(approvalOutcome, approvalNextAction, context, rules, checks = {}) {
@@ -232,7 +232,11 @@ function makeDecider(name: string, onOutage: Decision | null): Decider {
         if (r.pdp_check !== undefined) {
           const check = checks[r.pdp_check]
           // An established denial from another rule wins over an outage, so keep going.
-          if (check === undefined || check.status === 'unavailable') { outage = onOutage; continue }
+          if (check === undefined || check.status === 'unavailable') {
+            if (stopAtOutage && onOutage !== null) return onOutage
+            outage = onOutage
+            continue
+          }
           if (structurallyEqual(check.value, r.deny_when_equals)) return { decision: 'deny', reason: r.reason, next_action: 'none' }
           continue
         }
@@ -254,6 +258,9 @@ export const OUTAGE_IS_FINAL_DECIDER: Decider = makeDecider('outage-is-final-dec
 
 /** Negative control: skips a check it cannot run. */
 export const OUTAGE_IS_ALLOWED_DECIDER: Decider = makeDecider('outage-is-allowed-decider', null)
+
+/** Negative control: answers at the first unavailable check, so a later confirmed denial is missed. */
+export const FIRST_OUTAGE_DECIDER: Decider = makeDecider('first-outage-decider', OUTAGE_RETRY, true)
 
 /** Negative control: allows whenever the approval applies and never evaluates current policy. */
 export const APPROVAL_ONLY_DECIDER: Decider = {

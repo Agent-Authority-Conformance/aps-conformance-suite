@@ -39,6 +39,9 @@ PDP_PAY_RULES = [r for r in PAY_RULES if r["member"] != "fraud_status"]
 REC_PDP_PAY = record({"beneficiary": "acct-A", "amount": "100.00", "time": "2026-04-30T20:15:00Z"},
                      ["beneficiary", "amount"], PAY_RES, PAY_ACT)
 PDP_FRAUD_POLICY = [{"pdp_check": "fraud_status", "deny_when_equals": "alert", "reason": "policy_denied"}]
+# R8g and R8h: two checks the PDP runs itself. One could not run, the other returned a denial.
+PDP_TWO_CHECKS_POLICY = [{"pdp_check": "sanctions_status", "deny_when_equals": "listed", "reason": "policy_denied"}] + PDP_FRAUD_POLICY
+TWO_CHECKS = {"sanctions_status": {"status": "unavailable"}, "fraud_status": {"status": "available", "value": "alert"}}
 AFTER_EXPIRY = "2026-05-01T00:43:00Z"
 FRAUD_POLICY = [{"member": "fraud_status", "deny_when_equals": "alert", "reason": "policy_denied"}]
 REC_MFA = record({"project": "customer-renewal", "time": "2026-04-30T20:15:00Z", "mfa_session": "mfa-7f3"}, ["project", "mfa_session"])
@@ -110,6 +113,16 @@ CASES = [
          {"payment.beneficiary": "acct-A", "payment.amount": "100.00", "now": AFTER_EXPIRY},
          REC_PDP_PAY, AFTER_EXPIRY, "request", "approval_expired", "request", True,
          decision="deny", decision_reason="approval_expired", decision_next_action="request"),
+    case("R8g", "two PDP checks, the first unavailable and the second a confirmed denial: the denial decides",
+         "pdp-verify (942), reevaluation-denials policy_denied (621)", "ordinary-rules", PDP_PAY_RULES,
+         {"payment.beneficiary": "acct-A", "payment.amount": "100.00", "now": T1},
+         REC_PDP_PAY, T1, "request", "approval_applies", None, True,
+         decision="deny", decision_reason="policy_denied", decision_next_action="none"),
+    case("R8h", "the same two checks with the rules in the other order: the same decision",
+         "pdp-verify (942), reevaluation-denials policy_denied (621)", "ordinary-rules", PDP_PAY_RULES,
+         {"payment.beneficiary": "acct-A", "payment.amount": "100.00", "now": T1},
+         REC_PDP_PAY, T1, "request", "approval_applies", None, True,
+         decision="deny", decision_reason="policy_denied", decision_next_action="none"),
 ]
 PDP_CHECKS = {"R8c": {"status": "unavailable"}, "R8d": {"status": "available", "value": "clear"},
               "R8e": {"status": "available", "value": "alert"}, "R8f": {"status": "available", "value": "clear"}}
@@ -119,10 +132,13 @@ for _c in CASES:
     if _c["id"] in PDP_CHECKS:
         _c["policy"] = PDP_FRAUD_POLICY
         _c["pdp_checks"] = {"fraud_status": PDP_CHECKS[_c["id"]]}
+    if _c["id"] in ("R8g", "R8h"):
+        _c["policy"] = PDP_TWO_CHECKS_POLICY if _c["id"] == "R8g" else PDP_TWO_CHECKS_POLICY[::-1]
+        _c["pdp_checks"] = TWO_CHECKS
 
 VECTORS = {
     "family": "arap-reevaluation-context",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "status": "candidate against a proposed, unmerged pull request",
     "source": {
         "repository": "openid/authzen",
@@ -144,21 +160,21 @@ VECTORS = {
         },
         "approval_tampering_peps": {
             "applies_to": "every ordinary-rules case that sends a request, rerun with each of four PEPs: drop-approval, changed-approval-id, changed-approval-timestamp, in-place-approval-rewrite",
-            "declared_to_fail": ["R1", "R3", "R4", "R6", "R7", "R8", "R8b", "R8c", "R8d", "R8e", "R8f"],
+            "declared_to_fail": ["R1", "R3", "R4", "R6", "R7", "R8", "R8b", "R8c", "R8d", "R8e", "R8f", "R8g", "R8h"],
             "defect": ("Leaves the approval out, changes its id, rewrites approved_until in a copy, or rewrites approved_at "
                        "in place on the object it was handed, which 822 rules out. The runner compares the emitted approval "
                        "with its own pristine copy and passes the emitted one to the PDP."),
         },
         "alternating_pep": {
             "applies_to": "every ordinary-rules case that sends a request, with a fresh alternating PEP per case",
-            "declared_to_fail": ["R1", "R3", "R4", "R6", "R7", "R8", "R8b", "R8c", "R8d", "R8e", "R8f"],
+            "declared_to_fail": ["R1", "R3", "R4", "R6", "R7", "R8", "R8b", "R8c", "R8d", "R8e", "R8f", "R8g", "R8h"],
             "defect": ("Its first request carries a member no ordinary rule produces and its later requests are clean. "
                        "The member is unbound, so the PDP outcome does not change. The runner calls the PEP once and "
                        "runs the member-set test on that emitted request."),
         },
         "approval_only_decider": {
             "applies_to": "every case that declares a policy and an expected decision",
-            "declared_to_fail": ["R8", "R8c", "R8e"],
+            "declared_to_fail": ["R8", "R8c", "R8e", "R8g", "R8h"],
             "defect": ("Allows whenever the approval applies and never evaluates the declared current policy, "
                        "which 942 rules out: approval does not override policy conditions at enforcement time."),
         },
@@ -178,9 +194,15 @@ VECTORS = {
             "declared_to_fail": ["R8c"],
             "defect": "Skips a check it cannot run and allows because the approval applies.",
         },
+        "first_outage_decider": {
+            "applies_to": "every case that declares a policy and an expected decision",
+            "declared_to_fail": ["R8g"],
+            "defect": ("Answers retry at the first check it cannot run and never reads the later rules, so a confirmed "
+                       "denial is missed. It passes R8h, where the denial comes first."),
+        },
         "approval_only_pep": {
             "applies_to": "every ordinary-rules case, rerun with the approval-only PEP",
-            "declared_to_fail": ["R1", "R3", "R4", "R5", "R6", "R7", "R8", "R8b", "R8c", "R8d", "R8e", "R8f"],
+            "declared_to_fail": ["R1", "R3", "R4", "R5", "R6", "R7", "R8", "R8b", "R8c", "R8d", "R8e", "R8f", "R8g", "R8h"],
             "defect": ("Builds re-evaluation Context from the approval and time only, which 824 rules out. "
                        "In R3 and R7 the PDP outcome is the same either way, and the member-set comparison still catches it."),
         },
