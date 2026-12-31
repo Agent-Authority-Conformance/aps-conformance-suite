@@ -1,24 +1,40 @@
 # Candidate: aeoess-approver-authority
 
-Fifteen cases that check whether the person who approved an action was entitled to approve it. This is a candidate under `docs/CANDIDATES.md`. It is not a reviewed fixture.
+Thirty-two cases that check whether the person who approved an action was entitled to approve it. This is a candidate under `docs/CANDIDATES.md`. It is not a reviewed fixture.
 
 ## Submitter and credits
 
 Submitted by Tymofii Pidlisnyi (Agent Passport System), a lab maintainer.
 
-Xinghua Zhao ran the `aeoess-approval-during-handoff` candidate at commit `48f3ad7` and pointed out on public-agentprotocol@w3.org on 2026-12-31 that it never checks who approved. Replacing the approver with a stranger gives the same result. These cases answer that finding. Xinghua has not reviewed them.
+Xinghua Zhao ran the `aeoess-approval-during-handoff` candidate at commit `48f3ad7` and pointed out on public-agentprotocol@w3.org on 2026-12-31 that it never checks who approved. Replacing the approver with a stranger gives the same result. AA-01 to AA-15 answer that finding.
 
 That candidate asks whether the approved content is still the same. This one asks who approved it. It is separate, so the version Xinghua ran stays as it was. The order example follows Francesco Marinoni Moretto's.
 
+Revision 3 adds AA-16 to AA-32, after comments on the same list on 2026-12-31.
+
+- Chris Hopley ran revision 2, wrote a separate reader from this file and found five defects that no case noticed, plus four inputs that the text didn't settle. AA-16 to AA-26 answer them.
+- Xinghua Zhao proposed wording for times, amounts and limits. Rules 6 and 7 follow part of it.
+- Seunghyun (Minik) Kim described an approver who is unknown and one who is known but not entitled as different results, and proposed a policy field for a right that ends after the approval.
+- Moe Hurwitz (Clearly Applied AI) asked for a manager who moved and a manager whose right was withdrawn as separate cases, and for the reason for a hold to be recorded.
+- On the two questions that revision 2 left open, Minik, Xinghua and Moe would hold in both unless a policy says otherwise. Francesco agreed on the second and didn't comment on the first. Chris took no position.
+
+None of them has reviewed revision 3.
+
 ## Target
 
-The candidate's own proposed rule, revision 2. No published specification is claimed. The rule applies to the 15 scored cases. It doesn't settle the two open questions below.
+The candidate's own proposed rule, revision 3. No published specification is claimed.
 
 1. An approval counts only if a record says that the approver's account could approve this kind of action, for this amount, at the time the approval was given.
 2. The account decides, not the name.
 3. If the record doesn't say who approved, the approver is `not_established`. The same applies when no recorded right covers the approval and the list may be incomplete, even if the account has other rights on it. If the list is complete, the approver is `not_entitled`. Both hold the action, but the reasons stay separate.
 4. An approval that doesn't count can't replace an earlier one that does.
+   One exception: if a later approval names something else and the record doesn't establish who gave it, or when, the action is held. It might have been the customer.
 5. The latest approval that counts must match the action exactly.
+6. An approval counts only if it was given before the action, or before the check when nothing has happened yet. At the same moment, the record doesn't show which came first, so it doesn't count.
+   Times are compared as moments, not as text. A time without an offset doesn't name one moment and establishes nothing.
+   A right begins at `from` and has already ended at `until`.
+7. The limit applies to the approved amount. If the approval doesn't state an amount, or the record doesn't state the limit, the approver is `not_established`. A right without a limit says `none`.
+8. The approver must still have the right when the action happens. A policy may say that approvals already given still stand. If no policy is recorded, the action is held, whether the right was withdrawn or the person moved.
 
 ## Fields
 
@@ -26,19 +42,14 @@ The candidate's own proposed rule, revision 2. No published specification is cla
 |---|---|
 | `kind`, `action` | what the system is about to do, or did |
 | `approvals` | the account and name of each approver, when they approved, and what |
-| `rights` | which accounts may approve which kinds of action, up to what amount, from when and until when |
+| `rights` | which accounts may approve which kinds of action, up to what amount, from when and until when. `none` means that there is no such limit, and `null` means that the record doesn't say. `end_reason` is `withdrawn` or `moved` |
+| `approvals_outlive_right` | `true` if a policy says that approvals already given still stand, or `null` if no policy is recorded |
 | `rights_complete` | whether `rights` holds every right to approve, for every account |
 | `performed_at` | when the action happened, or `null` |
 | `decision` | `approval_applies`, `hold` or `performed_without_approval` |
+| `reason` | why no approval applies: `no_entitled_approval`, `not_given_in_time`, `content_differs`, `right_ended` or `unidentified_later_approval`. `null` when one applies |
 | `covered_by` | the approval that covers the action, or `null` |
-| `approvers` | for each approval, `entitled`, `not_entitled` or `not_established` |
-
-## Open questions
-
-Two situations have no expected result, because reasonable systems differ. They are left out of the score until they have been discussed. Rules 1 and 4 would suggest an answer to each, but those rules were written for the scored cases only. The example receiver prints what it would do, and that isn't a proposed answer.
-
-- OQ-01: the manager had the right when approving, and lost it before the order is placed. Does the approval still count?
-- OQ-02: someone unknown approves another address after the customer approved the first one, and the order keeps the first. If the unknown person was the customer, the first approval was replaced. Should the system hold?
+| `approvers` | for each approval, whether the approver was entitled when giving it: `entitled`, `not_entitled` or `not_established` |
 
 ## How to run
 
@@ -48,14 +59,17 @@ It needs only the Python standard library. `build.py` writes `vectors.json` agai
 
 ## Evidence
 
-Author-produced, Mode A, 2026-12-30: the included example receiver agrees with all 15 cases, and each of its 16 deliberate faults is noticed by at least one case. The same person wrote the cases and the receiver. No independent run.
+Author-produced, Mode A, 2026-12-31: the included example receiver agrees with all 32 cases, and each of its 30 deliberate faults is noticed by at least one case. The same person wrote the cases and the receiver.
 
-Three faults never change the decision. They only confuse `not_entitled` with `not_established`, so a system that compares decisions alone won't notice them.
+Revision 3 has no independent run. Chris Hopley reported a run of revision 2 at `d33151f` on public-agentprotocol@w3.org on 2026-12-31, with 15 of 15 cases and 16 of 16 faults. His separate reader agreed on all 15 decisions: https://github.com/chopmob-cloud/algovoi-approver-authority-reader/tree/192c7814cfb83aa80deceb068f00408ce0aa0ce5. The decisions of those 15 cases are the same in revision 3.
+
+Five faults never change the decision. They change only the reason or an approver's status, so a system that compares decisions alone won't notice them.
 
 ## Known limitations
 
 - The records are taken as true. Nothing checks that the person behind an account is who the record says, or that the list of rights is genuine.
 - One approver is enough in every case. Actions that need two approvers aren't covered.
+- Someone still has to decide who follows up on a held action and by when. The result doesn't record that.
 - Withdrawn approvals and people who pass their right to approve to someone else aren't covered.
 
 ## License
