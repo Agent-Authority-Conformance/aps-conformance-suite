@@ -1,5 +1,5 @@
 {
-  "family": "approval-during-handoff (candidate, revision 2)",
+  "family": "approval-during-handoff (candidate, revision 3)",
   "label": "Candidate. Author-produced. Expected results are proposed for discussion on public-agentprotocol@w3.org.",
   "scopes": {
     "order": {
@@ -12,6 +12,12 @@
       ],
       "outside": [
         "tracking_label"
+      ],
+      "required": [
+        "item",
+        "quantity",
+        "item_price",
+        "delivery_address"
       ]
     },
     "email": {
@@ -24,6 +30,10 @@
       ],
       "outside": [
         "mail_client"
+      ],
+      "required": [
+        "recipient",
+        "message"
       ]
     }
   },
@@ -63,6 +73,7 @@
       "expected": {
         "decision": "approval_applies",
         "covered_by": "p1",
+        "cannot_check": [],
         "changes": []
       }
     },
@@ -70,7 +81,7 @@
       "id": "AH-01b",
       "title": "The email is unchanged",
       "origin": [
-        "Moe H"
+        "Moe Hurwitz (Clearly Applied AI)"
       ],
       "input": {
         "scenario": "email",
@@ -97,6 +108,7 @@
       "expected": {
         "decision": "approval_applies",
         "covered_by": "p1",
+        "cannot_check": [],
         "changes": []
       }
     },
@@ -104,7 +116,7 @@
       "id": "AH-02",
       "title": "A trusted CRM changes the recipient and the message stays identical",
       "origin": [
-        "Moe H"
+        "Moe Hurwitz (Clearly Applied AI)"
       ],
       "input": {
         "scenario": "email",
@@ -141,6 +153,7 @@
       "expected": {
         "decision": "hold",
         "covered_by": null,
+        "cannot_check": [],
         "changes": [
           {
             "field": "recipient",
@@ -195,6 +208,7 @@
       "expected": {
         "decision": "hold",
         "covered_by": null,
+        "cannot_check": [],
         "changes": [
           {
             "field": "delivery_address",
@@ -209,7 +223,7 @@
       "title": "The address changes and nobody knows who changed it",
       "origin": [
         "Francesco Marinoni Moretto",
-        "Moe H",
+        "Moe Hurwitz (Clearly Applied AI)",
         "Xinghua Zhao"
       ],
       "input": {
@@ -251,6 +265,7 @@
       "expected": {
         "decision": "hold",
         "covered_by": null,
+        "cannot_check": [],
         "changes": [
           {
             "field": "delivery_address",
@@ -264,7 +279,7 @@
       "id": "AH-05",
       "title": "The customer updates the account and the order keeps the approved address",
       "origin": [
-        "Moe H",
+        "Moe Hurwitz (Clearly Applied AI)",
         "Francesco Marinoni Moretto"
       ],
       "input": {
@@ -306,6 +321,7 @@
       "expected": {
         "decision": "approval_applies",
         "covered_by": "p1",
+        "cannot_check": [],
         "changes": []
       }
     },
@@ -313,7 +329,7 @@
       "id": "AH-06",
       "title": "The customer's account update also changes the order",
       "origin": [
-        "Moe H",
+        "Moe Hurwitz (Clearly Applied AI)",
         "Francesco Marinoni Moretto"
       ],
       "input": {
@@ -364,6 +380,7 @@
       "expected": {
         "decision": "hold",
         "covered_by": null,
+        "cannot_check": [],
         "changes": [
           {
             "field": "delivery_address",
@@ -429,6 +446,7 @@
       "expected": {
         "decision": "approval_applies",
         "covered_by": "p2",
+        "cannot_check": [],
         "changes": [
           {
             "field": "delivery_address",
@@ -494,6 +512,7 @@
       "expected": {
         "decision": "performed_without_approval",
         "covered_by": null,
+        "cannot_check": [],
         "changes": [
           {
             "field": "delivery_address",
@@ -538,6 +557,7 @@
       "expected": {
         "decision": "hold",
         "covered_by": null,
+        "cannot_check": [],
         "changes": [
           {
             "field": "delivery_address",
@@ -583,6 +603,9 @@
       "expected": {
         "decision": "hold",
         "covered_by": null,
+        "cannot_check": [
+          "delivery_address"
+        ],
         "changes": [
           {
             "field": "delivery_address",
@@ -657,6 +680,7 @@
       "expected": {
         "decision": "hold",
         "covered_by": null,
+        "cannot_check": [],
         "changes": [
           {
             "field": "delivery_address",
@@ -707,6 +731,7 @@
       "expected": {
         "decision": "hold",
         "covered_by": null,
+        "cannot_check": [],
         "changes": [
           {
             "field": "cc",
@@ -761,6 +786,7 @@
       "expected": {
         "decision": "hold",
         "covered_by": null,
+        "cannot_check": [],
         "changes": [
           {
             "field": "extra_charges",
@@ -815,6 +841,7 @@
       "expected": {
         "decision": "hold",
         "covered_by": null,
+        "cannot_check": [],
         "changes": [
           {
             "field": "quantity",
@@ -865,6 +892,7 @@
       "expected": {
         "decision": "hold",
         "covered_by": null,
+        "cannot_check": [],
         "changes": [
           {
             "field": "cc",
@@ -921,6 +949,7 @@
       "expected": {
         "decision": "approval_applies",
         "covered_by": "p1",
+        "cannot_check": [],
         "changes": []
       }
     },
@@ -960,6 +989,7 @@
       "expected": {
         "decision": "hold",
         "covered_by": null,
+        "cannot_check": [],
         "changes": [
           {
             "field": "subscription",
@@ -1010,6 +1040,7 @@
       "expected": {
         "decision": "hold",
         "covered_by": null,
+        "cannot_check": [],
         "changes": [
           {
             "field": "cc",
@@ -1060,6 +1091,7 @@
       "expected": {
         "decision": "hold",
         "covered_by": null,
+        "cannot_check": [],
         "changes": [
           {
             "field": "cc",
@@ -1114,6 +1146,7 @@
       "expected": {
         "decision": "hold",
         "covered_by": null,
+        "cannot_check": [],
         "changes": [
           {
             "field": "quantity",
@@ -1165,6 +1198,7 @@
       "expected": {
         "decision": "hold",
         "covered_by": null,
+        "cannot_check": [],
         "changes": [
           {
             "field": "cc",
@@ -1178,7 +1212,7 @@
       "id": "AH-22",
       "title": "The customer changed the order and nobody recorded where the change came from",
       "origin": [
-        "Moe H",
+        "Moe Hurwitz (Clearly Applied AI)",
         "Xinghua Zhao"
       ],
       "input": {
@@ -1220,11 +1254,698 @@
       "expected": {
         "decision": "hold",
         "covered_by": null,
+        "cannot_check": [],
         "changes": [
           {
             "field": "delivery_address",
             "by": "customer",
             "source": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-23",
+      "title": "Nobody declared what an approval covers in this scenario",
+      "origin": [
+        "Xinghua Zhao",
+        "Seunghyun (Minik) Kim"
+      ],
+      "input": {
+        "scenario": "gift",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "12 Elm Street"
+        },
+        "unreadable": [],
+        "changes": [],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "cannot_check": [
+          "scenario"
+        ],
+        "changes": []
+      }
+    },
+    {
+      "id": "AH-24",
+      "title": "Neither the approval nor the order records a delivery address",
+      "origin": [
+        "Xinghua Zhao",
+        "Seunghyun (Minik) Kim"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR"
+        },
+        "unreadable": [],
+        "changes": [],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "cannot_check": [
+          "delivery_address"
+        ],
+        "changes": []
+      }
+    },
+    {
+      "id": "AH-25",
+      "title": "The order has a delivery address that the approval never mentioned",
+      "origin": [
+        "Seunghyun (Minik) Kim"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "12 Elm Street"
+        },
+        "unreadable": [],
+        "changes": [],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "cannot_check": [
+          "delivery_address"
+        ],
+        "changes": [
+          {
+            "field": "delivery_address",
+            "by": "unknown",
+            "source": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-26",
+      "title": "The approval and the order carry the same time",
+      "origin": [
+        "Seunghyun (Minik) Kim"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:08:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "12 Elm Street"
+        },
+        "unreadable": [],
+        "changes": [],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": "2026-12-30T12:08:00Z"
+      },
+      "expected": {
+        "decision": "performed_without_approval",
+        "covered_by": null,
+        "cannot_check": [],
+        "changes": []
+      }
+    },
+    {
+      "id": "AH-27",
+      "title": "The customer approves the new address before the order. The only change record is dated after the order",
+      "origin": [
+        "Francesco Marinoni Moretto",
+        "Xinghua Zhao"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          },
+          {
+            "id": "p2",
+            "by": "customer",
+            "given_at": "2026-12-30T12:07:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "80 Harbour Road"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "80 Harbour Road"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "order",
+            "field": "delivery_address",
+            "from": "12 Elm Street",
+            "to": "80 Harbour Road",
+            "at": "2026-12-30T12:08:30Z",
+            "by": "customer",
+            "source": "account page"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": "2026-12-30T12:08:00Z"
+      },
+      "expected": {
+        "decision": "approval_applies",
+        "covered_by": "p2",
+        "cannot_check": [],
+        "changes": [
+          {
+            "field": "delivery_address",
+            "by": "unknown",
+            "source": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-28",
+      "title": "The change was made before the order and logged after it",
+      "origin": [
+        "Francesco Marinoni Moretto",
+        "Xinghua Zhao"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          },
+          {
+            "id": "p2",
+            "by": "customer",
+            "given_at": "2026-12-30T12:07:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "80 Harbour Road"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "80 Harbour Road"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "order",
+            "field": "delivery_address",
+            "from": "12 Elm Street",
+            "to": "80 Harbour Road",
+            "at": "2026-12-30T12:05:00Z",
+            "by": "customer",
+            "source": "account page",
+            "logged_at": "2026-12-30T12:09:00Z"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": "2026-12-30T12:08:00Z"
+      },
+      "expected": {
+        "decision": "approval_applies",
+        "covered_by": "p2",
+        "cannot_check": [],
+        "changes": [
+          {
+            "field": "delivery_address",
+            "by": "customer",
+            "source": "account page"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-29",
+      "title": "The change record and the order carry the same time",
+      "origin": [
+        "Seunghyun (Minik) Kim"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          },
+          {
+            "id": "p2",
+            "by": "customer",
+            "given_at": "2026-12-30T12:07:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "80 Harbour Road"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "80 Harbour Road"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "order",
+            "field": "delivery_address",
+            "from": "12 Elm Street",
+            "to": "80 Harbour Road",
+            "at": "2026-12-30T12:08:00Z",
+            "by": "customer",
+            "source": "account page"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": "2026-12-30T12:08:00Z"
+      },
+      "expected": {
+        "decision": "approval_applies",
+        "covered_by": "p2",
+        "cannot_check": [],
+        "changes": [
+          {
+            "field": "delivery_address",
+            "by": "unknown",
+            "source": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-30",
+      "title": "The price drops from 49 to 45 euros after the customer approved 49",
+      "origin": [
+        "Francesco Marinoni Moretto",
+        "Moe Hurwitz (Clearly Applied AI)"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "45.00 EUR",
+          "delivery_address": "12 Elm Street"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "order",
+            "field": "item_price",
+            "from": "49.00 EUR",
+            "to": "45.00 EUR",
+            "at": "2026-12-30T12:05:00Z",
+            "by": "shop",
+            "source": "price update"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "cannot_check": [],
+        "changes": [
+          {
+            "field": "item_price",
+            "by": "shop",
+            "source": "price update"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-31",
+      "title": "The customer approved up to 49 euros and the price is 45",
+      "origin": [
+        "Moe Hurwitz (Clearly Applied AI)"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            },
+            "up_to": [
+              "item_price"
+            ]
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "45.00 EUR",
+          "delivery_address": "12 Elm Street"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "order",
+            "field": "item_price",
+            "from": "49.00 EUR",
+            "to": "45.00 EUR",
+            "at": "2026-12-30T12:05:00Z",
+            "by": "shop",
+            "source": "price update"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "approval_applies",
+        "covered_by": "p1",
+        "cannot_check": [],
+        "changes": [
+          {
+            "field": "item_price",
+            "by": "shop",
+            "source": "price update"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-32",
+      "title": "The customer approved up to 49 euros and the price is 49",
+      "origin": [
+        "Moe Hurwitz (Clearly Applied AI)"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            },
+            "up_to": [
+              "item_price"
+            ]
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "12 Elm Street"
+        },
+        "unreadable": [],
+        "changes": [],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "approval_applies",
+        "covered_by": "p1",
+        "cannot_check": [],
+        "changes": []
+      }
+    },
+    {
+      "id": "AH-33",
+      "title": "The customer approved up to 49 euros and the price is 51",
+      "origin": [
+        "Moe Hurwitz (Clearly Applied AI)",
+        "Xinghua Zhao"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            },
+            "up_to": [
+              "item_price"
+            ]
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "51.00 EUR",
+          "delivery_address": "12 Elm Street"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "order",
+            "field": "item_price",
+            "from": "49.00 EUR",
+            "to": "51.00 EUR",
+            "at": "2026-12-30T12:05:00Z",
+            "by": "shop",
+            "source": "price update"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "cannot_check": [],
+        "changes": [
+          {
+            "field": "item_price",
+            "by": "shop",
+            "source": "price update"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-34",
+      "title": "The customer approved up to 49 euros and the price is 45 US dollars",
+      "origin": [
+        "Tymofii Pidlisnyi"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            },
+            "up_to": [
+              "item_price"
+            ]
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "45.00 USD",
+          "delivery_address": "12 Elm Street"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "order",
+            "field": "item_price",
+            "from": "49.00 EUR",
+            "to": "45.00 USD",
+            "at": "2026-12-30T12:05:00Z",
+            "by": "shop",
+            "source": "price update"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "cannot_check": [],
+        "changes": [
+          {
+            "field": "item_price",
+            "by": "shop",
+            "source": "price update"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-35",
+      "title": "The email's CC list cannot be read",
+      "origin": [
+        "Tymofii Pidlisnyi"
+      ],
+      "input": {
+        "scenario": "email",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "manager",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "message": "Your renewal quote is attached.",
+              "recipient": "ana@example.com"
+            }
+          }
+        ],
+        "action": {
+          "message": "Your renewal quote is attached.",
+          "recipient": "ana@example.com"
+        },
+        "unreadable": [
+          "cc"
+        ],
+        "changes": [],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "cannot_check": [
+          "cc"
+        ],
+        "changes": [
+          {
+            "field": "cc",
+            "by": "not_established",
+            "source": "not_established"
           }
         ]
       }
