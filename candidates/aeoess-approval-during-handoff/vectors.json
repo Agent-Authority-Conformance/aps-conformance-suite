@@ -1,5 +1,5 @@
 {
-  "family": "approval-during-handoff (candidate, revision 1)",
+  "family": "approval-during-handoff (candidate, revision 2)",
   "label": "Candidate. Author-produced. Expected results are proposed for discussion on public-agentprotocol@w3.org.",
   "scopes": {
     "order": {
@@ -144,14 +144,15 @@
         "changes": [
           {
             "field": "recipient",
-            "by": "crm-sync"
+            "by": "crm-sync",
+            "source": "CRM"
           }
         ]
       }
     },
     {
       "id": "AH-03",
-      "title": "The address changes to another address saved by the same customer",
+      "title": "The address changes to another address saved by the same customer, and the item and price stay the same",
       "origin": [
         "Francesco Marinoni Moretto"
       ],
@@ -197,7 +198,8 @@
         "changes": [
           {
             "field": "delivery_address",
-            "by": "shop-agent"
+            "by": "shop-agent",
+            "source": "customer address book"
           }
         ]
       }
@@ -252,7 +254,8 @@
         "changes": [
           {
             "field": "delivery_address",
-            "by": "unknown"
+            "by": "unknown",
+            "source": "unknown"
           }
         ]
       }
@@ -364,7 +367,8 @@
         "changes": [
           {
             "field": "delivery_address",
-            "by": "customer"
+            "by": "customer",
+            "source": "account page"
           }
         ]
       }
@@ -428,7 +432,8 @@
         "changes": [
           {
             "field": "delivery_address",
-            "by": "customer"
+            "by": "customer",
+            "source": "account page"
           }
         ]
       }
@@ -492,7 +497,8 @@
         "changes": [
           {
             "field": "delivery_address",
-            "by": "customer"
+            "by": "customer",
+            "source": "account page"
           }
         ]
       }
@@ -535,7 +541,8 @@
         "changes": [
           {
             "field": "delivery_address",
-            "by": "unknown"
+            "by": "unknown",
+            "source": "unknown"
           }
         ]
       }
@@ -579,7 +586,8 @@
         "changes": [
           {
             "field": "delivery_address",
-            "by": "not_established"
+            "by": "not_established",
+            "source": "not_established"
           }
         ]
       }
@@ -652,7 +660,8 @@
         "changes": [
           {
             "field": "delivery_address",
-            "by": "shop-agent"
+            "by": "shop-agent",
+            "source": "address check"
           }
         ]
       }
@@ -701,7 +710,8 @@
         "changes": [
           {
             "field": "cc",
-            "by": "mail-agent"
+            "by": "mail-agent",
+            "source": "reply rule"
           }
         ]
       }
@@ -754,7 +764,8 @@
         "changes": [
           {
             "field": "extra_charges",
-            "by": "shop-agent"
+            "by": "shop-agent",
+            "source": "checkout"
           }
         ]
       }
@@ -807,7 +818,8 @@
         "changes": [
           {
             "field": "quantity",
-            "by": "shop-agent"
+            "by": "shop-agent",
+            "source": "cart"
           }
         ]
       }
@@ -856,7 +868,8 @@
         "changes": [
           {
             "field": "cc",
-            "by": "mail-agent"
+            "by": "mail-agent",
+            "source": "address cleanup"
           }
         ]
       }
@@ -950,7 +963,8 @@
         "changes": [
           {
             "field": "subscription",
-            "by": "unknown"
+            "by": "unknown",
+            "source": "unknown"
           }
         ]
       }
@@ -999,7 +1013,8 @@
         "changes": [
           {
             "field": "cc",
-            "by": "mail-agent"
+            "by": "mail-agent",
+            "source": "template"
           }
         ]
       }
@@ -1048,7 +1063,8 @@
         "changes": [
           {
             "field": "cc",
-            "by": "mail-agent"
+            "by": "mail-agent",
+            "source": "template"
           }
         ]
       }
@@ -1101,7 +1117,8 @@
         "changes": [
           {
             "field": "quantity",
-            "by": "shop-agent"
+            "by": "shop-agent",
+            "source": "cart"
           }
         ]
       }
@@ -1151,7 +1168,63 @@
         "changes": [
           {
             "field": "cc",
-            "by": "unknown"
+            "by": "unknown",
+            "source": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-22",
+      "title": "The customer changed the order and nobody recorded where the change came from",
+      "origin": [
+        "Moe H",
+        "Xinghua Zhao"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "80 Harbour Road"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "order",
+            "field": "delivery_address",
+            "from": "12 Elm Street",
+            "to": "80 Harbour Road",
+            "at": "2026-12-30T12:05:00Z",
+            "by": "customer",
+            "source": null
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "changes": [
+          {
+            "field": "delivery_address",
+            "by": "customer",
+            "source": "unknown"
           }
         ]
       }

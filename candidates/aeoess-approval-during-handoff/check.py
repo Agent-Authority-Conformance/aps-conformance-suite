@@ -7,6 +7,8 @@ FAULTS = {
     "late_approval_counts": "accepts approval given after the action",
     "unknown_actor_applies": "holds only when it knows who made the change",
     "hides_unknown_actor": "leaves the unknown actor out of the record",
+    "hides_unknown_source": "leaves an unknown source out of the record",
+    "item_and_price_are_enough": "checks only the item, the quantity and the price of an order",
     "ignores_new_approval": "looks only at the first approval",
     "any_approval_counts": "lets a replaced approval apply again",
     "unreadable_is_unchanged": "treats a value it cannot read as unchanged",
@@ -44,7 +46,7 @@ def receive(x, scopes, fault=None):
     if on("ignores_new_approval"): usable = usable[:1]
     latest = usable[-1] if usable else None
     if on("any_approval_counts"): latest = next((a for a in usable if equal(a["content"], act)), latest)
-    # What differs from the first approval or from the latest one, and who changed it.
+    # What differs from the first approval or from the latest one, who changed it and where the change came from.
     moved = [c for c in x["changes"] if c["target"] != "account" or on("account_change_blocks")]
     # The fields to compare are the declared ones, plus any field that the scenario doesn't mention.
     scope, contents = scopes[x["scenario"]], [a["content"] for a in x["approvals"]] + [act]
@@ -55,10 +57,10 @@ def receive(x, scopes, fault=None):
     if on("removed_fields_ignored"): fields = [f for f in fields if f in act or f in x["unreadable"]]
     seen = []
     for f in fields:
-        if f in x["unreadable"]: seen.append({"field": f, "by": "not_established"}); continue
+        if f in x["unreadable"]: seen.append({"field": f, "by": "not_established", "source": "not_established"}); continue
         if all(matches(a["content"], f, act, f) for a in usable) and not any(c["field"] == f for c in moved): continue
         last = max((c for c in moved if c["field"] == f and explains(c, f)), key=lambda c: c["at"] or "", default=None)
-        seen.append({"field": f, "by": (last or {}).get("by") or "unknown"})
+        seen.append({"field": f, "by": (last or {}).get("by") or "unknown", "source": (last or {}).get("source") or "unknown"})
     unread = [] if on("unreadable_is_unchanged") else x["unreadable"]
     same = latest is not None and all(f not in unread and (f in x["unreadable"] or matches(latest["content"], f, act, f)) for f in fields)
     by = {s["by"] for s in seen}
@@ -67,6 +69,8 @@ def receive(x, scopes, fault=None):
     if on("unknown_actor_applies") and "unknown" in by: same = True
     if on("account_change_blocks") and any(c["target"] == "account" for c in moved): same = False
     if on("always_holds"): same = False
+    if on("item_and_price_are_enough") and latest and x["scenario"] == "order" and all(matches(latest["content"], f, act, f) for f in ("item", "quantity", "item_price")): same = True
+    if on("hides_unknown_source"): seen = [{k: v for k, v in s.items() if k != "source" or v != "unknown"} for s in seen]
     if on("hides_unknown_actor"): seen = [s for s in seen if s["by"] != "unknown"]
     decision = "approval_applies" if same else "performed_without_approval" if x["performed_at"] else "hold"
     return {"decision": decision, "covered_by": latest["id"] if same else None, "changes": seen}
