@@ -1,5 +1,5 @@
 """Example receiver for the approval cases, with deliberate faults. Python standard library only."""
-import datetime, json, pathlib, re, sys
+import datetime, itertools, json, pathlib, re, sys
 from decimal import Decimal
 from fractions import Fraction
 FAULTS = {
@@ -26,6 +26,11 @@ FAULTS = {
     "late_change_explains": "lets a change made after the action explain the value the action had",
     "same_moment_change_explains": "lets a change made at the same moment as the action explain the value the action had",
     "logged_time_is_change_time": "uses the time a change was logged as the time it was made",
+    "list_order_decides": "lets the last approval in the list win when two carry the same time",
+    "one_of_the_tied_is_enough": "accepts the action when any of the latest approvals with the same time covers it",
+    "tied_always_holds": "holds whenever two approvals carry the same time, even when both cover the action",
+    "first_change_wins": "names the first change record in the list when two carry the same time",
+    "required_null_passes": "accepts a required field whose value is null on both sides",
     "unknown_scenario_passes": "accepts a scenario that nobody declared",
     "missing_required_passes": "accepts a required field that is missing on both sides",
     "required_in_action_only": "looks for required fields only in the action",
@@ -83,6 +88,10 @@ def receive(x, scopes, fault=None):
     usable.sort(key=lambda a: instant(a["given_at"]))
     if on("ignores_new_approval"): usable = usable[:1]
     latest = usable[-1] if usable else None
+    # The latest approvals. Several can carry the same time, and then nothing shows which came last.
+    tied = [a for a in usable if instant(a["given_at"]) == instant(latest["given_at"])] if latest else []
+    if tied and not on("list_order_decides"): latest = min(tied, key=lambda a: a["id"])
+    elif tied: tied = [latest]
     if on("any_approval_counts"): latest = next((a for a in usable if equal(a["content"], act)), latest)
     # What differs from the first approval or from the latest one, who changed it and where the change came from.
     moved = [c for c in x["changes"] if c["target"] != "account" or on("account_change_blocks")]
@@ -98,15 +107,26 @@ def receive(x, scopes, fault=None):
     for f in fields:
         if f in x["unreadable"]: seen.append({"field": f, "by": "not_established", "source": "not_established"}); continue
         if all(matches(a["content"], f, act, f) for a in usable) and not any(c["field"] == f for c in moved): continue
-        last = max((c for c in moved if c["field"] == f and explains(c, f) and made_in_time(c)), key=lambda c: instant(c["at"]) or 0, default=None)
-        seen.append({"field": f, "by": (last or {}).get("by") or "unknown", "source": (last or {}).get("source") or "unknown"})
+        found = [c for c in moved if c["field"] == f and explains(c, f) and made_in_time(c)]
+        newest = max((instant(c["at"]) or 0 for c in found), default=0)
+        # Records that could each be the latest one. A record without a time could be. Where they disagree, the answer is unknown.
+        found = [c for c in found if instant(c["at"]) in (None, newest)]
+        if on("first_change_wins"): found = found[:1]
+        def agreed(key): return found[0][key] or "unknown" if found and all(c[key] == found[0][key] for c in found) else "unknown"
+        seen.append({"field": f, "by": agreed("by"), "source": agreed("source")})
     unread = [] if on("unreadable_is_unchanged") else x["unreadable"]
-    same = latest is not None and all(f not in unread and (f in x["unreadable"] or fits(latest, f)) for f in fields)
+    def covers(a): return all(f not in unread and (f in x["unreadable"] or fits(a, f)) for f in fields)
+    fit = [covers(a) for a in tied]
+    if on("any_approval_counts") and latest: fit = [covers(latest)]
+    split = (any(fit) and not all(fit) and not on("one_of_the_tied_is_enough")) or (len(fit) > 1 and on("tied_always_holds"))
+    same = any(fit) and not split
     # What can't be checked at all: an undeclared scenario, a required field that isn't recorded on both sides, or a value nobody could read.
-    gone = lambda f: (f not in act or (f not in latest["content"] and not on("required_in_action_only")) if latest else f not in act)
+    def empty(content, f): return f not in content or (content[f] is None and not on("required_null_passes"))
+    def gone(f): return empty(act, f) or (not on("required_in_action_only") and any(empty(a["content"], f) for a in tied))
     missing = ["scenario"] if not declared else [f for f in scope["required"] if gone(f) and f not in x["unreadable"]]
     if not on("unreadable_is_unchanged"): missing += [f for f in x["unreadable"] if f in fields]
     if on("missing_required_passes"): missing = [f for f in missing if f in x["unreadable"] or f in act or f == "scenario"]
+    if split: missing.append("approval_order")
     same = same and not missing
     by = {s["by"] for s in seen}
     if on("valid_address_is_enough") and any(c["source"] in ("CRM", "customer address book") for c in moved): same = True
@@ -119,6 +139,10 @@ def receive(x, scopes, fault=None):
     if on("hides_unknown_actor"): seen = [s for s in seen if s["by"] != "unknown"]
     decision = "approval_applies" if same else "performed_without_approval" if x["performed_at"] else "hold"
     return {"decision": decision, "covered_by": latest["id"] if same else None, "cannot_check": missing, "changes": seen}
+def reordered(x):
+    """The same records in every other list order."""
+    for approvals in itertools.permutations(x["approvals"]):
+        for changes in itertools.permutations(x["changes"]): yield {**x, "approvals": list(approvals), "changes": list(changes)}
 def main():
     data = json.loads(pathlib.Path(__file__).with_name("vectors.json").read_text())
     cases, scopes = data["cases"], data["scopes"]
@@ -126,6 +150,8 @@ def main():
     for c in cases:
         got = receive(c["input"], scopes); ok = got == c["expected"]; bad += not ok
         print("ok  " if ok else "FAIL", c["id"], c["title"], "" if ok else got)
+    moved = [c["id"] for c in cases if any(receive(y, scopes) != c["expected"] for y in reordered(c["input"]))]; bad += len(moved)
+    print("list order changes the result in", " ".join(moved) or "none")
     for f, what in FAULTS.items():
         hit = [c["id"] for c in cases if receive(c["input"], scopes, f) != c["expected"]]; bad += not hit
         print("fault", f, "noticed by" if hit else "NOT NOTICED", " ".join(hit))

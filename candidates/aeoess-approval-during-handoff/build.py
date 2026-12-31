@@ -25,6 +25,7 @@ A, SK = "delivery_address", "Seunghyun (Minik) Kim"
 priced = lambda p: {**ORDER, "item_price": p}
 reprice = lambda p: change("item_price", ORDER["item_price"], p, by="shop", source="price update")
 NEW_PRICE = [{"field": "item_price", "by": "shop", "source": "price update"}]
+TIED, UNEXPLAINED = [approval(ORDER), approval(moved, id="p2")], [{"field": A, "by": "unknown", "source": "unknown"}]
 cases = [
  case("AH-01a", "The order is unchanged", [approval(ORDER)], ORDER, [], "approval_applies", "p1", [], [FM]),
  case("AH-01b", "The email is unchanged", [approval(MAIL, by="manager")], MAIL, [], "approval_applies", "p1", [], [MH], scenario="email"),
@@ -88,6 +89,12 @@ cases = [
  case("AH-34", "The customer approved up to 49 euros and the price is 45 US dollars", [approval(ORDER, up_to=["item_price"])], priced("45.00 USD"),
       [reprice("45.00 USD")], "hold", None, NEW_PRICE, [TP]),
  case("AH-35", "The email's CC list cannot be read", [approval(MAIL, by="manager")], MAIL, [], "hold", None, [{"field": "cc", "by": "not_established", "source": "not_established"}], [TP], scenario="email", unreadable=["cc"], missing=["cc"]),
+ case("AH-36", "The customer approves two different addresses, and both approvals carry the same time", TIED, ORDER, [], "hold", None, UNEXPLAINED, [TP], missing=["approval_order"]),
+ case("AH-37", "The same two approvals, listed the other way round", TIED[::-1], ORDER, [], "hold", None, UNEXPLAINED, [TP], missing=["approval_order"]),
+ case("AH-38", "Two approvals carry the same time, and both match the order", [approval(ORDER), approval(ORDER, id="p2")], ORDER, [], "approval_applies", "p1", [], [TP]),
+ case("AH-39", "The delivery address is null in both the approval and the order", [approval({**ORDER, A: None})], {**ORDER, A: None}, [], "hold", None, [], [TP], missing=[A]),
+ case("AH-40", "Two change records carry the same time and name different people", [approval(ORDER)], moved,
+      [change(A, HOME, WORK), change(A, HOME, WORK, by="shop-agent")], "hold", None, [{"field": A, "by": "unknown", "source": "account page"}], [TP]),
 ]
 out = {"family": "approval-during-handoff (candidate, revision 3)",
        "label": "Candidate. Author-produced. Expected results are proposed for discussion on public-agentprotocol@w3.org.", "scopes": SCOPES, "cases": cases}

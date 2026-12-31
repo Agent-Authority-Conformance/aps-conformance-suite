@@ -1949,6 +1949,277 @@
           }
         ]
       }
+    },
+    {
+      "id": "AH-36",
+      "title": "The customer approves two different addresses, and both approvals carry the same time",
+      "origin": [
+        "Tymofii Pidlisnyi"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          },
+          {
+            "id": "p2",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "80 Harbour Road"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "12 Elm Street"
+        },
+        "unreadable": [],
+        "changes": [],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "cannot_check": [
+          "approval_order"
+        ],
+        "changes": [
+          {
+            "field": "delivery_address",
+            "by": "unknown",
+            "source": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-37",
+      "title": "The same two approvals, listed the other way round",
+      "origin": [
+        "Tymofii Pidlisnyi"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p2",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "80 Harbour Road"
+            }
+          },
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "12 Elm Street"
+        },
+        "unreadable": [],
+        "changes": [],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "cannot_check": [
+          "approval_order"
+        ],
+        "changes": [
+          {
+            "field": "delivery_address",
+            "by": "unknown",
+            "source": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AH-38",
+      "title": "Two approvals carry the same time, and both match the order",
+      "origin": [
+        "Tymofii Pidlisnyi"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          },
+          {
+            "id": "p2",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "12 Elm Street"
+        },
+        "unreadable": [],
+        "changes": [],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "approval_applies",
+        "covered_by": "p1",
+        "cannot_check": [],
+        "changes": []
+      }
+    },
+    {
+      "id": "AH-39",
+      "title": "The delivery address is null in both the approval and the order",
+      "origin": [
+        "Tymofii Pidlisnyi"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": null
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": null
+        },
+        "unreadable": [],
+        "changes": [],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "cannot_check": [
+          "delivery_address"
+        ],
+        "changes": []
+      }
+    },
+    {
+      "id": "AH-40",
+      "title": "Two change records carry the same time and name different people",
+      "origin": [
+        "Tymofii Pidlisnyi"
+      ],
+      "input": {
+        "scenario": "order",
+        "approvals": [
+          {
+            "id": "p1",
+            "by": "customer",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "quantity": 1,
+              "item_price": "49.00 EUR",
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "action": {
+          "item": "kettle",
+          "quantity": 1,
+          "item_price": "49.00 EUR",
+          "delivery_address": "80 Harbour Road"
+        },
+        "unreadable": [],
+        "changes": [
+          {
+            "target": "order",
+            "field": "delivery_address",
+            "from": "12 Elm Street",
+            "to": "80 Harbour Road",
+            "at": "2026-12-30T12:05:00Z",
+            "by": "customer",
+            "source": "account page"
+          },
+          {
+            "target": "order",
+            "field": "delivery_address",
+            "from": "12 Elm Street",
+            "to": "80 Harbour Road",
+            "at": "2026-12-30T12:05:00Z",
+            "by": "shop-agent",
+            "source": "account page"
+          }
+        ],
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "cannot_check": [],
+        "changes": [
+          {
+            "field": "delivery_address",
+            "by": "unknown",
+            "source": "account page"
+          }
+        ]
+      }
     }
   ]
 }
