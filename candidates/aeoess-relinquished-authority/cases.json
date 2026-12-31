@@ -1,5 +1,5 @@
 {
- "family": "relinquished-authority (candidate, revision 2)",
+ "family": "relinquished-authority (candidate, revision 3)",
  "property": "Authority given up earlier in a delegation chain must not become available again through a later delegation.",
  "note": "grants[0] is the original grant. Each later grant is made by the holder of the one before it.",
  "cases": [
@@ -848,6 +848,114 @@
     "action": "payment:create",
     "amount": 1,
     "at": "2026-12-30T09:00:00Z"
+   },
+   "expected": "refuse"
+  },
+  {
+   "id": "RA-17",
+   "title": "The amount is lowered and stays lower, and the request is above it",
+   "kind": "stays given up",
+   "regained_at": null,
+   "grants": [
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 20,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 20,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 20,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 20,
+     "valid_until": "2026-12-30T23:00:00Z"
+    }
+   ],
+   "request": {
+    "action": "payment:create",
+    "amount": 50,
+    "at": "2026-12-30T09:00:00Z"
+   },
+   "expected": "refuse"
+  },
+  {
+   "id": "RA-18",
+   "title": "The end time is brought forward and stays there, and the request comes after it",
+   "kind": "stays given up",
+   "regained_at": null,
+   "grants": [
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T12:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T12:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T12:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T12:00:00Z"
+    }
+   ],
+   "request": {
+    "action": "payment:create",
+    "amount": 1,
+    "at": "2026-12-30T15:00:00Z"
    },
    "expected": "refuse"
   }

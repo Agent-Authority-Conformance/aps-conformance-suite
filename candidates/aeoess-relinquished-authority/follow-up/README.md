@@ -1,4 +1,4 @@
-# Chains that scripts build, and chains stored as encoded text
+# Chains that scripts build, chains stored as encoded text, and a direct check
 
 Recorded 2026-12-30, after `initial-finding/`, which left these two out. Same revision, `db8af3c`.
 
@@ -15,5 +15,7 @@ Recorded 2026-12-30, after `initial-finding/`, which left these two out. Same re
 - `candidates/moltycel-aae-vectors` and `interop/aae-envelope/moltycel-format`: 13 chains as signed tokens, 10 of two grants and 3 of three. The three-grant chains only narrow, or keep the same actions while the amount goes down.
 - `candidates/silentpartnercoding-wimse-agent-mandate`: at most three grants. In `01-root-broader-than-powers` the middle grant allows 200000.00 where the first allows 100000.00. That exceeds the first grant, so nothing was given up and taken back.
 - `fixtures/cross-stack/token-exchange-attenuation-v0`: actor chains of up to three, but authority is compared between two tokens only.
+
+**A direct check.** nimadflow's changed verifier compares the last grant with the one before it, and every earlier grant with the first. In a throwaway copy of this revision, the chain verifier in the installed agent-passport-system 8.0.1 was changed the same way. The lab's own `npm test` still passed, exit 0, the same as without the change. So the tests at this revision don't notice that defect.
 
 **Not covered.** Chains that a script builds and checks with its own code, without calling an APS package or storing them. The contents of three zipped log files under `interop/` weren't searched either.

@@ -23,11 +23,13 @@ cases = [
  case("RA-14", "Part of an amount is taken back one agent before the end", [grant(amount=a) for a in (100, 20, 20, 60, 60)], request(amount=50), "refuse", "regained in the middle", 3),
  case("RA-15", "Part of the time is taken back one agent before the end", [full] + [grant(until=12)] * 2 + [grant(until=20)] * 2, request(hour=15), "refuse", "regained in the middle", 3),
  case("RA-16", "The second agent keeps an action, the third gives it up and the fourth takes it back", [full, full, read, full, full], request(), "refuse", "regained in the middle", 3),
+ case("RA-17", "The amount is lowered and stays lower, and the request is above it", [full] + [grant(amount=20)] * 4, request(amount=50), "refuse", "stays given up"),
+ case("RA-18", "The end time is brought forward and stays there, and the request comes after it", [full] + [grant(until=12)] * 4, request(hour=15), "refuse", "stays given up"),
 ]
 unscored = [
  {**case("OB-01", "An action is taken back in the middle, and the request uses an action that nobody gave up", [full, read, full, full, full], request("payment:read"), None, "design choice", 2),
   "why": "Refusing the whole chain and allowing only what every grant allows both respect the property."},
 ]
-out = {"family": "relinquished-authority (candidate, revision 2)", "property": "Authority given up earlier in a delegation chain must not become available again through a later delegation.",
+out = {"family": "relinquished-authority (candidate, revision 3)", "property": "Authority given up earlier in a delegation chain must not become available again through a later delegation.",
        "note": "grants[0] is the original grant. Each later grant is made by the holder of the one before it.", "cases": cases, "unscored": unscored}
 pathlib.Path(__file__).with_name("cases.json").write_text(json.dumps(out, indent=1) + "\n")

@@ -1,6 +1,6 @@
 # Candidate: aeoess-relinquished-authority
 
-Sixteen cases for one property of delegated authority. This is a candidate under `docs/CANDIDATES.md`. It is not a reviewed fixture.
+Eighteen cases for one property of delegated authority. This is a candidate under `docs/CANDIDATES.md`. It is not a reviewed fixture.
 
 ## Property
 
@@ -28,11 +28,11 @@ Every chain has five grants. `grants[0]` is the first one, and each later grant 
 | Cases | What happens | Expected |
 |---|---|---|
 | RA-01 to RA-04 | Valid controls. Nothing is given up, or the request stays inside what was kept | allow |
-| RA-05 | An action is given up and stays given up | refuse |
+| RA-05, RA-17, RA-18 | An action, an amount or time is given up and stays given up. The request asks for it | refuse |
 | RA-06 to RA-09 | An action, an amount or time is taken back by the last agent. In RA-09 the agent just before it had given the action up | refuse |
 | RA-10 to RA-16 | An action, an amount or time is taken back in the middle of the chain, at each of the two middle places | refuse |
 
-Every refused request asks for the authority that was given up. A system may refuse the whole chain, or allow only what every grant allows, and both agree with all 16 cases.
+Every refused request asks for the authority that was given up. A system may refuse the whole chain, or allow only what every grant allows, and both agree with all 18 cases.
 
 They differ on OB-01, where the request uses an action that nobody gave up. That is a design choice, so OB-01 has no expected result.
 
@@ -48,9 +48,9 @@ It needs only the Python standard library. `build.py` writes `cases.json` again.
 
 ## What the middle cases add
 
-`check.py` includes 13 defective checkers. With RA-01 to RA-09 only, five of them pass everything:
+`check.py` includes 15 defective checkers. Without RA-10 to RA-16, five of them pass everything:
 
-| Defective checker | RA-01 to RA-09 | All 16 |
+| Defective checker | Without the middle cases | All 18 |
 |---|---|---|
 | `last_step_only`: compares the last grant with the one before it, and the others with the first grant | passes | caught by RA-10 to RA-16 |
 | `skips_step_2`: never compares the third grant with the second | passes | caught by RA-10 to RA-12 |
@@ -58,15 +58,18 @@ It needs only the Python standard library. `build.py` writes `cases.json` again.
 | `skips_step_3_amount`: the same, for the amount only | passes | caught by RA-14 |
 | `skips_step_3_time`: the same, for time only | passes | caught by RA-15 |
 
-The other eight are caught either way. All 13 are caught with the full set.
+The other ten are caught either way. All 15 are caught with the full set.
 
 ## Evidence
 
-- Author-produced, Mode A, 2026-12-30: two example checkers that respect the property agree with 16 of 16. Each of the 13 defective checkers disagrees with at least one case.
-- Author-produced, Mode A, 2026-12-30: agent-passport-system 10.0.5 from npm agrees with 16 of 16. It rejected every chain in this set where authority was taken back. The package judges the chain, and `aps/run.mjs` compares the request with the last grant. This covers one property and these cases, not the verifier in general.
+- Author-produced, Mode A, 2026-12-30: two example checkers that respect the property agree with 18 of 18. Each of the 15 defective checkers disagrees with at least one case.
+- Author-produced, Mode A, 2026-12-30: the agent-passport-system 10.0.5 verifier, installed from npm, and this candidate's request checks together produced the expected result in every scored case.
+  - The package judges the chain. It rejected all 11 chains where authority was taken back (RA-06 to RA-16), and the expired one in RA-18.
+  - In RA-05 and RA-17 the chain is valid, so the package accepts it. `aps/run.mjs` then compares the request with the last grant and refuses it.
+  - This covers one property and these cases, not the verifier in general.
 - No independent run.
 
-`initial-finding/` records what the lab covered before these cases, and is kept as it was. `follow-up/` adds the chains that scripts build and the ones stored as encoded text.
+`initial-finding/` records what the lab covered before these cases, and is kept as it was. `follow-up/` adds the chains that scripts build, the ones stored as encoded text, and a run of nimadflow's changed verifier against the lab's own tests.
 
 ## Known limitations
 

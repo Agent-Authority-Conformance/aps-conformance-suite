@@ -19,12 +19,14 @@ def last_step_only(g, r): return root_only(g, r) and within(g[-1], g[-2])
 def skips(n): return lambda g, r: root_only(g, r) and all(i == n or within(g[i], g[i - 1]) for i in range(1, len(g)))
 def skips_one(n, k): return lambda g, r: root_only(g, r) and all(within(g[i], g[i - 1], (k,) if i == n else ()) for i in range(1, len(g)))
 def two_back(g, r): return permits(g[-1], r) and all(within(g[i], g[max(0, i - 2)]) for i in range(1, len(g)))
+def lenient(k): return lambda g, r: permits(g[-1], r, (k,)) and all(within(g[i], g[i - 1]) for i in range(1, len(g)))
 def forgets(k): return lambda g, r: permits(g[-1], r) and all(within(g[i], g[i - 1], (k,)) for i in range(1, len(g)))
 GOOD = {"refuse_chain": refuse_chain, "intersect": intersect}
 BAD = {"last_grant_only": last_grant_only, "root_only": root_only, "last_step_only": last_step_only,
        "skips_step_2": skips(2), "skips_step_3": skips(3), "skips_step_4": skips(4),
        "skips_step_3_amount": skips_one(3, "max_amount"), "skips_step_3_time": skips_one(3, "valid_until"), "compares_two_back": two_back,
        "forgets_amount": forgets("max_amount"), "forgets_time": forgets("valid_until"),
+       "ignores_requested_amount": lenient("max_amount"), "ignores_request_time": lenient("valid_until"),
        "allows_all": lambda g, r: True, "refuses_all": lambda g, r: False}
 def answer(f, c): return "allow" if f(c["grants"], c["request"]) else "refuse"
 def misses(f, cases): return [c["id"] for c in cases if answer(f, c) != c["expected"]]
