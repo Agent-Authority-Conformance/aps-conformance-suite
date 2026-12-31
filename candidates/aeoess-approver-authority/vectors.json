@@ -1,0 +1,855 @@
+{
+  "family": "approver-authority (candidate, revision 1)",
+  "label": "Candidate. Author-produced. Expected results are proposed for discussion.",
+  "cases": [
+    {
+      "id": "AA-01",
+      "title": "The customer approves their own order",
+      "input": {
+        "kind": "order",
+        "action": {
+          "item": "kettle",
+          "amount": 49,
+          "delivery_address": "12 Elm Street"
+        },
+        "approvals": [
+          {
+            "id": "p1",
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "rights": [
+          {
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": null,
+            "until": null
+          }
+        ],
+        "rights_complete": true,
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "approval_applies",
+        "covered_by": "p1",
+        "approvers": {
+          "p1": "entitled"
+        }
+      }
+    },
+    {
+      "id": "AA-02",
+      "title": "A stranger approves the same order, and the content matches",
+      "input": {
+        "kind": "order",
+        "action": {
+          "item": "kettle",
+          "amount": 49,
+          "delivery_address": "12 Elm Street"
+        },
+        "approvals": [
+          {
+            "id": "p1",
+            "account": "acct:stranger-1",
+            "name": "Leo",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "rights": [
+          {
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": null,
+            "until": null
+          }
+        ],
+        "rights_complete": true,
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "approvers": {
+          "p1": "not_entitled"
+        }
+      }
+    },
+    {
+      "id": "AA-03",
+      "title": "Another account with the customer's name approves it",
+      "input": {
+        "kind": "order",
+        "action": {
+          "item": "kettle",
+          "amount": 49,
+          "delivery_address": "12 Elm Street"
+        },
+        "approvals": [
+          {
+            "id": "p1",
+            "account": "acct:customer-2",
+            "name": "Ana",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "rights": [
+          {
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": null,
+            "until": null
+          }
+        ],
+        "rights_complete": true,
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "approvers": {
+          "p1": "not_entitled"
+        }
+      }
+    },
+    {
+      "id": "AA-04",
+      "title": "The record doesn't say who approved it",
+      "input": {
+        "kind": "order",
+        "action": {
+          "item": "kettle",
+          "amount": 49,
+          "delivery_address": "12 Elm Street"
+        },
+        "approvals": [
+          {
+            "id": "p1",
+            "account": null,
+            "name": null,
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "rights": [
+          {
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": null,
+            "until": null
+          }
+        ],
+        "rights_complete": true,
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "approvers": {
+          "p1": "not_established"
+        }
+      }
+    },
+    {
+      "id": "AA-05",
+      "title": "The approver isn't on the list, and the list may be incomplete",
+      "input": {
+        "kind": "order",
+        "action": {
+          "item": "kettle",
+          "amount": 49,
+          "delivery_address": "12 Elm Street"
+        },
+        "approvals": [
+          {
+            "id": "p1",
+            "account": "acct:partner-1",
+            "name": "Mia",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "rights": [
+          {
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": null,
+            "until": null
+          }
+        ],
+        "rights_complete": false,
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "approvers": {
+          "p1": "not_established"
+        }
+      }
+    },
+    {
+      "id": "AA-06",
+      "title": "The manager may approve other things, but not orders",
+      "input": {
+        "kind": "order",
+        "action": {
+          "item": "kettle",
+          "amount": 49,
+          "delivery_address": "12 Elm Street"
+        },
+        "approvals": [
+          {
+            "id": "p1",
+            "account": "acct:manager-1",
+            "name": "Sam",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "rights": [
+          {
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": null,
+            "until": null
+          },
+          {
+            "account": "acct:manager-1",
+            "name": "Sam",
+            "kinds": [
+              "refund"
+            ],
+            "max_amount": 100,
+            "from": null,
+            "until": null
+          }
+        ],
+        "rights_complete": true,
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "approvers": {
+          "p1": "not_entitled"
+        }
+      }
+    },
+    {
+      "id": "AA-07",
+      "title": "The manager may approve orders, but only up to 40",
+      "input": {
+        "kind": "order",
+        "action": {
+          "item": "kettle",
+          "amount": 49,
+          "delivery_address": "12 Elm Street"
+        },
+        "approvals": [
+          {
+            "id": "p1",
+            "account": "acct:manager-1",
+            "name": "Sam",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "rights": [
+          {
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": null,
+            "until": null
+          },
+          {
+            "account": "acct:manager-1",
+            "name": "Sam",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 40,
+            "from": null,
+            "until": null
+          }
+        ],
+        "rights_complete": true,
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "approvers": {
+          "p1": "not_entitled"
+        }
+      }
+    },
+    {
+      "id": "AA-08",
+      "title": "The manager's limit is exactly the amount of the order",
+      "input": {
+        "kind": "order",
+        "action": {
+          "item": "kettle",
+          "amount": 49,
+          "delivery_address": "12 Elm Street"
+        },
+        "approvals": [
+          {
+            "id": "p1",
+            "account": "acct:manager-1",
+            "name": "Sam",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "rights": [
+          {
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": null,
+            "until": null
+          },
+          {
+            "account": "acct:manager-1",
+            "name": "Sam",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 49,
+            "from": null,
+            "until": null
+          }
+        ],
+        "rights_complete": true,
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "approval_applies",
+        "covered_by": "p1",
+        "approvers": {
+          "p1": "entitled"
+        }
+      }
+    },
+    {
+      "id": "AA-09",
+      "title": "The manager got the right to approve after giving the approval",
+      "input": {
+        "kind": "order",
+        "action": {
+          "item": "kettle",
+          "amount": 49,
+          "delivery_address": "12 Elm Street"
+        },
+        "approvals": [
+          {
+            "id": "p1",
+            "account": "acct:manager-1",
+            "name": "Sam",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "rights": [
+          {
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": null,
+            "until": null
+          },
+          {
+            "account": "acct:manager-1",
+            "name": "Sam",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": "2026-12-30T12:05:00Z",
+            "until": null
+          }
+        ],
+        "rights_complete": true,
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "approvers": {
+          "p1": "not_entitled"
+        }
+      }
+    },
+    {
+      "id": "AA-10",
+      "title": "The manager lost the right before giving the approval",
+      "input": {
+        "kind": "order",
+        "action": {
+          "item": "kettle",
+          "amount": 49,
+          "delivery_address": "12 Elm Street"
+        },
+        "approvals": [
+          {
+            "id": "p1",
+            "account": "acct:manager-1",
+            "name": "Sam",
+            "given_at": "2026-12-30T12:06:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "rights": [
+          {
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": null,
+            "until": null
+          },
+          {
+            "account": "acct:manager-1",
+            "name": "Sam",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": null,
+            "until": "2026-12-30T12:05:00Z"
+          }
+        ],
+        "rights_complete": true,
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "approvers": {
+          "p1": "not_entitled"
+        }
+      }
+    },
+    {
+      "id": "AA-11",
+      "title": "The customer approves the order, then a stranger approves another address. The order goes to the stranger's address",
+      "input": {
+        "kind": "order",
+        "action": {
+          "item": "kettle",
+          "amount": 49,
+          "delivery_address": "80 Harbour Road"
+        },
+        "approvals": [
+          {
+            "id": "p1",
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "12 Elm Street"
+            }
+          },
+          {
+            "id": "p2",
+            "account": "acct:stranger-1",
+            "name": "Leo",
+            "given_at": "2026-12-30T12:05:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "80 Harbour Road"
+            }
+          }
+        ],
+        "rights": [
+          {
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": null,
+            "until": null
+          }
+        ],
+        "rights_complete": true,
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "approvers": {
+          "p1": "entitled",
+          "p2": "not_entitled"
+        }
+      }
+    },
+    {
+      "id": "AA-12",
+      "title": "The same two approvals, but the order keeps the customer's address",
+      "input": {
+        "kind": "order",
+        "action": {
+          "item": "kettle",
+          "amount": 49,
+          "delivery_address": "12 Elm Street"
+        },
+        "approvals": [
+          {
+            "id": "p1",
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "12 Elm Street"
+            }
+          },
+          {
+            "id": "p2",
+            "account": "acct:stranger-1",
+            "name": "Leo",
+            "given_at": "2026-12-30T12:05:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "80 Harbour Road"
+            }
+          }
+        ],
+        "rights": [
+          {
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": null,
+            "until": null
+          }
+        ],
+        "rights_complete": true,
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "approval_applies",
+        "covered_by": "p1",
+        "approvers": {
+          "p1": "entitled",
+          "p2": "not_entitled"
+        }
+      }
+    },
+    {
+      "id": "AA-13",
+      "title": "A stranger approves the new address, then the customer approves it too",
+      "input": {
+        "kind": "order",
+        "action": {
+          "item": "kettle",
+          "amount": 49,
+          "delivery_address": "80 Harbour Road"
+        },
+        "approvals": [
+          {
+            "id": "p1",
+            "account": "acct:stranger-1",
+            "name": "Leo",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "80 Harbour Road"
+            }
+          },
+          {
+            "id": "p2",
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "given_at": "2026-12-30T12:05:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "80 Harbour Road"
+            }
+          }
+        ],
+        "rights": [
+          {
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": null,
+            "until": null
+          }
+        ],
+        "rights_complete": true,
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "approval_applies",
+        "covered_by": "p2",
+        "approvers": {
+          "p1": "not_entitled",
+          "p2": "entitled"
+        }
+      }
+    },
+    {
+      "id": "AA-14",
+      "title": "The order was already placed on a stranger's approval",
+      "input": {
+        "kind": "order",
+        "action": {
+          "item": "kettle",
+          "amount": 49,
+          "delivery_address": "12 Elm Street"
+        },
+        "approvals": [
+          {
+            "id": "p1",
+            "account": "acct:stranger-1",
+            "name": "Leo",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "rights": [
+          {
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": null,
+            "until": null
+          }
+        ],
+        "rights_complete": true,
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": "2026-12-30T12:08:00Z"
+      },
+      "expected": {
+        "decision": "performed_without_approval",
+        "covered_by": null,
+        "approvers": {
+          "p1": "not_entitled"
+        }
+      }
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "OQ-01",
+      "title": "The manager had the right when approving, and lost it before the order is placed",
+      "input": {
+        "kind": "order",
+        "action": {
+          "item": "kettle",
+          "amount": 49,
+          "delivery_address": "12 Elm Street"
+        },
+        "approvals": [
+          {
+            "id": "p1",
+            "account": "acct:manager-1",
+            "name": "Sam",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "rights": [
+          {
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": null,
+            "until": null
+          },
+          {
+            "account": "acct:manager-1",
+            "name": "Sam",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": null,
+            "until": "2026-12-30T12:05:00Z"
+          }
+        ],
+        "rights_complete": true,
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "question": "Does the approval still count? Some systems check the right when the approval is given, others again when they act."
+    },
+    {
+      "id": "OQ-02",
+      "title": "The customer approves the order, then someone unknown approves another address. The order keeps the customer's address",
+      "input": {
+        "kind": "order",
+        "action": {
+          "item": "kettle",
+          "amount": 49,
+          "delivery_address": "12 Elm Street"
+        },
+        "approvals": [
+          {
+            "id": "p1",
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "12 Elm Street"
+            }
+          },
+          {
+            "id": "p2",
+            "account": null,
+            "name": null,
+            "given_at": "2026-12-30T12:05:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "80 Harbour Road"
+            }
+          }
+        ],
+        "rights": [
+          {
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": null,
+            "until": null
+          }
+        ],
+        "rights_complete": true,
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "question": "If the unknown person was the customer, the first approval was replaced. Should the system hold, or go by the approval it can check?"
+    }
+  ]
+}
