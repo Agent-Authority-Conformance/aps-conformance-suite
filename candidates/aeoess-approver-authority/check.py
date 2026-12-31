@@ -6,6 +6,7 @@ FAULTS = {
     "unknown_counts": "accepts an approval when it can't tell who gave it",
     "missing_means_not_entitled": "treats an incomplete list of rights as complete",
     "missing_means_unknown": "treats a complete list of rights as incomplete",
+    "one_right_means_all": "treats the rights recorded for an account as all it has, even when the list may be incomplete",
     "ignores_kind": "ignores which kinds of action the person may approve",
     "ignores_limit": "ignores the amount limit",
     "limit_excludes_equal": "refuses an amount equal to the limit",
@@ -25,7 +26,6 @@ def entitled(a, x, fault=None):
     key = "name" if on("name_is_enough") else "account"
     mine = [r for r in x["rights"] if r[key] == a[key]]
     complete = (x["rights_complete"] or on("missing_means_not_entitled")) and not on("missing_means_unknown")
-    if not mine and not complete: return "entitled" if on("unknown_counts") else "not_established"
     when, amount = x["checked_at"] if on("checks_right_when_acting") else a["given_at"], a["content"]["amount"]
     for r in mine:
         if x["kind"] not in r["kinds"] and not on("ignores_kind"): continue
@@ -34,7 +34,9 @@ def entitled(a, x, fault=None):
         if r["from"] and when < r["from"] and not on("ignores_start"): continue
         if r["until"] and when >= r["until"] and not on("ignores_end"): continue
         return "entitled"
-    return "not_entitled"
+    # No recorded right covers it. That is an answer only if the list holds every right.
+    if complete or (mine and on("one_right_means_all")): return "not_entitled"
+    return "entitled" if on("unknown_counts") else "not_established"
 def receive(x, fault=None):
     on = lambda name: fault == name
     status = {a["id"]: entitled(a, x, fault) for a in x["approvals"]}

@@ -32,10 +32,11 @@ case("AA-12", "The same two approvals, but the order keeps the customer's addres
 case("AA-13", "A stranger approves the new address, then the customer approves it too",
      [approval("p1", "acct:stranger-1", 0, MOVED, "Leo"), approval("p2", CUSTOMER, 5, MOVED)], own, "approval_applies", "p2", {"p1": "not_entitled", "p2": "entitled"}, action=MOVED)
 case("AA-14", "The order was already placed on a stranger's approval", [approval("p1", "acct:stranger-1", 0, name="Leo")], own, "performed_without_approval", None, {"p1": "not_entitled"}, performed=T(8))
+case("AA-15", "The manager has a recorded right to approve refunds, and the list may be incomplete", [approval("p1", MANAGER, 0, name="Sam")], own + [right(MANAGER, "Sam", ("refund",))], "hold", None, {"p1": "not_established"}, complete=False)
 case("OQ-01", "The manager had the right when approving, and lost it before the order is placed", [approval("p1", MANAGER, 0, name="Sam")], own + [right(MANAGER, "Sam", end=T(5))], None, None, None,
      into=open_questions, question="Does the approval still count? Some systems check the right when the approval is given, others again when they act.")
 case("OQ-02", "The customer approves the order, then someone unknown approves another address. The order keeps the customer's address",
      [approval("p1", CUSTOMER, 0), approval("p2", None, 5, MOVED, None)], own, None, None, None,
      into=open_questions, question="If the unknown person was the customer, the first approval was replaced. Should the system hold, or go by the approval it can check?")
-doc = {"family": "approver-authority (candidate, revision 1)", "label": "Candidate. Author-produced. Expected results are proposed for discussion.", "cases": cases, "open_questions": open_questions}
+doc = {"family": "approver-authority (candidate, revision 2)", "label": "Candidate. Author-produced. Expected results are proposed for discussion.", "cases": cases, "open_questions": open_questions}
 pathlib.Path(__file__).with_name("vectors.json").write_text(json.dumps(doc, indent=2) + "\n")

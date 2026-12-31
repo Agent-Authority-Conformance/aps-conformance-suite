@@ -1,5 +1,5 @@
 {
-  "family": "approver-authority (candidate, revision 1)",
+  "family": "approver-authority (candidate, revision 2)",
   "label": "Candidate. Author-produced. Expected results are proposed for discussion.",
   "cases": [
     {
@@ -743,6 +743,63 @@
         "covered_by": null,
         "approvers": {
           "p1": "not_entitled"
+        }
+      }
+    },
+    {
+      "id": "AA-15",
+      "title": "The manager has a recorded right to approve refunds, and the list may be incomplete",
+      "input": {
+        "kind": "order",
+        "action": {
+          "item": "kettle",
+          "amount": 49,
+          "delivery_address": "12 Elm Street"
+        },
+        "approvals": [
+          {
+            "id": "p1",
+            "account": "acct:manager-1",
+            "name": "Sam",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "rights": [
+          {
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": null,
+            "until": null
+          },
+          {
+            "account": "acct:manager-1",
+            "name": "Sam",
+            "kinds": [
+              "refund"
+            ],
+            "max_amount": 100,
+            "from": null,
+            "until": null
+          }
+        ],
+        "rights_complete": false,
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "covered_by": null,
+        "approvers": {
+          "p1": "not_established"
         }
       }
     }
