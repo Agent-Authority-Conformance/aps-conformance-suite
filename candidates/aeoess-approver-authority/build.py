@@ -13,7 +13,7 @@ cases = []
 def case(id, title, approvals, rights, decision, covered_by, status, action=KETTLE, performed=None, complete=True, reason="no_entitled_approval", outlive=None):
     if decision == "approval_applies": reason = None
     cases.append({"id": id, "title": title,
-        "input": {"kind": "order", "action": action, "approvals": approvals, "rights": rights, "rights_complete": complete,
+        "input": {"kind": "order", "required": ["item", "amount", "delivery_address"], "action": action, "approvals": approvals, "rights": rights, "rights_complete": complete,
                   "approvals_outlive_right": outlive, "checked_at": T(10), "performed_at": performed},
         "expected": {"decision": decision, "reason": reason, "covered_by": covered_by, "approvers": status}})
 own = [right(CUSTOMER)]
@@ -57,5 +57,10 @@ case("AA-31", "The customer approves the order, then someone unknown approves an
      [approval("p1", CUSTOMER, 0), approval("p2", None, 5, MOVED, None)], own, "hold", None, {"p1": "entitled", "p2": "not_established"}, reason="unidentified_later_approval")
 case("AA-32", "The customer approves the order, then someone unknown approves the same order",
      [approval("p1", CUSTOMER, 0), approval("p2", None, 5, name=None)], own, "approval_applies", "p1", {"p1": "entitled", "p2": "not_established"})
+TIED = [approval("p1", CUSTOMER, 0), approval("p2", CUSTOMER, 0, MOVED)]
+case("AA-33", "The customer approves two different addresses, and both approvals carry the same time", TIED, own, "hold", None, {"p1": "entitled", "p2": "entitled"}, reason="order_not_established")
+case("AA-34", "The same two approvals, listed the other way round", TIED[::-1], own, "hold", None, {"p1": "entitled", "p2": "entitled"}, reason="order_not_established")
+case("AA-35", "Two approvals carry the same time, and both match the order", [approval("p1", CUSTOMER, 0), approval("p2", CUSTOMER, 0)], own, "approval_applies", "p1", {"p1": "entitled", "p2": "entitled"})
+case("AA-36", "The right has no limit, and neither the approval nor the order states an amount", [approval("p1", CUSTOMER, 0, NO_AMOUNT)], [right(CUSTOMER, max_amount="none")], "hold", None, {"p1": "entitled"}, action=NO_AMOUNT, reason="incomplete")
 doc = {"family": "approver-authority (candidate, revision 3)", "label": "Candidate. Author-produced. Expected results are proposed for discussion.", "cases": cases}
 pathlib.Path(__file__).with_name("vectors.json").write_text(json.dumps(doc, indent=2) + "\n")

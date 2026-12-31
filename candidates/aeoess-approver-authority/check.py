@@ -1,5 +1,5 @@
 """Example receiver for the approver cases, with deliberate faults. Python standard library only."""
-import datetime, json, math, pathlib, re, sys
+import datetime, itertools, json, math, pathlib, re, sys
 from fractions import Fraction
 FAULTS = {
     "ignores_approver": "accepts any approval whose content matches",
@@ -29,6 +29,10 @@ FAULTS = {
     "stranger_replaces": "lets an approval that doesn't count replace one that does",
     "unidentified_ignored": "ignores a later, different approval when it can't tell who gave it",
     "unidentified_always_blocks": "holds for a later approval from someone unknown even when it matches",
+    "list_order_decides": "lets the last record in the list win when two approvals carry the same time",
+    "one_of_the_tied_is_enough": "accepts the action when any of the latest approvals with the same time matches",
+    "tied_always_holds": "holds whenever two approvals carry the same time, even when both match",
+    "incomplete_passes": "accepts an approval and an order that both lack a required field",
     "first_approval_only": "looks only at the first approval",
     "ignores_performed": "reports hold after the action has happened",
     "always_holds": "holds everything",
@@ -85,11 +89,16 @@ def receive(x, fault=None):
     good = [a for a in x["approvals"] if status[a["id"]] == "entitled" or on("stranger_replaces")]
     usable = sorted((a for a in good if in_time(a)), key=lambda a: at[a["id"]])
     if on("first_approval_only"): usable = [a for a in usable if a is x["approvals"][0]]
-    latest = usable[-1] if usable else None
+    # The latest approvals. Several can carry the same time, and then nothing shows which came last.
+    last = [a for a in usable if at[a["id"]] == at[usable[-1]["id"]]]
+    if on("list_order_decides"): last = usable[-1:]
+    latest = min(last, key=lambda a: a["id"]) if last else None
+    match = [a["content"] == x["action"] for a in last]
+    def incomplete(content): return any(content.get(f) is None for f in x["required"]) and not on("incomplete_passes")
     def unsettled(a):
         """A later approval of something else, from a person or at a time that the record doesn't establish."""
         t = at[a["id"]]
-        return status[a["id"]] == "not_established" and (a["content"] != latest["content"] or on("unidentified_always_blocks")) and (t is None or at[latest["id"]] <= t < moment)
+        return status[a["id"]] == "not_established" and (any(a["content"] != b["content"] for b in last) or on("unidentified_always_blocks")) and (t is None or at[latest["id"]] <= t < moment)
     def lost(a):
         """The approver no longer has the right when the action happens."""
         if x["approvals_outlive_right"] is True and not on("policy_ignored"): return False
@@ -97,19 +106,27 @@ def receive(x, fault=None):
         if on("right_needed_only_when_approving") or (on("moving_is_harmless") and ended): return False
         return entitled(a, x, moment, fault) != "entitled"
     if latest is None: reason = "not_given_in_time" if good else "no_entitled_approval"
-    elif status[latest["id"]] != "entitled": reason = "no_entitled_approval"
+    elif any(status[a["id"]] != "entitled" for a in last): reason = "no_entitled_approval"
     elif not on("unidentified_ignored") and any(unsettled(a) for a in x["approvals"]): reason = "unidentified_later_approval"
-    elif latest["content"] != x["action"]: reason = "content_differs"
-    elif lost(latest): reason = "right_ended"
+    elif incomplete(x["action"]) or any(incomplete(a["content"]) for a in last): reason = "incomplete"
+    elif not any(match): reason = "content_differs"
+    elif (not all(match) and not on("one_of_the_tied_is_enough")) or (len(last) > 1 and on("tied_always_holds")): reason = "order_not_established"
+    elif any(lost(a) for a in last): reason = "right_ended"
     else: reason = "held" if on("always_holds") else None
     decision = "approval_applies" if reason is None else "performed_without_approval" if x["performed_at"] and not on("ignores_performed") else "hold"
     return {"decision": decision, "reason": reason, "covered_by": latest["id"] if reason is None else None, "approvers": status}
+def reordered(x):
+    """The same records in every other list order."""
+    for approvals in itertools.permutations(x["approvals"]):
+        for rights in itertools.permutations(x["rights"]): yield {**x, "approvals": list(approvals), "rights": list(rights)}
 def main():
     cases = json.loads(pathlib.Path(__file__).with_name("vectors.json").read_text())["cases"]
     bad = 0
     for c in cases:
         got = receive(c["input"]); ok = got == c["expected"]; bad += not ok
         print("ok  " if ok else "FAIL", c["id"], c["title"], "" if ok else got)
+    moved = [c["id"] for c in cases if any(receive(y) != c["expected"] for y in reordered(c["input"]))]; bad += len(moved)
+    print("list order changes the result in", " ".join(moved) or "none")
     for f in FAULTS:
         hit = [c["id"] for c in cases if receive(c["input"], f) != c["expected"]]; bad += not hit
         wrong = [c["id"] for c in cases if receive(c["input"], f)["decision"] != c["expected"]["decision"]]

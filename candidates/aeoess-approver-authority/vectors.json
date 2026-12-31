@@ -7,6 +7,11 @@
       "title": "The customer approves their own order",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -56,6 +61,11 @@
       "title": "A stranger approves the same order, and the content matches",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -105,6 +115,11 @@
       "title": "Another account with the customer's name approves it",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -154,6 +169,11 @@
       "title": "The record doesn't say who approved it",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -203,6 +223,11 @@
       "title": "The approver isn't on the list, and the list may be incomplete",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -252,6 +277,11 @@
       "title": "The manager may approve other things, but not orders",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -311,6 +341,11 @@
       "title": "The manager may approve orders, but only up to 40",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -370,6 +405,11 @@
       "title": "The manager's limit is exactly the amount of the order",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -429,6 +469,11 @@
       "title": "The manager got the right to approve after giving the approval",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -488,6 +533,11 @@
       "title": "The manager lost the right before giving the approval",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -547,6 +597,11 @@
       "title": "The customer approves the order, then a stranger approves another address. The order goes to the stranger's address",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -608,6 +663,11 @@
       "title": "The same two approvals, but the order keeps the customer's address",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -669,6 +729,11 @@
       "title": "A stranger approves the new address, then the customer approves it too",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -730,6 +795,11 @@
       "title": "The order was already placed on a stranger's approval",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -779,6 +849,11 @@
       "title": "The manager has a recorded right to approve refunds, and the list may be incomplete",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -838,6 +913,11 @@
       "title": "The manager approves at the moment the right begins",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -897,6 +977,11 @@
       "title": "The manager approves at the moment the right ends",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -956,6 +1041,11 @@
       "title": "The manager may approve up to 50 and approves 60. The order is for 49",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -1015,6 +1105,11 @@
       "title": "The approval and the order carry the same time",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -1064,6 +1159,11 @@
       "title": "The customer approves after the order was placed",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -1113,6 +1213,11 @@
       "title": "The approval is dated after the check, and nothing has been placed",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -1162,6 +1267,11 @@
       "title": "The manager approves half a second after the right ends",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -1221,6 +1331,11 @@
       "title": "The approval time is written with another offset, and it falls before the check",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -1270,6 +1385,11 @@
       "title": "The approval time has no offset, so it doesn't name one moment",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -1319,6 +1439,11 @@
       "title": "The approval doesn't state an amount, and the right has a limit",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "delivery_address": "12 Elm Street"
@@ -1366,6 +1491,11 @@
       "title": "The record of the right doesn't state its limit",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -1415,6 +1545,11 @@
       "title": "The record says that the right has no limit",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -1464,6 +1599,11 @@
       "title": "The manager's right is withdrawn after the approval and before the order is placed, and no policy covers this",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -1524,6 +1664,11 @@
       "title": "The manager moves to another department after the approval and before the order is placed, and no policy covers this",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -1584,6 +1729,11 @@
       "title": "The same move, and the policy says that approvals already given still stand",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -1644,6 +1794,11 @@
       "title": "The customer approves the order, then someone unknown approves another address. The order keeps the customer's address",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -1705,6 +1860,11 @@
       "title": "The customer approves the order, then someone unknown approves the same order",
       "input": {
         "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
         "action": {
           "item": "kettle",
           "amount": 49,
@@ -1758,6 +1918,256 @@
         "approvers": {
           "p1": "entitled",
           "p2": "not_established"
+        }
+      }
+    },
+    {
+      "id": "AA-33",
+      "title": "The customer approves two different addresses, and both approvals carry the same time",
+      "input": {
+        "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
+        "action": {
+          "item": "kettle",
+          "amount": 49,
+          "delivery_address": "12 Elm Street"
+        },
+        "approvals": [
+          {
+            "id": "p1",
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "12 Elm Street"
+            }
+          },
+          {
+            "id": "p2",
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "80 Harbour Road"
+            }
+          }
+        ],
+        "rights": [
+          {
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": "none",
+            "until": "none"
+          }
+        ],
+        "rights_complete": true,
+        "approvals_outlive_right": null,
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "reason": "order_not_established",
+        "covered_by": null,
+        "approvers": {
+          "p1": "entitled",
+          "p2": "entitled"
+        }
+      }
+    },
+    {
+      "id": "AA-34",
+      "title": "The same two approvals, listed the other way round",
+      "input": {
+        "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
+        "action": {
+          "item": "kettle",
+          "amount": 49,
+          "delivery_address": "12 Elm Street"
+        },
+        "approvals": [
+          {
+            "id": "p2",
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "80 Harbour Road"
+            }
+          },
+          {
+            "id": "p1",
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "rights": [
+          {
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": "none",
+            "until": "none"
+          }
+        ],
+        "rights_complete": true,
+        "approvals_outlive_right": null,
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "reason": "order_not_established",
+        "covered_by": null,
+        "approvers": {
+          "p1": "entitled",
+          "p2": "entitled"
+        }
+      }
+    },
+    {
+      "id": "AA-35",
+      "title": "Two approvals carry the same time, and both match the order",
+      "input": {
+        "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
+        "action": {
+          "item": "kettle",
+          "amount": 49,
+          "delivery_address": "12 Elm Street"
+        },
+        "approvals": [
+          {
+            "id": "p1",
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "12 Elm Street"
+            }
+          },
+          {
+            "id": "p2",
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "amount": 49,
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "rights": [
+          {
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": 100,
+            "from": "none",
+            "until": "none"
+          }
+        ],
+        "rights_complete": true,
+        "approvals_outlive_right": null,
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "approval_applies",
+        "reason": null,
+        "covered_by": "p1",
+        "approvers": {
+          "p1": "entitled",
+          "p2": "entitled"
+        }
+      }
+    },
+    {
+      "id": "AA-36",
+      "title": "The right has no limit, and neither the approval nor the order states an amount",
+      "input": {
+        "kind": "order",
+        "required": [
+          "item",
+          "amount",
+          "delivery_address"
+        ],
+        "action": {
+          "item": "kettle",
+          "delivery_address": "12 Elm Street"
+        },
+        "approvals": [
+          {
+            "id": "p1",
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "given_at": "2026-12-30T12:00:00Z",
+            "content": {
+              "item": "kettle",
+              "delivery_address": "12 Elm Street"
+            }
+          }
+        ],
+        "rights": [
+          {
+            "account": "acct:customer-1",
+            "name": "Ana",
+            "kinds": [
+              "order"
+            ],
+            "max_amount": "none",
+            "from": "none",
+            "until": "none"
+          }
+        ],
+        "rights_complete": true,
+        "approvals_outlive_right": null,
+        "checked_at": "2026-12-30T12:10:00Z",
+        "performed_at": null
+      },
+      "expected": {
+        "decision": "hold",
+        "reason": "incomplete",
+        "covered_by": null,
+        "approvers": {
+          "p1": "entitled"
         }
       }
     }
