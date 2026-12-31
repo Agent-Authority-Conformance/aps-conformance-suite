@@ -1,0 +1,62 @@
+{
+ "package": "agent-passport-system",
+ "version": "9.0.5",
+ "predecessor_supplied": "decision_permit",
+ "cases": [
+  {
+   "id": "ARB-01-positive",
+   "status": "valid",
+   "valid": true,
+   "errors": [],
+   "predecessor_bound": true
+  },
+  {
+   "id": "ARB-02-subject-agent-absent",
+   "status": "invalid",
+   "valid": false,
+   "errors": [
+    "receipt_invalid",
+    "ReceiptV1: missing field subject_agent"
+   ],
+   "predecessor_bound": "not_checked"
+  },
+  {
+   "id": "ARB-03-prev-not-the-decision",
+   "status": "invalid",
+   "valid": false,
+   "errors": [
+    "predecessor_not_bound",
+    "predecessor_receipt_id_mismatch"
+   ],
+   "predecessor_bound": false
+  },
+  {
+   "id": "ARB-04-decision-ref-mismatch",
+   "status": "invalid",
+   "valid": false,
+   "errors": [
+    "decision_ref_mismatch"
+   ],
+   "predecessor_bound": "not_checked"
+  },
+  {
+   "id": "ARB-05-action-ref-mismatch",
+   "status": "invalid",
+   "valid": false,
+   "errors": [
+    "decision_ref_mismatch"
+   ],
+   "predecessor_bound": "not_checked"
+  },
+  {
+   "id": "ARB-06-subject-agent-changed",
+   "status": "invalid",
+   "valid": false,
+   "errors": [
+    "predecessor_not_bound",
+    "predecessor_subject_agent_mismatch"
+   ],
+   "predecessor_bound": false
+  }
+ ]
+}
