@@ -1,0 +1,17 @@
+chains stored as arrays: 59 {2: 50, 3: 9}
+distinct records: 203
+chains rebuilt from parent links, ending at a record with no child: 152 {1: 96, 2: 47, 3: 9}
+stored arrays
+  exceeds the record before it: record 2 of 2 depth x 5
+  exceeds the record before it: record 2 of 2 scope x 7
+  exceeds the record before it: record 2 of 2 spend x 1
+  exceeds the record before it: record 2 of 2 time x 3
+  exceeds the record before it: record 3 of 3 depth x 2
+  given up earlier and taken back, except depth: none
+rebuilt chains
+  exceeds the record before it: record 2 of 2 depth x 4
+  exceeds the record before it: record 2 of 2 scope x 5
+  exceeds the record before it: record 2 of 2 spend x 1
+  exceeds the record before it: record 2 of 2 time x 2
+  exceeds the record before it: record 3 of 3 depth x 2
+  given up earlier and taken back, except depth: none

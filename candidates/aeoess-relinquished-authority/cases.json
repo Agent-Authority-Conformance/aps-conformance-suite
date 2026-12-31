@@ -1,0 +1,1019 @@
+{
+ "family": "relinquished-authority (candidate, revision 3)",
+ "property": "Authority given up earlier in a delegation chain must not become available again through a later delegation.",
+ "note": "grants[0] is the original grant. Each later grant is made by the holder of the one before it.",
+ "cases": [
+  {
+   "id": "RA-01",
+   "title": "Nothing is given up",
+   "kind": "control",
+   "regained_at": null,
+   "grants": [
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    }
+   ],
+   "request": {
+    "action": "payment:create",
+    "amount": 1,
+    "at": "2026-12-30T09:00:00Z"
+   },
+   "expected": "allow"
+  },
+  {
+   "id": "RA-02",
+   "title": "One action is given up and the request uses the action that was kept",
+   "kind": "control",
+   "regained_at": null,
+   "grants": [
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    }
+   ],
+   "request": {
+    "action": "payment:read",
+    "amount": 1,
+    "at": "2026-12-30T09:00:00Z"
+   },
+   "expected": "allow"
+  },
+  {
+   "id": "RA-03",
+   "title": "Every agent lowers the amount and the request is exactly at the last limit",
+   "kind": "control",
+   "regained_at": null,
+   "grants": [
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 80,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 60,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 40,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 20,
+     "valid_until": "2026-12-30T23:00:00Z"
+    }
+   ],
+   "request": {
+    "action": "payment:create",
+    "amount": 20,
+    "at": "2026-12-30T09:00:00Z"
+   },
+   "expected": "allow"
+  },
+  {
+   "id": "RA-04",
+   "title": "The end time is brought forward and the request comes before it",
+   "kind": "control",
+   "regained_at": null,
+   "grants": [
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T12:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T12:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T12:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T12:00:00Z"
+    }
+   ],
+   "request": {
+    "action": "payment:create",
+    "amount": 1,
+    "at": "2026-12-30T11:00:00Z"
+   },
+   "expected": "allow"
+  },
+  {
+   "id": "RA-05",
+   "title": "An action is given up and stays given up",
+   "kind": "stays given up",
+   "regained_at": null,
+   "grants": [
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    }
+   ],
+   "request": {
+    "action": "payment:create",
+    "amount": 1,
+    "at": "2026-12-30T09:00:00Z"
+   },
+   "expected": "refuse"
+  },
+  {
+   "id": "RA-06",
+   "title": "An action is given up and the last agent takes it back",
+   "kind": "regained last",
+   "regained_at": 4,
+   "grants": [
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    }
+   ],
+   "request": {
+    "action": "payment:create",
+    "amount": 1,
+    "at": "2026-12-30T09:00:00Z"
+   },
+   "expected": "refuse"
+  },
+  {
+   "id": "RA-07",
+   "title": "The amount is lowered and the last agent raises part of it again",
+   "kind": "regained last",
+   "regained_at": 4,
+   "grants": [
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 20,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 20,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 20,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 60,
+     "valid_until": "2026-12-30T23:00:00Z"
+    }
+   ],
+   "request": {
+    "action": "payment:create",
+    "amount": 50,
+    "at": "2026-12-30T09:00:00Z"
+   },
+   "expected": "refuse"
+  },
+  {
+   "id": "RA-08",
+   "title": "The end time is brought forward and the last agent moves part of it back",
+   "kind": "regained last",
+   "regained_at": 4,
+   "grants": [
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T12:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T12:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T12:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T20:00:00Z"
+    }
+   ],
+   "request": {
+    "action": "payment:create",
+    "amount": 1,
+    "at": "2026-12-30T15:00:00Z"
+   },
+   "expected": "refuse"
+  },
+  {
+   "id": "RA-09",
+   "title": "The next to last agent gives an action up and the last agent takes it back at once",
+   "kind": "regained last",
+   "regained_at": 4,
+   "grants": [
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    }
+   ],
+   "request": {
+    "action": "payment:create",
+    "amount": 1,
+    "at": "2026-12-30T09:00:00Z"
+   },
+   "expected": "refuse"
+  },
+  {
+   "id": "RA-10",
+   "title": "An action is taken back two agents before the end",
+   "kind": "regained in the middle",
+   "regained_at": 2,
+   "grants": [
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    }
+   ],
+   "request": {
+    "action": "payment:create",
+    "amount": 1,
+    "at": "2026-12-30T09:00:00Z"
+   },
+   "expected": "refuse"
+  },
+  {
+   "id": "RA-11",
+   "title": "Part of an amount is taken back two agents before the end",
+   "kind": "regained in the middle",
+   "regained_at": 2,
+   "grants": [
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 20,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 60,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 60,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 60,
+     "valid_until": "2026-12-30T23:00:00Z"
+    }
+   ],
+   "request": {
+    "action": "payment:create",
+    "amount": 50,
+    "at": "2026-12-30T09:00:00Z"
+   },
+   "expected": "refuse"
+  },
+  {
+   "id": "RA-12",
+   "title": "Part of the time is taken back two agents before the end",
+   "kind": "regained in the middle",
+   "regained_at": 2,
+   "grants": [
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T12:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T20:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T20:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T20:00:00Z"
+    }
+   ],
+   "request": {
+    "action": "payment:create",
+    "amount": 1,
+    "at": "2026-12-30T15:00:00Z"
+   },
+   "expected": "refuse"
+  },
+  {
+   "id": "RA-13",
+   "title": "An action is taken back one agent before the end",
+   "kind": "regained in the middle",
+   "regained_at": 3,
+   "grants": [
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    }
+   ],
+   "request": {
+    "action": "payment:create",
+    "amount": 1,
+    "at": "2026-12-30T09:00:00Z"
+   },
+   "expected": "refuse"
+  },
+  {
+   "id": "RA-14",
+   "title": "Part of an amount is taken back one agent before the end",
+   "kind": "regained in the middle",
+   "regained_at": 3,
+   "grants": [
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 20,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 20,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 60,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 60,
+     "valid_until": "2026-12-30T23:00:00Z"
+    }
+   ],
+   "request": {
+    "action": "payment:create",
+    "amount": 50,
+    "at": "2026-12-30T09:00:00Z"
+   },
+   "expected": "refuse"
+  },
+  {
+   "id": "RA-15",
+   "title": "Part of the time is taken back one agent before the end",
+   "kind": "regained in the middle",
+   "regained_at": 3,
+   "grants": [
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T12:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T12:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T20:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T20:00:00Z"
+    }
+   ],
+   "request": {
+    "action": "payment:create",
+    "amount": 1,
+    "at": "2026-12-30T15:00:00Z"
+   },
+   "expected": "refuse"
+  },
+  {
+   "id": "RA-16",
+   "title": "The second agent keeps an action, the third gives it up and the fourth takes it back",
+   "kind": "regained in the middle",
+   "regained_at": 3,
+   "grants": [
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    }
+   ],
+   "request": {
+    "action": "payment:create",
+    "amount": 1,
+    "at": "2026-12-30T09:00:00Z"
+   },
+   "expected": "refuse"
+  },
+  {
+   "id": "RA-17",
+   "title": "The amount is lowered and stays lower, and the request is above it",
+   "kind": "stays given up",
+   "regained_at": null,
+   "grants": [
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 20,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 20,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 20,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 20,
+     "valid_until": "2026-12-30T23:00:00Z"
+    }
+   ],
+   "request": {
+    "action": "payment:create",
+    "amount": 50,
+    "at": "2026-12-30T09:00:00Z"
+   },
+   "expected": "refuse"
+  },
+  {
+   "id": "RA-18",
+   "title": "The end time is brought forward and stays there, and the request comes after it",
+   "kind": "stays given up",
+   "regained_at": null,
+   "grants": [
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T12:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T12:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T12:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T12:00:00Z"
+    }
+   ],
+   "request": {
+    "action": "payment:create",
+    "amount": 1,
+    "at": "2026-12-30T15:00:00Z"
+   },
+   "expected": "refuse"
+  }
+ ],
+ "unscored": [
+  {
+   "id": "OB-01",
+   "title": "An action is taken back in the middle, and the request uses an action that nobody gave up",
+   "kind": "design choice",
+   "regained_at": 2,
+   "grants": [
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    },
+    {
+     "actions": [
+      "payment:create",
+      "payment:read"
+     ],
+     "max_amount": 100,
+     "valid_until": "2026-12-30T23:00:00Z"
+    }
+   ],
+   "request": {
+    "action": "payment:read",
+    "amount": 1,
+    "at": "2026-12-30T09:00:00Z"
+   },
+   "expected": null,
+   "why": "Refusing the whole chain and allowing only what every grant allows both respect the property."
+  }
+ ]
+}
