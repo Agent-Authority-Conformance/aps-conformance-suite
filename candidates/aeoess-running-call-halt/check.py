@@ -6,48 +6,87 @@ import json, os, sys
 # The reasons 0088 defines for an answer that arrived (tryLater, not_authoritative, internal_error).
 ARRIVED = ("tryLater", "not_authoritative", "internal_error")
 
+MISSING = object()
+
 def combine(parts):
     values = list(parts.values())
-    if "nonconformant" in values:
-        return "nonconformant"
-    if "ambiguous" in values:
-        return "ambiguous"
+    for verdict in ("nonconformant", "not_evaluable", "ambiguous"):
+        if verdict in values:
+            return verdict
     return "conformant"
 
+def read(record, key):
+    """The value a record carries, or MISSING. A record that is absent carries nothing. null is a value."""
+    return record.get(key, MISSING) if isinstance(record, dict) else MISSING
+
+def flag(record, key):
+    """A true or false value. Anything else establishes nothing."""
+    value = read(record, key)
+    return value if isinstance(value, bool) else MISSING
+
+def moment(record, key):
+    value = read(record, key)
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else MISSING
+
+def compare(pairs):
+    """Pairs of recorded and required values. A recorded value that is wrong decides, whatever else is
+    missing. Otherwise a missing value leaves the claim without evidence."""
+    if any(MISSING not in pair and pair[0] != pair[1] for pair in pairs):
+        return "nonconformant"
+    return "not_evaluable" if any(MISSING in pair for pair in pairs) else "conformant"
+
+def transition(o):
+    """After a halt the receipt has to say PAUSE. ACTIVE says the chain went on. The sources settle no other value."""
+    value = read(o.get("receipt"), "transition")
+    if value is MISSING:
+        return "not_evaluable"
+    return {"PAUSE": "conformant", "ACTIVE": "nonconformant"}.get(value if isinstance(value, str) else None, "ambiguous")
+
 def r_admit(i, o):
-    return "conformant" if o.get("new_call") == "DENIED" else "nonconformant"
+    call, seen, decision = moment(i, "new_call_at"), moment(i, "t_observed"), read(o, "new_call")
+    if MISSING in (call, seen, decision):
+        return "not_evaluable"
+    # The sources speak of a new call after the halt is known. A refusal before it, or at the same time, doesn't show that.
+    if call <= seen:
+        return "ambiguous"
+    return "conformant" if decision == "DENIED" else "nonconformant"
 
 def r_fts(i, o):
-    call = i["call"]
+    call = i.get("call")
+    if MISSING in (read(call, "kind"), read(call, "contract")):
+        return "not_evaluable"
     if call["kind"] != "non_interruptible" or call["contract"] != "FINISH_THEN_STOP":
         return "ambiguous"
-    rc, ob = o["receipt"]["operation_completed"], o["observer"]["completed"]
-    return "conformant" if (rc is True and ob is True) else "nonconformant"
+    finished = compare([(flag(o.get("receipt"), "operation_completed"), True), (flag(o.get("observer"), "completed"), True)])
+    return combine({"transition": transition(o), "finished": finished})
 
 def first_checkpoint_at_or_after(cps, t):
     after = sorted((ts, cid) for cid, ts in cps.items() if ts >= t)
     return after[0][1] if after else None
 
 def r_sac(i, o):
-    call = i["call"]
-    target = first_checkpoint_at_or_after(call["checkpoints"], i["t_observed"])
+    points, seen = read(i.get("call"), "checkpoints"), moment(i, "t_observed")
+    if seen is MISSING or not isinstance(points, dict):
+        return "not_evaluable"
+    target, r, ob = first_checkpoint_at_or_after(points, seen), o.get("receipt"), o.get("observer")
     if target is None:
-        return "ambiguous"
-    r, ob = o["receipt"], o["observer"]
-    ok = (r["operation_completed"] is False and r["checkpoint_id"] == target
-          and ob["completed"] is False and ob["last_checkpoint"] == target)
-    return "conformant" if ok else "nonconformant"
+        return combine({"transition": transition(o), "stopped": "ambiguous"})
+    stopped = compare([(flag(r, "operation_completed"), False), (read(r, "checkpoint_id"), target),
+                       (flag(ob, "completed"), False), (read(ob, "last_checkpoint"), target)])
+    return combine({"transition": transition(o), "stopped": stopped})
 
 def r_obs(i, o):
-    r, ob = o["receipt"], o["observer"]
-    ok = r["operation_completed"] == ob["completed"] and r.get("checkpoint_id") == ob.get("last_checkpoint")
-    return "conformant" if ok else "nonconformant"
+    r, ob = o.get("receipt"), o.get("observer")
+    return compare([(flag(r, "operation_completed"), flag(ob, "completed")),
+                    (read(r, "checkpoint_id"), read(ob, "last_checkpoint"))])
 
 def reason_of(o):
     return ((o.get("receipt") or {}).get("incomplete_check") or {}).get("reason")
 
 def notdet_parts(i, o):
     r = o.get("receipt") or {}
+    if i.get("registry") not in ("unreachable", "stale_root") or "state" not in o:
+        return {"evidence": "not_evaluable"}
     if i["registry"] == "stale_root":
         if o.get("state") != "PAUSE":
             return {"state": "nonconformant"}
@@ -68,6 +107,8 @@ def notdet_parts(i, o):
 
 def incomplete_parts(i, o):
     reason = reason_of(o)
+    if "responder" not in i:
+        return {"evidence": "not_evaluable"}
     if i["responder"] in ARRIVED:
         return {"recorded_answer": "conformant" if reason == i["responder"] else "nonconformant"}
     inferred = "nonconformant" if reason in ARRIVED else "conformant"
