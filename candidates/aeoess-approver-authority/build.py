@@ -62,5 +62,9 @@ case("AA-33", "The customer approves two different addresses, and both approvals
 case("AA-34", "The same two approvals, listed the other way round", TIED[::-1], own, "hold", None, {"p1": "entitled", "p2": "entitled"}, reason="order_not_established")
 case("AA-35", "Two approvals carry the same time, and both match the order", [approval("p1", CUSTOMER, 0), approval("p2", CUSTOMER, 0)], own, "approval_applies", "p1", {"p1": "entitled", "p2": "entitled"})
 case("AA-36", "The right has no limit, and neither the approval nor the order states an amount", [approval("p1", CUSTOMER, 0, NO_AMOUNT)], [right(CUSTOMER, max_amount="none")], "hold", None, {"p1": "entitled"}, action=NO_AMOUNT, reason="incomplete")
-doc = {"family": "approver-authority (candidate, revision 3)", "label": "Candidate. Author-produced. Expected results are proposed for discussion.", "cases": cases}
+case("AA-37", "The customer approves the order, then an account that isn't on the list approves another address, and the list may be incomplete",
+     [approval("p1", CUSTOMER, 0), approval("p2", "acct:partner-1", 5, MOVED, "Mia")], own, "hold", None, {"p1": "entitled", "p2": "not_established"}, complete=False, reason="unidentified_later_approval")
+case("AA-38", "Two approvals from the customer carry the same time. One matches the order, and the other names another address and states no amount",
+     [approval("p1", CUSTOMER, 0), approval("p2", CUSTOMER, 0, {k: v for k, v in MOVED.items() if k != "amount"})], own, "hold", None, {"p1": "entitled", "p2": "not_established"}, reason="unidentified_later_approval")
+doc = {"family": "approver-authority (candidate, revision 4)", "label": "Candidate. Author-produced. Expected results are proposed for discussion.", "cases": cases}
 pathlib.Path(__file__).with_name("vectors.json").write_text(json.dumps(doc, indent=2) + "\n")

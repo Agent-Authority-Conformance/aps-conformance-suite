@@ -28,6 +28,8 @@ FAULTS = {
     "policy_ignored": "ignores a policy that lets approvals outlive the right",
     "stranger_replaces": "lets an approval that doesn't count replace one that does",
     "unidentified_ignored": "ignores a later, different approval when it can't tell who gave it",
+    "only_unnamed_blocks": "holds for a later, different approval only when its account or time is missing",
+    "same_time_unknown_ignored": "ignores a different approval with the same time when it can't tell whether it counts",
     "unidentified_always_blocks": "holds for a later approval from someone unknown even when it matches",
     "list_order_decides": "lets the last record in the list win when two approvals carry the same time",
     "one_of_the_tied_is_enough": "accepts the action when any of the latest approvals with the same time matches",
@@ -96,8 +98,10 @@ def receive(x, fault=None):
     match = [a["content"] == x["action"] for a in last]
     def incomplete(content): return any(content.get(f) is None for f in x["required"]) and not on("incomplete_passes")
     def unsettled(a):
-        """A later approval of something else, from a person or at a time that the record doesn't establish."""
+        """An approval of something else, not earlier than the latest one that counts, when the record doesn't establish whether it counts."""
         t = at[a["id"]]
+        if on("only_unnamed_blocks") and a["account"] is not None and t is not None: return False
+        if on("same_time_unknown_ignored") and t == at[latest["id"]]: return False
         return status[a["id"]] == "not_established" and (any(a["content"] != b["content"] for b in last) or on("unidentified_always_blocks")) and (t is None or at[latest["id"]] <= t < moment)
     def lost(a):
         """The approver no longer has the right when the action happens."""
