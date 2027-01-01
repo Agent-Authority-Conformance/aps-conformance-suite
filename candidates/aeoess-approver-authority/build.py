@@ -1,6 +1,6 @@
 """Writes vectors.json. Python standard library only."""
 import json, pathlib
-T = lambda minute: minute if isinstance(minute, str) else f"2026-12-30T12:{minute:02d}:00Z"
+T = lambda minute: minute if minute is None or isinstance(minute, str) else f"2026-12-30T12:{minute:02d}:00Z"
 KETTLE = {"item": "kettle", "amount": 49, "delivery_address": "12 Elm Street"}
 MOVED = {**KETTLE, "delivery_address": "80 Harbour Road"}
 NO_AMOUNT = {k: v for k, v in KETTLE.items() if k != "amount"}
@@ -66,5 +66,14 @@ case("AA-37", "The customer approves the order, then an account that isn't on th
      [approval("p1", CUSTOMER, 0), approval("p2", "acct:partner-1", 5, MOVED, "Mia")], own, "hold", None, {"p1": "entitled", "p2": "not_established"}, complete=False, reason="unidentified_later_approval")
 case("AA-38", "Two approvals from the customer carry the same time. One matches the order, and the other names another address and states no amount",
      [approval("p1", CUSTOMER, 0), approval("p2", CUSTOMER, 0, {k: v for k, v in MOVED.items() if k != "amount"})], own, "hold", None, {"p1": "entitled", "p2": "not_established"}, reason="unidentified_later_approval")
+UNLISTED = lambda when: [approval("p1", CUSTOMER, 0), approval("p2", "acct:partner-1", when, MOVED, "Mia")]
+UNSURE = {"p1": "entitled", "p2": "not_established"}
+case("AA-39", "The unlisted account approves another address at the moment of the check", UNLISTED(10), own, "approval_applies", "p1", UNSURE, complete=False)
+case("AA-40", "The unlisted account's approval of another address is dated after the check", UNLISTED(11), own, "approval_applies", "p1", UNSURE, complete=False)
+case("AA-41", "The unlisted account approves another address after the order was placed and before the check", UNLISTED(9), own, "approval_applies", "p1", UNSURE, complete=False, performed=T(8))
+case("AA-42", "The unlisted account approved another address before the order was placed", UNLISTED(5), own, "performed_without_approval", None, UNSURE, complete=False, performed=T(8), reason="unidentified_later_approval")
+case("AA-43", "The unlisted account approved another address, and the record doesn't say when", UNLISTED(None), own, "hold", None, UNSURE, complete=False, reason="unidentified_later_approval")
+case("AA-44", "The unlisted account approved another address before the customer approved the order",
+     [approval("p1", CUSTOMER, 5), approval("p2", "acct:partner-1", 0, MOVED, "Mia")], own, "approval_applies", "p1", UNSURE, complete=False)
 doc = {"family": "approver-authority (candidate, revision 4)", "label": "Candidate. Author-produced. Expected results are proposed for discussion.", "cases": cases}
 pathlib.Path(__file__).with_name("vectors.json").write_text(json.dumps(doc, indent=2) + "\n")

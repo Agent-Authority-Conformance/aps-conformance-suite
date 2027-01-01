@@ -30,6 +30,11 @@ FAULTS = {
     "unidentified_ignored": "ignores a later, different approval when it can't tell who gave it",
     "only_unnamed_blocks": "holds for a later, different approval only when its account or time is missing",
     "same_time_unknown_ignored": "ignores a different approval with the same time when it can't tell whether it counts",
+    "unknown_has_no_end": "holds for a different approval it can't establish, even one given at or after the action or the check",
+    "unknown_at_the_end_counts": "holds for a different approval it can't establish that was given at the moment of the action or the check",
+    "unknown_until_the_check": "holds for a different approval it can't establish that was given after the action but before the check",
+    "unknown_has_no_start": "holds for a different approval it can't establish, even one given before the latest approval that counts",
+    "unknown_time_ignored": "ignores a different approval it can't establish when its time is missing",
     "unidentified_always_blocks": "holds for a later approval from someone unknown even when it matches",
     "list_order_decides": "lets the last record in the list win when two approvals carry the same time",
     "one_of_the_tied_is_enough": "accepts the action when any of the latest approvals with the same time matches",
@@ -98,11 +103,12 @@ def receive(x, fault=None):
     match = [a["content"] == x["action"] for a in last]
     def incomplete(content): return any(content.get(f) is None for f in x["required"]) and not on("incomplete_passes")
     def unsettled(a):
-        """An approval of something else, not earlier than the latest one that counts, when the record doesn't establish whether it counts."""
+        """An approval of something else, not earlier than the latest one that counts and before the action or check, when the record doesn't establish whether it counts."""
         t = at[a["id"]]
+        end = instant(x["checked_at"], fault) if on("unknown_until_the_check") else moment
         if on("only_unnamed_blocks") and a["account"] is not None and t is not None: return False
         if on("same_time_unknown_ignored") and t == at[latest["id"]]: return False
-        return status[a["id"]] == "not_established" and (any(a["content"] != b["content"] for b in last) or on("unidentified_always_blocks")) and (t is None or at[latest["id"]] <= t < moment)
+        return status[a["id"]] == "not_established" and (any(a["content"] != b["content"] for b in last) or on("unidentified_always_blocks")) and (not on("unknown_time_ignored") if t is None else (at[latest["id"]] <= t or on("unknown_has_no_start")) and (t < end or (t == end and on("unknown_at_the_end_counts")) or on("unknown_has_no_end")))
     def lost(a):
         """The approver no longer has the right when the action happens."""
         if x["approvals_outlive_right"] is True and not on("policy_ignored"): return False

@@ -1,6 +1,6 @@
 # Candidate: aeoess-approver-authority
 
-Thirty-eight cases that check whether the person who approved an action was entitled to approve it. This is a candidate under `docs/CANDIDATES.md`. It is not a reviewed fixture.
+Forty-four cases that check whether the person who approved an action was entitled to approve it. This is a candidate under `docs/CANDIDATES.md`. It is not a reviewed fixture.
 
 ## Submitter and credits
 
@@ -16,7 +16,7 @@ Revision 3 adds AA-16 to AA-36, after comments on the same list on 2026-12-31.
 - Xinghua Zhao proposed wording for times, amounts and limits. Rules 6 and 7 follow part of it.
 - Seunghyun (Minik) Kim described an approver who is unknown and one who is known but not entitled as different results, and proposed a policy field for a right that ends after the approval.
 - Moe Hurwitz (Clearly Applied AI) asked for a manager who moved and a manager whose right was withdrawn as separate cases, and for the reason for a hold to be recorded.
-- Chris Hopley ran revision 3 with a second reader and pointed out on 2026-12-31 that rule 4 named fewer situations than the included receiver holds for, and that no case showed the difference. Revision 4 corrects the rule and adds AA-37 and AA-38. The receiver's results are unchanged.
+- Chris Hopley ran revision 3 with a second reader and pointed out on 2026-12-31 that rule 4 named fewer situations than the included receiver holds for, and that no case showed the difference. Revision 4 corrects the rule and adds AA-37 and AA-38. AA-39 to AA-44 cover the time limits of that rule. The receiver's results are unchanged.
 - AA-33 to AA-36 are the submitter's own additions, and nobody on the list has discussed them.
 - On the two questions that revision 2 left open, Minik, Xinghua and Moe would hold in both unless a policy says otherwise. Francesco agreed on the second and didn't comment on the first. Chris took no position.
 
@@ -29,8 +29,14 @@ The candidate's own proposed rule, revision 4. No published specification is cla
 1. An approval counts only if a record says that the approver's account could approve this kind of action, for this amount, at the time the approval was given.
 2. The account decides, not the name.
 3. If the record doesn't say who approved, the approver is `not_established`. The same applies when no recorded right covers the approval and the list may be incomplete, even if the account has other rights on it. If the list is complete, the approver is `not_entitled`. Both hold the action, but the reasons stay separate.
-4. An approval that doesn't count can't replace an earlier one that does.
-   One exception: if another approval names something else, its approver is `not_established` and the record doesn't show that it came before the latest approval that counts, the action is held. The reason it isn't established doesn't matter: a missing account, a missing time, an account absent from a list that may be incomplete, or an amount that can't be compared with the limit.
+4. An approval that doesn't count cannot replace an earlier approval that does.
+
+   Hold the action if another approval names different content, its approver's status is `not_established` and either of the following applies:
+
+   - The record does not establish when that approval was given.
+   - It was given at or after the latest approval that counts, but before the action or, if the action has not happened, before the check.
+
+   This applies regardless of why the approver's authority could not be established.
 5. The latest approval that counts must match the action exactly.
    Two approvals can carry the same time. The order of the records in a list doesn't show which came last, so every one of the latest approvals must match. If only some do, the action is held.
 6. An approval counts only if it was given before the action, or before the check when nothing has happened yet. At the same moment, the record doesn't show which came first, so it doesn't count.
@@ -64,11 +70,11 @@ It needs only the Python standard library. `build.py` writes `vectors.json` agai
 
 ## Evidence
 
-Author-produced, Mode A, 2027-01-01: the included example receiver agrees with all 38 cases, and each of its 36 deliberate faults is noticed by at least one case. Putting the approvals or the rights in another order changes no result. The included receiver and expected results were written together. Independent implementations are welcome.
+Author-produced, Mode A, 2027-01-01: the included example receiver agrees with all 44 cases, and each of its 41 deliberate faults is noticed by at least one case. Putting the approvals or the rights in another order changes no result. The included receiver and expected results were written together. Independent implementations are welcome.
 
 Chris Hopley reported a run of revision 2 at `d33151f` on public-agentprotocol@w3.org on 2026-12-31, with 15 of 15 cases and 16 of 16 faults. His separate reader agreed on all 15 decisions: https://github.com/chopmob-cloud/algovoi-approver-authority-reader/tree/192c7814cfb83aa80deceb068f00408ce0aa0ce5. The decisions of those 15 cases are the same in revision 4.
 
-He reported a run of revision 3 at `fdb819b` on the same list on 2026-12-31. A new reader, written from this file before he opened `check.py`, agreed on all 36 cases: https://github.com/chopmob-cloud/algovoi-approver-authority-reader/tree/0299eefc685a517111b12ca9ed2a99b88747d6d0. Nobody else has run AA-37 and AA-38.
+He reported a run of revision 3 at `fdb819b` on the same list on 2026-12-31. A new reader, written from this file before he opened `check.py`, agreed on all 36 cases: https://github.com/chopmob-cloud/algovoi-approver-authority-reader/tree/0299eefc685a517111b12ca9ed2a99b88747d6d0. No independent run of revision 4 has been reported.
 
 Four faults never change the decision. They change only the reason or an approver's status, so a system that compares decisions alone won't notice them.
 
