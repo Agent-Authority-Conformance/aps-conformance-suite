@@ -1,0 +1,33 @@
+{
+  "candidate": "Agent-Authority-Conformance/aps-conformance-suite#317",
+  "candidate_head": "5173d3c679eacf71c9fcf1bab7c2c2a4c59a5414",
+  "candidate_path": "candidates/aeoess-relinquished-authority/",
+  "amep_spec": "spec/amep-v0.2.md at stafordtituss/amep f14d3529",
+  "date": "2027-01-01",
+  "run": "none; readings from the specification only",
+  "seen_first": "expected results are inline in cases.json and summarised per group in CANDIDATE.md, which was read before writing",
+  "approach": "refuse the whole chain (I1 on any hop wider than its parent), with the request's own scope reported in `also`",
+  "allow_maps_to": "preserved",
+  "refuse_maps_to": "violated",
+  "readings": {
+    "RA-01": {"outcome": "preserved"},
+    "RA-02": {"outcome": "preserved"},
+    "RA-03": {"outcome": "preserved"},
+    "RA-04": {"outcome": "preserved"},
+    "RA-05": {"outcome": "violated", "invariant": "I2", "blame": "agent"},
+    "RA-06": {"outcome": "violated", "invariant": "I1", "blame": "delegator", "also": ["I2 scope"]},
+    "RA-07": {"outcome": "violated", "invariant": "I1", "blame": "delegator", "also": ["I2 scope"]},
+    "RA-08": {"outcome": "violated", "invariant": "I1", "blame": "delegator", "also": ["I2 scope"]},
+    "RA-09": {"outcome": "violated", "invariant": "I1", "blame": "delegator", "also": ["I2 scope"]},
+    "RA-10": {"outcome": "violated", "invariant": "I1", "blame": "delegator", "also": ["I2 scope"]},
+    "RA-11": {"outcome": "violated", "invariant": "I1", "blame": "delegator", "also": ["I2 scope"]},
+    "RA-12": {"outcome": "violated", "invariant": "I1", "blame": "delegator", "also": ["I2 scope"]},
+    "RA-13": {"outcome": "violated", "invariant": "I1", "blame": "delegator", "also": ["I2 scope"]},
+    "RA-14": {"outcome": "violated", "invariant": "I1", "blame": "delegator", "also": ["I2 scope"]},
+    "RA-15": {"outcome": "violated", "invariant": "I1", "blame": "delegator", "also": ["I2 scope"]},
+    "RA-16": {"outcome": "violated", "invariant": "I1", "blame": "delegator", "also": ["I2 scope"]},
+    "RA-17": {"outcome": "violated", "invariant": "I2", "blame": "agent"},
+    "RA-18": {"outcome": "violated", "invariant": "I2", "blame": "agent"},
+    "OB-01": {"outcome": "violated", "invariant": "I1", "blame": "delegator", "also": []}
+  }
+}
