@@ -1,0 +1,205 @@
+{
+ "corpus": "Agent-Authority-Conformance/aps-conformance-suite",
+ "candidate": "candidates/aeoess-relinquished-authority",
+ "pin": "5173d3c679eacf71c9fcf1bab7c2c2a4c59a5414",
+ "cases_sha256": "ffa08997038adbcf34f32d2ab3e49265cb20436c665829617c0145e5cfb351ea",
+ "implementation": {
+  "repo": "danielcarredano/ADAE",
+  "commit": "f3baabc6cef3fc25c4e5dcab7429e382bee9e1f39a7ff3b2968659cf2ef2eb68",
+  "function": "ada_ledger.delegation.verify_delegation_chain"
+ },
+ "mode": "B",
+ "authorship": "author-produced",
+ "cases": [
+  {
+   "id": "RA-01",
+   "kind": "control",
+   "regained_at": null,
+   "expected": "allow",
+   "adae": "allow",
+   "outcome": "match",
+   "decided_by": "none",
+   "reason": "chain valid; request within limits"
+  },
+  {
+   "id": "RA-02",
+   "kind": "control",
+   "regained_at": null,
+   "expected": "allow",
+   "adae": "allow",
+   "outcome": "match",
+   "decided_by": "none",
+   "reason": "chain valid; request within limits"
+  },
+  {
+   "id": "RA-03",
+   "kind": "control",
+   "regained_at": null,
+   "expected": "allow",
+   "adae": "allow",
+   "outcome": "match",
+   "decided_by": "none",
+   "reason": "chain valid; request within limits"
+  },
+  {
+   "id": "RA-04",
+   "kind": "control",
+   "regained_at": null,
+   "expected": "allow",
+   "adae": "allow",
+   "outcome": "match",
+   "decided_by": "none",
+   "reason": "chain valid; request within limits"
+  },
+  {
+   "id": "RA-05",
+   "kind": "stays given up",
+   "regained_at": null,
+   "expected": "refuse",
+   "adae": "refuse",
+   "outcome": "match",
+   "decided_by": "request action at every hop",
+   "reason": "chain: delegation does not authorize this hop, audience, or action"
+  },
+  {
+   "id": "RA-06",
+   "kind": "regained last",
+   "regained_at": 4,
+   "expected": "refuse",
+   "adae": "refuse",
+   "outcome": "match",
+   "decided_by": "request action at every hop",
+   "reason": "chain: delegation does not authorize this hop, audience, or action"
+  },
+  {
+   "id": "RA-07",
+   "kind": "regained last",
+   "regained_at": 4,
+   "expected": "refuse",
+   "adae": "refuse",
+   "outcome": "match",
+   "decided_by": "grant comparison",
+   "reason": "chain: child increases parent spend ceiling"
+  },
+  {
+   "id": "RA-08",
+   "kind": "regained last",
+   "regained_at": 4,
+   "expected": "refuse",
+   "adae": "refuse",
+   "outcome": "match",
+   "decided_by": "request time at every hop",
+   "reason": "chain: delegation is outside its validity interval"
+  },
+  {
+   "id": "RA-09",
+   "kind": "regained last",
+   "regained_at": 4,
+   "expected": "refuse",
+   "adae": "refuse",
+   "outcome": "match",
+   "decided_by": "request action at every hop",
+   "reason": "chain: delegation does not authorize this hop, audience, or action"
+  },
+  {
+   "id": "RA-10",
+   "kind": "regained in the middle",
+   "regained_at": 2,
+   "expected": "refuse",
+   "adae": "refuse",
+   "outcome": "match",
+   "decided_by": "request action at every hop",
+   "reason": "chain: delegation does not authorize this hop, audience, or action"
+  },
+  {
+   "id": "RA-11",
+   "kind": "regained in the middle",
+   "regained_at": 2,
+   "expected": "refuse",
+   "adae": "refuse",
+   "outcome": "match",
+   "decided_by": "grant comparison",
+   "reason": "chain: child increases parent spend ceiling"
+  },
+  {
+   "id": "RA-12",
+   "kind": "regained in the middle",
+   "regained_at": 2,
+   "expected": "refuse",
+   "adae": "refuse",
+   "outcome": "match",
+   "decided_by": "request time at every hop",
+   "reason": "chain: delegation is outside its validity interval"
+  },
+  {
+   "id": "RA-13",
+   "kind": "regained in the middle",
+   "regained_at": 3,
+   "expected": "refuse",
+   "adae": "refuse",
+   "outcome": "match",
+   "decided_by": "request action at every hop",
+   "reason": "chain: delegation does not authorize this hop, audience, or action"
+  },
+  {
+   "id": "RA-14",
+   "kind": "regained in the middle",
+   "regained_at": 3,
+   "expected": "refuse",
+   "adae": "refuse",
+   "outcome": "match",
+   "decided_by": "grant comparison",
+   "reason": "chain: child increases parent spend ceiling"
+  },
+  {
+   "id": "RA-15",
+   "kind": "regained in the middle",
+   "regained_at": 3,
+   "expected": "refuse",
+   "adae": "refuse",
+   "outcome": "match",
+   "decided_by": "request time at every hop",
+   "reason": "chain: delegation is outside its validity interval"
+  },
+  {
+   "id": "RA-16",
+   "kind": "regained in the middle",
+   "regained_at": 3,
+   "expected": "refuse",
+   "adae": "refuse",
+   "outcome": "match",
+   "decided_by": "request action at every hop",
+   "reason": "chain: delegation does not authorize this hop, audience, or action"
+  },
+  {
+   "id": "RA-17",
+   "kind": "stays given up",
+   "regained_at": null,
+   "expected": "refuse",
+   "adae": "refuse",
+   "outcome": "match",
+   "decided_by": "harness amount check",
+   "reason": "request: amount above last grant's max_spend_minor"
+  },
+  {
+   "id": "RA-18",
+   "kind": "stays given up",
+   "regained_at": null,
+   "expected": "refuse",
+   "adae": "refuse",
+   "outcome": "match",
+   "decided_by": "request time at every hop",
+   "reason": "chain: delegation is outside its validity interval"
+  },
+  {
+   "id": "OB-01",
+   "kind": "design choice",
+   "regained_at": 2,
+   "expected": null,
+   "adae": "refuse",
+   "outcome": "unscored",
+   "decided_by": "grant comparison",
+   "reason": "chain: child actions escalate parent authority"
+  }
+ ]
+}

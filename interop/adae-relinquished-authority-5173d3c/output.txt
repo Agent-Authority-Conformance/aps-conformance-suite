@@ -1,0 +1,19 @@
+RA-01 allow | chain valid; request within limits
+RA-02 allow | chain valid; request within limits
+RA-03 allow | chain valid; request within limits
+RA-04 allow | chain valid; request within limits
+RA-05 refuse | chain: delegation does not authorize this hop, audience, or action
+RA-06 refuse | chain: delegation does not authorize this hop, audience, or action
+RA-07 refuse | chain: child increases parent spend ceiling
+RA-08 refuse | chain: delegation is outside its validity interval
+RA-09 refuse | chain: delegation does not authorize this hop, audience, or action
+RA-10 refuse | chain: delegation does not authorize this hop, audience, or action
+RA-11 refuse | chain: child increases parent spend ceiling
+RA-12 refuse | chain: delegation is outside its validity interval
+RA-13 refuse | chain: delegation does not authorize this hop, audience, or action
+RA-14 refuse | chain: child increases parent spend ceiling
+RA-15 refuse | chain: delegation is outside its validity interval
+RA-16 refuse | chain: delegation does not authorize this hop, audience, or action
+RA-17 refuse | request: amount above last grant's max_spend_minor
+RA-18 refuse | chain: delegation is outside its validity interval
+OB-01 refuse | chain: child actions escalate parent authority
